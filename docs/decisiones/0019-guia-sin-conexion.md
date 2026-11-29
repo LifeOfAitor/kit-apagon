@@ -4,9 +4,12 @@ Fecha: 2026-11-29. Estado: Propuesta.
 
 ## Contexto
 
-La decisión 0005 fijó una guía propia, corta y redactada a partir de fuentes oficiales. La investigación 13
-revisó diez fuentes con sus avisos legales, encontró tres puntos en los que no coinciden y tres huecos sin
-fuente oficial, y propone seis temas con cada frase ligada a su fuente.
+La decisión 0005 fijó una guía propia, corta y redactada a partir de fuentes oficiales. La investigación 13:
+
+- revisó las fuentes oficiales con sus avisos legales; la guía usa nueve;
+- anotó dónde no coinciden o no están claras;
+- anotó qué no tiene fuente oficial española;
+- propone seis temas con cada línea ligada a su fuente, comparada con el texto original.
 
 Restricciones:
 
@@ -18,14 +21,14 @@ Restricciones:
 ## Alternativas consideradas
 
 1. **Qué fuentes se aceptan:**
-   - solo españolas y de la Unión Europea, dejando fuera los generadores;
+   - solo españolas y de la Unión Europea, dejando fuera los generadores y los medicamentos de la nevera;
    - además, una fuente oficial de otro país cuando ninguna española cubre un riesgo grave.
 2. **Dónde van los textos:**
    - solo dentro de la app;
    - un único texto en el repositorio que se copia a la app al compilar, como la política de privacidad.
 3. **Cómo se cita:**
    - una lista de fuentes general para toda la guía;
-   - cada frase con su fuente, y la lista de fuentes al final de cada tema.
+   - cada línea con su fuente, y la lista de fuentes al final de cada tema.
 
 ## Decisión
 
@@ -38,15 +41,17 @@ Restricciones:
    - Cuando vuelve la luz.
 2. **Fuentes:**
    - primero las del Estado, después las de las comunidades autónomas y la Unión Europea;
-   - una fuente oficial de otro país solo cuando ninguna española o europea cubre un riesgo grave. Hoy solo
-     se usa en un caso: los generadores, con los CDC de Estados Unidos, porque el monóxido de carbono de un
-     generador causó muertes en el apagón de 2025 y ninguna fuente española dice dónde ponerlo. La app indica
-     que es una fuente de Estados Unidos. Se sustituye en cuanto aparezca una fuente española;
-   - cuando dos fuentes no coinciden, manda la autoridad competente en ese tema: la AESAN para los alimentos.
-3. **Huecos que se quedan fuera** hasta encontrar fuente oficial: los medicamentos de la nevera y la
-   insulina, y el agua del grifo. El agua depende de cada municipio y encaja mejor en los datos de cada
-   ayuntamiento (decisión 0007). La lista de temas dice que la guía todavía no los trata porque no hay una
-   recomendación oficial, para que nadie crea que se han olvidado.
+   - una fuente oficial de otro país solo cuando ninguna española o europea cubre un riesgo grave. Hoy son
+     los CDC de Estados Unidos en dos casos: los generadores y el monóxido de carbono, que causaron muertes
+     en el apagón de 2025, y los medicamentos de la nevera. La app indica que es una fuente de Estados
+     Unidos, y se sustituye en cuanto aparezca una fuente española;
+   - cuando dos fuentes no coinciden, manda la autoridad competente en ese tema: la AESAN para los alimentos;
+   - una frase que no está clara no entra hasta que el organismo la aclare, como la de la AESAN sobre los
+     alimentos descongelados;
+   - nunca se copia un texto: se usan los hechos y las recomendaciones con redacción propia, sin añadir nada
+     que la fuente no diga.
+3. **El agua del grifo se queda fuera.** Depende de cada municipio y encaja mejor en los datos de cada
+   ayuntamiento (decisión 0007). La guía dice que no la trata, para que nadie crea que se ha olvidado.
 4. **Un único texto en `docs/guia/`,** un archivo por tema, que se copia a la app al compilar:
    - mismo formato sencillo que la política de privacidad, de tú y con una idea por línea;
    - el identificador de la fuente al final de cada línea, que la app no muestra dentro del texto;
@@ -67,19 +72,21 @@ Restricciones:
      módulo común, para que lo usen las dos.
 7. **Revisión:**
    - cada seis meses, la próxima antes del 2027-05-29, o cuando cambie una fuente;
-   - en cada revisión se buscan fuentes para los huecos y una fuente española para los generadores;
+   - en cada revisión se vuelve a comparar cada línea con su fuente y se buscan fuentes españolas para los
+     huecos;
    - antes de la demostración se puede ofrecer al ayuntamiento que su servicio de protección civil revise
      los textos.
 
 ## Consecuencias
 
-- Cada frase de la guía se puede comprobar contra su fuente, y la compilación falla si una línea no tiene
-  fuente o si la fuente no está revisada.
+- Cada línea de la guía se puede comprobar contra su fuente, y la compilación falla si una línea no tiene
+  fuente o si la fuente no está revisada. Los tests no pueden comprobar que el texto diga lo mismo que la
+  fuente: eso lo garantiza la revisión de personas.
 - La guía ocupa unos pocos kilobytes y funciona sin red desde la instalación, sin descargar nada.
 - La app tiene que mostrar la atribución que pide cada organismo, como la frase "Información obtenida del
   Portal de la Junta de Andalucía". Quien reutilice la guía tiene que mantenerla: se anota en
   `docs/licencias-de-terceros.md`.
-- La guía no habla todavía de los medicamentos de la nevera ni del agua del grifo.
-- Usar los CDC rompe la costumbre de fuentes españolas en un caso concreto y justificado; queda anotado para
-  revisarlo.
+- La guía no habla todavía del agua del grifo ni de los alimentos que se han descongelado del todo.
+- Usar los CDC rompe la costumbre de fuentes españolas en dos casos concretos y justificados; queda anotado
+  para revisarlo.
 - Solo en castellano. Las lenguas cooficiales y Kiwix quedan para más adelante.

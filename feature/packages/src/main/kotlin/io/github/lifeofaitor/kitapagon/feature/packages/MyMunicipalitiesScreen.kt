@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -35,6 +36,7 @@ fun MyMunicipalitiesScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val updates by viewModel.updatesState.collectAsStateWithLifecycle()
     val actions =
         MyMunicipalitiesActions(
             onShow = { municipality ->
@@ -45,8 +47,10 @@ fun MyMunicipalitiesScreen(
             onConfirmDeletion = viewModel::confirmDeletion,
             onCancelDeletion = viewModel::cancelDeletion,
             onAddMunicipality = onAddMunicipality,
+            onCheckForUpdates = viewModel::checkForUpdates,
+            onUpdate = viewModel::update,
         )
-    MyMunicipalitiesContent(state, actions, modifier)
+    MyMunicipalitiesContent(state, actions, modifier, updates)
 }
 
 /** Everything the person can do on the list of municipalities. */
@@ -56,6 +60,8 @@ internal data class MyMunicipalitiesActions(
     val onConfirmDeletion: () -> Unit,
     val onCancelDeletion: () -> Unit,
     val onAddMunicipality: () -> Unit,
+    val onCheckForUpdates: () -> Unit,
+    val onUpdate: (InstalledMunicipality) -> Unit,
 )
 
 @Composable
@@ -63,6 +69,7 @@ internal fun MyMunicipalitiesContent(
     state: MyMunicipalitiesState,
     actions: MyMunicipalitiesActions,
     modifier: Modifier = Modifier,
+    updates: UpdatesState = UpdatesState(),
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
         Column(
@@ -77,24 +84,44 @@ internal fun MyMunicipalitiesContent(
                 onClick = actions.onAddMunicipality,
                 modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
             ) { Text(stringResource(R.string.my_municipalities_add)) }
-            when (val municipalities = state.municipalities) {
-                null -> Waiting(stringResource(R.string.my_municipalities_loading))
-                emptyList<InstalledMunicipality>() -> Text(stringResource(R.string.my_municipalities_empty))
-                else -> Municipalities(municipalities, actions)
-            }
+            MunicipalitiesBody(state.municipalities, updates, actions)
         }
     }
     state.pendingDeletion?.let { DeletionDialog(it, isTheOnlyMap = state.municipalities?.size == 1, actions) }
 }
 
+// While the list is read, when there is none, and the list with the search for updates.
+@Composable
+private fun MunicipalitiesBody(
+    municipalities: List<InstalledMunicipality>?,
+    updates: UpdatesState,
+    actions: MyMunicipalitiesActions,
+) {
+    when (municipalities) {
+        null -> {
+            Waiting(stringResource(R.string.my_municipalities_loading))
+        }
+
+        emptyList<InstalledMunicipality>() -> {
+            Text(stringResource(R.string.my_municipalities_empty))
+        }
+
+        else -> {
+            UpdatesHeader(updates.check, municipalities.any(updates::hasNewerDataFor), actions.onCheckForUpdates)
+            Municipalities(municipalities, updates, actions)
+        }
+    }
+}
+
 @Composable
 private fun Municipalities(
     municipalities: List<InstalledMunicipality>,
+    updates: UpdatesState,
     actions: MyMunicipalitiesActions,
 ) {
     LazyColumn {
         items(municipalities, key = { it.id.value }) { municipality ->
-            MunicipalityRow(municipality, actions)
+            MunicipalityRow(municipality, updates, actions)
             HorizontalDivider()
         }
     }
@@ -103,6 +130,7 @@ private fun Municipalities(
 @Composable
 private fun MunicipalityRow(
     municipality: InstalledMunicipality,
+    updates: UpdatesState,
     actions: MyMunicipalitiesActions,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.small)) {
@@ -112,6 +140,14 @@ private fun MunicipalityRow(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        municipality.dataVersion?.let(::spanishLongDateOf)?.let { date ->
+            Text(
+                stringResource(R.string.my_municipalities_data_date, date),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        MunicipalityUpdateRow(municipality, updates, actions.onUpdate)
         RowActions(municipality, actions)
     }
 }

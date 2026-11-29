@@ -34,6 +34,15 @@
     <string name="my_municipalities_loading">Leyendo tus municipios…</string>
     <string name="my_municipalities_empty">Todavía no hay ningún municipio descargado.</string>
     <string name="my_municipalities_add">Añadir municipio</string>
+    <string name="my_municipalities_data_date">Datos del %1$s</string>
+    <string name="my_municipalities_check_updates">Buscar actualizaciones</string>
+    <string name="my_municipalities_checking">Buscando actualizaciones…</string>
+    <string name="my_municipalities_up_to_date">Tus municipios tienen los datos más recientes, del %1$s.</string>
+    <string name="my_municipalities_newer_available">Hay datos más recientes, del %1$s. Actualiza los municipios que quieras.</string>
+    <string name="my_municipalities_has_newer_data">Hay datos más nuevos de este municipio.</string>
+    <string name="my_municipalities_update">Actualizar</string>
+    <string name="my_municipalities_preparing_update">Preparando la actualización…</string>
+    <string name="my_municipalities_update_unavailable">No se ha podido preparar la actualización. Comprueba que tienes conexión e inténtalo de nuevo.</string>
     <string name="my_municipalities_shown">Se muestra en el mapa</string>
     <string name="my_municipalities_show">Ver en el mapa</string>
     <string name="my_municipalities_delete">Borrar</string>

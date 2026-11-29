@@ -22,6 +22,8 @@ data class InstalledMunicipality(
     /** The official name, or the identifier of a package installed by hand. */
     val name: String,
     val provinceName: String?,
+    /** Date of the data, such as 2026-12-02; null for a package installed by hand. */
+    val dataVersion: String?,
     val sizeBytes: Long,
     val isShown: Boolean,
 )
@@ -49,10 +51,14 @@ class MyMunicipalitiesSources(
  */
 class MyMunicipalitiesViewModel(
     private val sources: MyMunicipalitiesSources,
+    updateSources: UpdateSources,
     private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MyMunicipalitiesState())
     val state: StateFlow<MyMunicipalitiesState> = mutableState.asStateFlow()
+
+    private val updates = MunicipalityUpdates(updateSources, viewModelScope, ioDispatcher)
+    val updatesState: StateFlow<UpdatesState> = updates.state
 
     // Changes after each deletion, so the list is read again.
     private val deletions = MutableStateFlow(0)
@@ -69,6 +75,10 @@ class MyMunicipalitiesViewModel(
     }
 
     fun show(municipality: InstalledMunicipality) = sources.show(municipality.id)
+
+    fun checkForUpdates() = updates.checkForUpdates()
+
+    fun update(municipality: InstalledMunicipality) = updates.update(municipality.id)
 
     fun askToDelete(municipality: InstalledMunicipality) =
         mutableState.update { it.copy(pendingDeletion = municipality, deletionFailed = false) }
@@ -95,6 +105,7 @@ class MyMunicipalitiesViewModel(
                 id = installedPackage.id,
                 name = installedPackage.info?.names?.official ?: installedPackage.id.value,
                 provinceName = installedPackage.info?.provinceName,
+                dataVersion = installedPackage.info?.dataVersion,
                 sizeBytes = installedPackage.mapFile.length() + installedPackage.placesFile.length(),
                 isShown = installedPackage == shown,
             )

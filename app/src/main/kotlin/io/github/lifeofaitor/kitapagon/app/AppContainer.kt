@@ -17,6 +17,7 @@ import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesSources
 import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloadWorkerFactory
 import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloads
 import io.github.lifeofaitor.kitapagon.feature.packages.ProvinceDetailsLoader
+import io.github.lifeofaitor.kitapagon.feature.packages.UpdateSources
 import io.github.lifeofaitor.kitapagon.feature.packages.WorkManagerPackageDownloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -77,6 +78,8 @@ class AppContainer(
             emit(Unit)
             packageDownloads.installedCount.catch { }.collect { installed -> emit(installed) }
         }.flowOn(Dispatchers.IO)
+
+    val updateSources by lazy { UpdateSources(municipalityListLoader, provinceDetailsLoader, packageDownloads) }
 
     val myMunicipalitiesSources =
         MyMunicipalitiesSources(

@@ -43,9 +43,10 @@ class MapScreenContentTest {
 
     @Test
     fun namesTheMunicipalityOnTheScreenAndOpensTheListOfMunicipalities() {
-        showContent(readyState().copy(name = "Irun"))
+        showContent(readyState().copy(name = "Irun", dataVersion = "2026-12-02"))
 
         composeRule.onNodeWithText("Irun").assertIsDisplayed()
+        composeRule.onNodeWithText("Datos del 2 de diciembre de 2026").assertIsDisplayed()
         composeRule.onNodeWithText("Mis municipios").performClick()
         assertEquals(listOf("open municipalities"), requestedActions)
     }

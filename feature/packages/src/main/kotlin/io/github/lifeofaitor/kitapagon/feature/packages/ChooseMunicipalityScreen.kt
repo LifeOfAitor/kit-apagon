@@ -38,9 +38,11 @@ import java.util.Locale
 fun ChooseMunicipalityScreen(
     viewModel: ChooseMunicipalityViewModel,
     onInstalled: (PackageId) -> Unit,
+    networkAccess: NetworkAccess,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isNetworkBlocked by networkAccess.isBlocked.collectAsStateWithLifecycle(initialValue = false)
     val downloading = state.selection as? Selection.Downloading
     val installedId =
         downloading
@@ -49,7 +51,7 @@ fun ChooseMunicipalityScreen(
             ?.id
             ?.takeIf { downloading.download == DownloadState.Installed }
     LaunchedEffect(installedId) { installedId?.let(onInstalled) }
-    ChooseMunicipalityContent(state, ChooseMunicipalityActions.of(viewModel), modifier)
+    ChooseMunicipalityContent(state, ChooseMunicipalityActions.of(viewModel), modifier, isNetworkBlocked)
 }
 
 /** Everything the person can do on the screen. */
@@ -79,6 +81,7 @@ internal fun ChooseMunicipalityContent(
     state: ChooseMunicipalityState,
     actions: ChooseMunicipalityActions,
     modifier: Modifier = Modifier,
+    isNetworkBlocked: Boolean = false,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
         Column(
@@ -86,6 +89,7 @@ internal fun ChooseMunicipalityContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Text(stringResource(R.string.choose_title), style = MaterialTheme.typography.headlineSmall)
+            if (isNetworkBlocked) NetworkBlockedWarning()
             when (val list = state.list) {
                 ListState.Loading -> Waiting(stringResource(R.string.choose_loading_list))
                 is ListState.Unavailable -> Problem(listProblemText(list.problem), actions.onRetryList)

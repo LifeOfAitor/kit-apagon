@@ -86,6 +86,7 @@ private fun ChooseMunicipalityRoute(
             appContainer.shownMunicipality.show(id)
             onInstalled()
         },
+        networkAccess = appContainer.networkAccess,
     )
 }
 
@@ -95,9 +96,17 @@ private fun MyMunicipalitiesRoute(
     navigation: MyMunicipalitiesNavigation,
 ) {
     MyMunicipalitiesScreen(
-        viewModel = viewModel { MyMunicipalitiesViewModel(appContainer.myMunicipalitiesSources, Dispatchers.IO) },
+        viewModel =
+            viewModel {
+                MyMunicipalitiesViewModel(
+                    appContainer.myMunicipalitiesSources,
+                    appContainer.updateSources,
+                    Dispatchers.IO,
+                )
+            },
         onShown = navigation.onShown,
         onAddMunicipality = navigation.onAddMunicipality,
+        networkAccess = appContainer.networkAccess,
     )
 }
 

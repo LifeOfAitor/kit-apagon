@@ -206,7 +206,7 @@ private val Selection.target: DownloadablePackage?
             else -> null
         }
 
-private fun listStateOf(fetched: MunicipalityListFetch): ListState =
+internal fun listStateOf(fetched: MunicipalityListFetch): ListState =
     when (fetched) {
         is MunicipalityListFetch.Valid -> {
             ListState.Ready(fetched.list)

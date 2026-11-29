@@ -5,6 +5,9 @@
     <!-- Only to download the municipal packages; everything else works without network (principle 6). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- To know whether the phone blocks the network for the app, and to say so. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!--
         Up to Android 11, WorkManager runs the urgent download as a foreground service with a
         notification; from Android 14 that service must say what it is for (decision 0017). The

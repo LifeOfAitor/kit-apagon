@@ -1,5 +1,8 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
+import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadFailure
+import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListFetch
+import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsFetch
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackageInfoWriter
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
@@ -58,8 +61,15 @@ class MyMunicipalitiesViewModelTest {
 
             assertEquals(
                 listOf(
-                    InstalledMunicipality(irun, "Irun", "Gipuzkoa", 3_000_000L + PLACES_BYTES, isShown = true),
-                    InstalledMunicipality(bilbao, "ES-48020", null, 1_000L + PLACES_BYTES, isShown = false),
+                    InstalledMunicipality(
+                        irun,
+                        "Irun",
+                        "Gipuzkoa",
+                        "2026-12-01",
+                        3_000_000L + PLACES_BYTES,
+                        isShown = true,
+                    ),
+                    InstalledMunicipality(bilbao, "ES-48020", null, null, 1_000L + PLACES_BYTES, isShown = false),
                 ),
                 viewModel.state.value.municipalities,
             )
@@ -72,7 +82,7 @@ class MyMunicipalitiesViewModelTest {
             install(bilbao)
             val viewModel = createViewModel()
 
-            viewModel.show(InstalledMunicipality(bilbao, "ES-48020", null, 0, isShown = false))
+            viewModel.show(InstalledMunicipality(bilbao, "ES-48020", null, null, 0, isShown = false))
             advanceUntilIdle()
 
             assertEquals(listOf(bilbao), shownRequests)
@@ -155,6 +165,11 @@ class MyMunicipalitiesViewModelTest {
                 },
                 shownPackageId = shownId,
                 installedPackagesChanges = flowOf(Unit),
+            ),
+            UpdateSources(
+                listLoader = { MunicipalityListFetch.Failed(DownloadFailure.NETWORK) },
+                detailsLoader = { _, _ -> ProvinceDetailsFetch.Failed(DownloadFailure.NETWORK) },
+                downloads = FakePackageDownloads(),
             ),
             testDispatcher,
         )

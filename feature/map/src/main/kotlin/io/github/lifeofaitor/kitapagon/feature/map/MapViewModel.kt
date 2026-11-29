@@ -45,6 +45,8 @@ sealed interface MapScreenState {
         val arePlacesDamaged: Boolean = false,
         /** The official name of the municipality, or the identifier of a package installed by hand. */
         val name: String = packageId.value,
+        /** Date of the data, such as 2026-12-02; null for a package installed by hand. */
+        val dataVersion: String? = null,
     ) : MapScreenState
 }
 
@@ -121,8 +123,14 @@ class MapViewModel(
         installedPackage: InstalledPackage,
         bounds: GeographicBounds,
     ): MapScreenState.Ready {
-        val name = installedPackage.info?.names?.official ?: installedPackage.id.value
-        val ready = MapScreenState.Ready(installedPackage.id, installedPackage.mapFile, bounds, name = name)
+        val ready =
+            MapScreenState.Ready(
+                installedPackage.id,
+                installedPackage.mapFile,
+                bounds,
+                name = installedPackage.info?.names?.official ?: installedPackage.id.value,
+                dataVersion = installedPackage.info?.dataVersion,
+            )
         if (!installedPackage.placesFile.isFile) return ready
         val placesResult = installedPackage.placesFile.readTextOrNull()?.let(PlacesFileParser::parse)
         return if (placesResult is PlacesFileResult.Valid) {

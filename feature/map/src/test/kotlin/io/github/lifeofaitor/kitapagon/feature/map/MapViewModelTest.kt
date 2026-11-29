@@ -92,6 +92,7 @@ class MapViewModelTest {
 
             assertEquals(BILBAO, ready.packageId)
             assertEquals("Bilbao", ready.name)
+            assertEquals("2026-12-01", ready.dataVersion)
         }
 
     @Test
@@ -103,6 +104,7 @@ class MapViewModelTest {
 
             assertEquals(IRUN, ready.packageId)
             assertEquals("ES-20045", ready.name)
+            assertEquals(null, ready.dataVersion)
         }
 
     @Test

@@ -1,6 +1,6 @@
 # 0019. Guía sin conexión: temas, fuentes y formato
 
-Fecha: 2026-11-29. Estado: Propuesta.
+Fecha: 2026-11-29. Estado: Aceptada.
 
 ## Contexto
 
@@ -19,6 +19,8 @@ Restricciones:
 - la app nunca sustituye al 112 y lo dice de forma visible;
 - todo funciona sin red (principio 6);
 - los textos no pueden desnaturalizar las fuentes ni dar a entender que los organismos respaldan la app.
+
+El propietario aprobó esta decisión el 2026-11-29.
 
 ## Alternativas consideradas
 

@@ -52,6 +52,9 @@
     <string name="my_municipalities_delete_only_map_text">Es tu único mapa: si lo borras, no tendrás ninguno hasta que vuelvas a descargarlo con conexión. Ocupa %1$s.</string>
     <string name="my_municipalities_delete_failed">No se ha podido borrar el municipio. Inténtalo de nuevo.</string>
 
+    <string name="network_blocked">El móvil tiene bloqueada la red para Kit Apagón, así que no puede descargar mapas. Permite el acceso a la red en los ajustes de la app (Datos móviles y Wi-Fi).</string>
+    <string name="network_blocked_open_settings">Abrir los ajustes</string>
+
     <string name="download_notification_channel">Descargas de mapas</string>
     <string name="download_notification_title">Descargando el mapa de %1$s</string>
     <string name="download_notification_cancel">Cancelar</string>

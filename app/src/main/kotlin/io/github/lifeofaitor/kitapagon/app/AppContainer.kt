@@ -1,6 +1,7 @@
 package io.github.lifeofaitor.kitapagon.app
 
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
@@ -14,6 +15,7 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import io.github.lifeofaitor.kitapagon.feature.packages.IndexPublicKey
 import io.github.lifeofaitor.kitapagon.feature.packages.MunicipalityListLoader
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesSources
+import io.github.lifeofaitor.kitapagon.feature.packages.NetworkAccess
 import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloadWorkerFactory
 import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloads
 import io.github.lifeofaitor.kitapagon.feature.packages.ProvinceDetailsLoader
@@ -78,6 +80,8 @@ class AppContainer(
             emit(Unit)
             packageDownloads.installedCount.catch { }.collect { installed -> emit(installed) }
         }.flowOn(Dispatchers.IO)
+
+    val networkAccess = NetworkAccess(applicationContext.getSystemService(ConnectivityManager::class.java))
 
     val updateSources by lazy { UpdateSources(municipalityListLoader, provinceDetailsLoader, packageDownloads) }
 

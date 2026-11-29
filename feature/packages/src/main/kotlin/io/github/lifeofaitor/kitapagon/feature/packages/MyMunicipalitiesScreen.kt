@@ -33,10 +33,12 @@ fun MyMunicipalitiesScreen(
     viewModel: MyMunicipalitiesViewModel,
     onShown: () -> Unit,
     onAddMunicipality: () -> Unit,
+    networkAccess: NetworkAccess,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val updates by viewModel.updatesState.collectAsStateWithLifecycle()
+    val isNetworkBlocked by networkAccess.isBlocked.collectAsStateWithLifecycle(initialValue = false)
     val actions =
         MyMunicipalitiesActions(
             onShow = { municipality ->
@@ -50,7 +52,7 @@ fun MyMunicipalitiesScreen(
             onCheckForUpdates = viewModel::checkForUpdates,
             onUpdate = viewModel::update,
         )
-    MyMunicipalitiesContent(state, actions, modifier, updates)
+    MyMunicipalitiesContent(state, actions, modifier, updates, isNetworkBlocked)
 }
 
 /** Everything the person can do on the list of municipalities. */
@@ -70,6 +72,7 @@ internal fun MyMunicipalitiesContent(
     actions: MyMunicipalitiesActions,
     modifier: Modifier = Modifier,
     updates: UpdatesState = UpdatesState(),
+    isNetworkBlocked: Boolean = false,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
         Column(
@@ -77,6 +80,7 @@ internal fun MyMunicipalitiesContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Text(stringResource(R.string.my_municipalities_title), style = MaterialTheme.typography.headlineSmall)
+            if (isNetworkBlocked) NetworkBlockedWarning()
             if (state.deletionFailed) {
                 Text(stringResource(R.string.my_municipalities_delete_failed), color = MaterialTheme.colorScheme.error)
             }

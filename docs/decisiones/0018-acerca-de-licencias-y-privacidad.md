@@ -1,6 +1,6 @@
 # 0018. Pantalla "Acerca de": licencias, avisos legales y privacidad
 
-Fecha: 2026-11-29. Estado: Propuesta.
+Fecha: 2026-11-29. Estado: Aceptada.
 
 ## Contexto
 
@@ -11,7 +11,8 @@ obligatorios y qué debe decir la política según el RGPD, la AEPD y Google Pla
 
 El propietario decidió el 2026-11-29 que todo vaya en una pantalla "Acerca de", accesible desde una
 esquina de la pantalla de inicio, sin pantalla de ajustes por ahora, y que la política se publique también
-en el repositorio. Figurará él como autor, con un correo propio del proyecto.
+en el repositorio. Figurará él como autor, con un correo propio del proyecto. Aprobó esta decisión el mismo
+día.
 
 ## Alternativas consideradas
 
@@ -52,8 +53,9 @@ en el repositorio. Figurará él como autor, con un correo propio del proyecto.
      publicarla.
 4. **Permiso del Wi-Fi:** se quita `ACCESS_WIFI_STATE`, que añade MapLibre para los mapas en línea, igual
    que los de ubicación (decisión 0010), comprobando que el mapa sigue funcionando.
-5. **Pendiente del propietario:** el correo del proyecto y el titular del aviso de copyright (su nombre o
-   "los autores de Kit Apagón").
+5. **Contacto y titular:** el correo del proyecto es kitapagon.app@gmail.com, creado por el propietario el
+   2026-11-29. El aviso de copyright dice "los autores de Kit Apagón", que no expone datos personales y se
+   puede cambiar en una línea si el propietario lo prefiere.
 
 ## Consecuencias
 

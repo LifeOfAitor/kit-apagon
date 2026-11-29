@@ -52,7 +52,7 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0015 | Reintentos de la publicación mensual cuando Geofabrik rechaza la descarga | Aceptada |
 | 0016 | Municipios con un límite incompleto o mal etiquetado en OpenStreetMap | Aceptada |
 | 0017 | Elegir y descargar el municipio en la app | Aceptada |
-| 0018 | Pantalla "Acerca de": licencias, avisos legales y privacidad | Propuesta |
+| 0018 | Pantalla "Acerca de": licencias, avisos legales y privacidad | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 

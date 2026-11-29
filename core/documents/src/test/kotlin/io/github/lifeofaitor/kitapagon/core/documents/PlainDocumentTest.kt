@@ -1,11 +1,11 @@
-package io.github.lifeofaitor.kitapagon.app.about
+package io.github.lifeofaitor.kitapagon.core.documents
 
-import io.github.lifeofaitor.kitapagon.app.about.DocumentBlock.Bullet
-import io.github.lifeofaitor.kitapagon.app.about.DocumentBlock.Heading
-import io.github.lifeofaitor.kitapagon.app.about.DocumentBlock.Paragraph
-import io.github.lifeofaitor.kitapagon.app.about.DocumentBlock.Title
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import io.github.lifeofaitor.kitapagon.core.documents.DocumentBlock.Bullet
+import io.github.lifeofaitor.kitapagon.core.documents.DocumentBlock.Heading
+import io.github.lifeofaitor.kitapagon.core.documents.DocumentBlock.Paragraph
+import io.github.lifeofaitor.kitapagon.core.documents.DocumentBlock.Title
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class PlainDocumentTest {
     @Test

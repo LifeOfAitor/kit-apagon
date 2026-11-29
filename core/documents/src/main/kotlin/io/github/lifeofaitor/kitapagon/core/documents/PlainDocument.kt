@@ -1,4 +1,4 @@
-package io.github.lifeofaitor.kitapagon.app.about
+package io.github.lifeofaitor.kitapagon.core.documents
 
 /** A piece of a document such as the privacy policy, shown as plain text with headings and lists. */
 sealed interface DocumentBlock {

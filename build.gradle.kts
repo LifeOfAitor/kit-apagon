@@ -119,6 +119,8 @@ tasks.register("verifyAll") {
         ":core:package-format:koverVerify",
         ":core:package-download:test",
         ":core:package-download:koverVerify",
+        ":core:documents:test",
+        ":core:documents:koverVerify",
         ":feature:map:testDebugUnitTest",
         ":feature:packages:testDebugUnitTest",
         ":tools:package-generator:test",

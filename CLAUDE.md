@@ -42,7 +42,10 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
 - Malla Bluetooth compatible con el protocolo de BitChat, solo la parte sin internet (decisión 0003).
 - Mapas con MapLibre y PMTiles; cada usuario descarga el paquete de su municipio. Cobertura: toda
   España, sin impedir otros países (decisión 0004).
-- Guía propia con fuentes oficiales; Kiwix más adelante (decisión 0005).
+- Guía propia con fuentes oficiales; Kiwix más adelante (decisión 0005). Los textos están en `docs/guia/`,
+  un archivo por tema, con la fuente de cada línea; los tests fallan si una línea no tiene fuente o si la
+  fuente no está "Revisada" en `docs/FUENTES.md`. Antes de añadir o cambiar una línea se compara con el
+  texto original de su fuente (decisión 0019).
 - Un paquete por municipio (código INE, margen de 3 km, zoom máximo 14), generado cada mes en GitHub
   Actions, con índice firmado y huellas SHA-256 que permiten usar réplicas (decisión 0006). Límites y
   códigos de OpenStreetMap, firma ECDSA P-256 (Ed25519 no existe de serie en Android 8) y publicación

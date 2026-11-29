@@ -18,6 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.app.R
+import io.github.lifeofaitor.kitapagon.core.documents.PlainDocument
+import io.github.lifeofaitor.kitapagon.core.ui.component.DocumentList
+import io.github.lifeofaitor.kitapagon.core.ui.component.Loaded
+import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
+import io.github.lifeofaitor.kitapagon.core.ui.component.loadedItems
+import io.github.lifeofaitor.kitapagon.core.ui.component.rememberLoaded
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 

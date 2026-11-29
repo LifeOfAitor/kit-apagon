@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Kit Apagón</string>
     <string name="home_description">Información y herramientas para cuando no hay luz ni red.</string>
-    <string name="home_dialer_unavailable">Este dispositivo no puede abrir el teléfono. Marca el 112 desde otro teléfono.</string>
+    <string name="home_open_guide">Guía: qué hacer en un apagón</string>
     <string name="home_open_map">Ver el mapa</string>
     <string name="home_open_about">Acerca de</string>
 
@@ -17,8 +17,6 @@
     <string name="about_third_party">Licencias de terceros</string>
     <string name="about_third_party_explanation">Kit Apagón usa trabajo de otras personas y proyectos. Toca una licencia para ver qué componentes la usan, sus avisos de copyright y el texto de la licencia.</string>
     <string name="about_license_text">Texto de la licencia</string>
-    <string name="about_loading">Cargando…</string>
-    <string name="about_unavailable">No se ha podido leer este texto.</string>
     <string name="about_data_openstreetmap">Mapas y lugares: © colaboradores de OpenStreetMap. Los datos están disponibles con la licencia Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/</string>
     <string name="about_data_protomaps">Teselas y estilo del mapa: Protomaps (https://protomaps.com), a partir de los datos de OpenStreetMap.</string>
     <string name="about_data_ine">Nombres de las provincias: elaboración propia con datos extraídos del sitio web del INE: www.ine.es. Licencia Creative Commons Reconocimiento 4.0 (CC BY 4.0).</string>

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -70,17 +71,27 @@ class HomeScreenTest {
         assertEquals(1, aboutRequests)
     }
 
+    @Test
+    fun theGuideButtonOpensTheGuide() {
+        var guideRequests = 0
+        showHomeScreen(isDialerUnavailable = false, onOpenGuide = { guideRequests++ })
+
+        composeRule.onNodeWithText("Guía: qué hacer en un apagón").assertHasClickAction().performClick()
+
+        assertEquals(1, guideRequests)
+    }
+
     private fun showHomeScreen(
         isDialerUnavailable: Boolean,
         onOpenMap: () -> Unit = {},
+        onOpenGuide: () -> Unit = {},
         onOpenAbout: () -> Unit = {},
     ) {
         composeRule.setContent {
             HomeScreen(
                 isDialerUnavailable = isDialerUnavailable,
                 onCallEmergencyNumber = {},
-                onOpenMap = onOpenMap,
-                onOpenAbout = onOpenAbout,
+                navigation = HomeNavigation(onOpenMap, onOpenGuide, onOpenAbout),
             )
         }
     }

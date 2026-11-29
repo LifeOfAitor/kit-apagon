@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.app.R
+import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberNotice
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
@@ -30,8 +31,7 @@ import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 fun HomeScreen(
     isDialerUnavailable: Boolean,
     onCallEmergencyNumber: () -> Unit,
-    onOpenMap: () -> Unit,
-    onOpenAbout: () -> Unit,
+    navigation: HomeNavigation,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
@@ -43,16 +43,13 @@ fun HomeScreen(
                     .padding(Spacing.large),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
-            HomeHeader(onOpenAbout)
-            EmergencyNumberNotice(onCallEmergencyNumber = onCallEmergencyNumber)
-            if (isDialerUnavailable) {
-                Text(
-                    text = stringResource(R.string.home_dialer_unavailable),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            OpenMapButton(onClick = onOpenMap)
+            HomeHeader(navigation.onOpenAbout)
+            EmergencyNumberNotice(
+                onCallEmergencyNumber = onCallEmergencyNumber,
+                isDialerUnavailable = isDialerUnavailable,
+            )
+            HomeButton(stringResource(R.string.home_open_guide), onClick = navigation.onOpenGuide)
+            HomeButton(stringResource(R.string.home_open_map), onClick = navigation.onOpenMap)
         }
     }
 }
@@ -77,7 +74,10 @@ private fun HomeHeader(onOpenAbout: () -> Unit) {
 }
 
 @Composable
-private fun OpenMapButton(onClick: () -> Unit) {
+private fun HomeButton(
+    label: String,
+    onClick: () -> Unit,
+) {
     FilledTonalButton(
         onClick = onClick,
         modifier =
@@ -85,6 +85,6 @@ private fun OpenMapButton(onClick: () -> Unit) {
                 .fillMaxWidth()
                 .heightIn(min = TouchTargets.minimum),
     ) {
-        Text(text = stringResource(R.string.home_open_map))
+        Text(text = label)
     }
 }

@@ -84,6 +84,21 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | Relación de municipios del INE (`tools/package-generator/data/municipios-ine-2026.csv`), para decidir qué municipios tienen paquete y comprobar que no falta ninguno. A la app solo llega el nombre de cada provincia, dentro de la lista de municipios (decisión 0017) | CC BY 4.0 | El archivo y el informe de cada versión citan "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es". Acerca de > Fuentes de los datos lleva la misma frase. |
 | Lugares (`places.json`) extraídos de OpenStreetMap con los extractos de Geofabrik | ODbL 1.0 (base de datos derivada) | Misma atribución visible, y cada ficha indica que el dato viene de OpenStreetMap. El generador es público, así que cualquiera puede rehacer el archivo, como exige la licencia. |
 
+## Textos de la guía
+
+La guía (`docs/guia/`, decisión 0019) son textos propios redactados a partir de fuentes oficiales: no
+copia sus textos, sino los hechos y las recomendaciones, y cada línea cita su fuente. Las fuentes y sus
+condiciones están en `docs/FUENTES.md`. La app muestra al final de cada tema sus fuentes, con la fecha y
+la atribución que pide cada organismo, y dice que ninguno respalda la app.
+
+| Fuente | Licencia o condiciones | Cómo se cumple |
+|---|---|---|
+| AESAN, Ministerio de Sanidad, Protección Civil y La Moncloa | Ley 37/2007: citar la fuente y la fecha, sin desnaturalizar ni sugerir respaldo | Organismo, título, fecha y enlace en cada tema; las frases "Origen de los datos" que piden Protección Civil y La Moncloa |
+| Junta de Andalucía | CC BY 3.0 ES, con la frase "Información obtenida del Portal de la Junta de Andalucía" en un lugar visible | La frase va junto a la fuente en cada tema que la usa. Quien reutilice los textos de la guía tiene que mantenerla, como exige la licencia |
+| Generalitat de Catalunya | Licencia abierta de uso de información de Cataluña | Fuente, fecha de consulta y "Texto traducido y adaptado" o "Texto adaptado" |
+| Comisión Europea | CC BY 4.0 | "Obra de la Unión Europea, con licencia CC BY 4.0. Texto traducido y adaptado", con el título y el enlace |
+| CDC de Estados Unidos | Dominio público en Estados Unidos, con condiciones: citar a los CDC, no sugerir respaldo, no cambiar el contenido sustancial y decir que el original está gratis en su web | Las cuatro cosas, en la nota junto a la fuente. Como fuera de Estados Unidos puede tener derechos de autor, solo se usan los hechos con redacción propia |
+
 ## Compatibilidad con la licencia del proyecto
 
 El proyecto es GPL-3.0-or-later (decisión 0001). Son compatibles el código GPL-3, LGPL, Apache-2.0,

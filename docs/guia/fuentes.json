@@ -1,0 +1,93 @@
+{
+  "reviewed": "2026-11-29",
+  "sources": [
+    {
+      "id": "pc-plan-familiar",
+      "organization": "Ministerio del Interior, Dirección General de Protección Civil y Emergencias",
+      "title": "Plan familiar de emergencias",
+      "address": "https://ficheros.proteccioncivil.es/unidadesFormativas/Plan_Familiar_Emergencias_Creacion_propia_UnidadPsicologiaDGPCYE.pdf",
+      "date": "2026-11-29",
+      "dateMeaning": "consulted",
+      "notice": "Origen de los datos: Dirección General de Protección Civil y Emergencias."
+    },
+    {
+      "id": "aesan-nevera",
+      "organization": "Agencia Española de Seguridad Alimentaria y Nutrición (AESAN)",
+      "title": "¿Qué hacer con los alimentos del frigorífico y del congelador después del apagón eléctrico?",
+      "address": "https://www.aesan.gob.es/es/actualidad/actualidad-noticias/alimentos_refrigerados",
+      "date": "2025-04-29",
+      "dateMeaning": "published"
+    },
+    {
+      "id": "sanidad-frio",
+      "organization": "Ministerio de Sanidad",
+      "title": "Recomendaciones generales de protección y prevención frente a bajas temperaturas",
+      "address": "https://www.sanidad.gob.es/areas/sanidadAmbiental/riesgosAmbientales/frioExtremo/recomendacionesBajasTemperaturas.htm",
+      "date": "2026-11-29",
+      "dateMeaning": "consulted"
+    },
+    {
+      "id": "moncloa-28a",
+      "organization": "Presidencia del Gobierno",
+      "title": "Declaración del presidente del Gobierno tras la reunión extraordinaria del Consejo de Seguridad Nacional",
+      "address": "https://www.lamoncloa.gob.es/presidente/intervenciones/Paginas/2025/20250428-sanchez-reunion-consej-seguridad-nacional.aspx",
+      "date": "2025-04-28",
+      "dateMeaning": "published",
+      "notice": "Origen de los datos: sitio web de lamoncloa.gob.es. Ministerio de la Presidencia."
+    },
+    {
+      "id": "ue-autosuficiencia",
+      "organization": "Comisión Europea",
+      "title": "Directrices sobre la preparación de la población y documento de trabajo sobre las 72 horas de autosuficiencia (en inglés)",
+      "address": "https://ec.europa.eu/echo/files/policies/preparedness/guidelines_preparedness_selfsufficiency.pdf",
+      "date": "2026-10-30",
+      "dateMeaning": "published",
+      "notice": "Obra de la Unión Europea, con licencia CC BY 4.0. Texto traducido y adaptado."
+    },
+    {
+      "id": "ue-112",
+      "organization": "Comisión Europea",
+      "title": "112, el número de emergencia europeo (en inglés)",
+      "address": "https://digital-strategy.ec.europa.eu/en/policies/112",
+      "date": "2026-11-23",
+      "dateMeaning": "updated",
+      "notice": "Obra de la Unión Europea, con licencia CC BY 4.0. Texto traducido y adaptado."
+    },
+    {
+      "id": "andalucia-112-apagon",
+      "organization": "Junta de Andalucía, 112 Andalucía",
+      "title": "La Junta activa la Situación 2 del Plan de Emergencias de Protección Civil ante el apagón",
+      "address": "https://www.juntadeandalucia.es/presidencia/portavoz/emergencias112/204138/junta/activa/situacion2/plan/emergencias/proteccion/civil/apagon",
+      "date": "2025-04-28",
+      "dateMeaning": "published",
+      "notice": "Información obtenida del Portal de la Junta de Andalucía. Licencia Creative Commons Reconocimiento 3.0 España. Texto adaptado."
+    },
+    {
+      "id": "gencat-kit",
+      "organization": "Generalitat de Catalunya",
+      "title": "Com preparar-te per a una emergència (en catalán)",
+      "address": "https://web.gencat.cat/ca/ciutadania/emergencies-seguretat/com-preparar-te-per-a-una-emergencia",
+      "date": "2026-11-29",
+      "dateMeaning": "consulted",
+      "notice": "Licencia abierta de uso de información de Cataluña. Texto traducido y adaptado."
+    },
+    {
+      "id": "gencat-gent-gran",
+      "organization": "Generalitat de Catalunya, Departamento de Interior",
+      "title": "Protección civil para gente mayor",
+      "address": "https://interior.gencat.cat/es/arees_dactuacio/proteccio_civil/proteccio-civil-per-a-gent-gran/index.html",
+      "date": "2026-11-29",
+      "dateMeaning": "consulted",
+      "notice": "Licencia abierta de uso de información de Cataluña. Texto adaptado."
+    },
+    {
+      "id": "cdc-apagon",
+      "organization": "Centros para el Control y la Prevención de Enfermedades (CDC), Estados Unidos",
+      "title": "Qué hacer para protegerse durante un apagón",
+      "address": "https://www.cdc.gov/natural-disasters/es/response/que-hacer-para-protegerse-durante-un-apagon.html",
+      "date": "2026-08-26",
+      "dateMeaning": "reviewedBySource",
+      "notice": "Fuente: CDC. Es una fuente de Estados Unidos: la guía la usa solo donde no hay una recomendación oficial española. El material original está disponible gratis en la web de los CDC. Su uso no implica que los CDC, el Departamento de Salud y Servicios Humanos ni el Gobierno de Estados Unidos respalden esta app."
+    }
+  ]
+}

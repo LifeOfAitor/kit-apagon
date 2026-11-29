@@ -53,6 +53,7 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0016 | Municipios con un límite incompleto o mal etiquetado en OpenStreetMap | Aceptada |
 | 0017 | Elegir y descargar el municipio en la app | Aceptada |
 | 0018 | Pantalla "Acerca de": licencias, avisos legales y privacidad | Aceptada |
+| 0019 | Guía sin conexión: temas, fuentes y formato | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 

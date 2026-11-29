@@ -2,4 +2,7 @@
 <resources>
     <string name="emergency_notice_text">Esta app no sustituye al 112 ni a los avisos oficiales. Si tu vida o la de otra persona corre peligro, llama al 112.</string>
     <string name="emergency_call_button">Llamar al 112</string>
+    <string name="emergency_dialer_unavailable">Este dispositivo no puede abrir el teléfono. Marca el 112 desde otro teléfono.</string>
+    <string name="text_loading">Cargando…</string>
+    <string name="text_unavailable">No se ha podido leer este texto.</string>
 </resources>

@@ -21,6 +21,8 @@ import io.github.lifeofaitor.kitapagon.app.navigation.KitApagonNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MapNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
+import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
+import io.github.lifeofaitor.kitapagon.feature.guide.GuideTexts
 import io.github.lifeofaitor.kitapagon.feature.map.MapScreen
 import io.github.lifeofaitor.kitapagon.feature.map.MapViewModel
 import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityScreen
@@ -43,6 +45,7 @@ class MainActivity : ComponentActivity() {
                         map = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
                         chooseMunicipality = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
                         myMunicipalities = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
+                        guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
                         about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
                     ),
                 )
@@ -126,7 +129,19 @@ private fun HomeRoute(
     HomeScreen(
         isDialerUnavailable = isDialerUnavailable,
         onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
-        onOpenMap = navigation.onOpenMap,
-        onOpenAbout = navigation.onOpenAbout,
+        navigation = navigation,
+    )
+}
+
+@Composable
+private fun GuideRoute(
+    texts: GuideTexts,
+    phoneDialer: PhoneDialer,
+) {
+    var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
+    GuideScreen(
+        texts = texts,
+        isDialerUnavailable = isDialerUnavailable,
+        onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
     )
 }

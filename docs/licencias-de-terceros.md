@@ -4,7 +4,10 @@ Todo código, dato o recurso ajeno que use el proyecto aparece aquí antes de in
 
 ## Código distribuido con la app
 
-Estas librerías forman parte del APK que recibe el usuario.
+Estas librerías forman parte del APK que recibe el usuario. Al compilar, Licensee comprueba que todas tienen
+una licencia permitida y genera la lista completa que muestra la app en Acerca de > Licencias de terceros
+(decisión 0018); los avisos y las correcciones revisados a mano están en
+`app/src/main/assets/acerca-de/avisos-de-terceros.json`.
 
 | Componente | Versión | Licencia | Uso |
 |---|---|---|---|
@@ -14,7 +17,7 @@ Estas librerías forman parte del APK que recibe el usuario.
 | AndroidX Lifecycle (Runtime Compose, ViewModel Compose y ViewModel Navigation 3) | 2.11.1 | Apache-2.0 | Ciclo de vida y estado de las pantallas |
 | AndroidX Navigation 3 (runtime y ui) | 1.2.1 | Apache-2.0 | Navegación entre pantallas |
 | MapLibre Native para Android | 13.7.1 | BSD-2-Clause | Dibujo del mapa |
-| MapLibre Java (geojson y turf), incluida por MapLibre | 6.0.1 | MIT | Geometrías del mapa |
+| MapLibre Java (geojson y turf), incluida por MapLibre | 6.0.1 | MIT | Geometrías del mapa. Sus metadatos publicados dicen Apache-2.0, pero el archivo LICENSE de su repositorio es MIT (comprobado el 2026-11-29) |
 | MapLibre Gestures, incluida por MapLibre | 0.0.4 | BSD-2-Clause | Gestos sobre el mapa |
 | OkHttp | 5.5.1 | Apache-2.0 | Descargar la lista de municipios y los paquetes (`core:package-download`, decisión 0017). Sustituye a la 4.12.0 que pide MapLibre, que solo usa clases y métodos que siguen igual en la 5.5.1 (comprobado el 2026-11-28); la app tiene la red desactivada para el mapa |
 | Okio, incluida por OkHttp | 3.18.1 | Apache-2.0 | Lectura y escritura de datos dentro de OkHttp |
@@ -33,7 +36,7 @@ Estas librerías forman parte del APK que recibe el usuario.
 
 | Recurso | Origen | Licencia | Cómo se cumple |
 |---|---|---|---|
-| Estilos del mapa (`feature/map/src/main/assets/map/style/`) | Generados con `@protomaps/basemaps` 5.7.2 | BSD-3-Clause | Pendiente: aviso de copyright en una pantalla de licencias dentro de la app antes de la primera publicación |
+| Estilos del mapa (`feature/map/src/main/assets/map/style/`) | Generados con `@protomaps/basemaps` 5.7.2 | BSD-3-Clause | El aviso de copyright aparece en Acerca de > Licencias de terceros, con el de la organización de las capas de Tilezen (MIT) |
 | Fuentes Noto Sans Regular, Medium e Italic (solo tres rangos de caracteres) | `protomaps/basemaps-assets`, commit `028c18f` | SIL Open Font License 1.1 | El texto de la licencia va junto a las fuentes (`assets/map/fonts/OFL.txt`) |
 | Iconos del mapa v4 | `protomaps/basemaps-assets`, derivados de `tangrams/icons` | MIT | El texto de la licencia va junto a los iconos (`assets/map/sprites/LICENSE-tangrams-icons.md`) |
 | Iconos de los lugares (farmacia, hospital, agua potable, desfibrilador, policía y bomberos) | Maki de Mapbox, commit `28e2a36` | CC0-1.0 (dominio público) | No exige atribución; se cita igualmente. El icono de punto de encuentro es propio del proyecto. |
@@ -59,6 +62,8 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | AndroidX Test (core, ext-junit) y Compose UI Test | 1.7.0, 1.3.0 y BOM | Apache-2.0 | Tests |
 | Kover | 0.9.11 | Apache-2.0 | Cobertura de tests |
 | ktlint | 1.8.0 | MIT | Formato del código |
+| Licensee (`app.cash.licensee`) | 1.14.1 | Apache-2.0 | Comprobar las licencias de las librerías al compilar y generar la lista de Acerca de (decisión 0018) |
+| Textos de las licencias de SPDX (`spdx/license-list-data`) | consultados el 2026-11-29 | CC0-1.0 | Los textos de Apache-2.0, MIT, BSD, CC0 y OFL que lleva la app en `assets/acerca-de/licencias/` |
 | detekt | 1.23.8 | Apache-2.0 | Reglas de código limpio |
 | `@protomaps/basemaps` (Node) | 5.7.2 | BSD-3-Clause | Generar los estilos del mapa (`tools/map-style`) |
 | pmtiles (línea de comandos) | 1.31.2 | BSD-3-Clause | Recortar el mapa de cada paquete (`tools/package-generator`, scripts y flujo mensual del repositorio de datos, con su huella SHA-256 fijada) |
@@ -76,13 +81,8 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | Datos | Licencia | Cómo se cumple |
 |---|---|---|
 | Teselas de Protomaps derivadas de OpenStreetMap, en los paquetes municipales | ODbL 1.0 (obra producida) | Atribución "© OpenStreetMap (ODbL) · Protomaps" siempre visible sobre el mapa. Los paquetes no van dentro del APK: se instalan aparte. |
-| Relación de municipios del INE (`tools/package-generator/data/municipios-ine-2026.csv`), para decidir qué municipios tienen paquete y comprobar que no falta ninguno. A la app solo llega el nombre de cada provincia, dentro de la lista de municipios (decisión 0017) | CC BY 4.0 | El archivo y el informe de cada versión citan "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es". La pantalla de licencias de la app llevará la misma frase. |
+| Relación de municipios del INE (`tools/package-generator/data/municipios-ine-2026.csv`), para decidir qué municipios tienen paquete y comprobar que no falta ninguno. A la app solo llega el nombre de cada provincia, dentro de la lista de municipios (decisión 0017) | CC BY 4.0 | El archivo y el informe de cada versión citan "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es". Acerca de > Fuentes de los datos lleva la misma frase. |
 | Lugares (`places.json`) extraídos de OpenStreetMap con los extractos de Geofabrik | ODbL 1.0 (base de datos derivada) | Misma atribución visible, y cada ficha indica que el dato viene de OpenStreetMap. El generador es público, así que cualquiera puede rehacer el archivo, como exige la licencia. |
-
-## Pendiente antes de la primera publicación
-
-- Pantalla de licencias dentro de la app con los avisos que exigen las licencias BSD, MIT y OFL de lo
-  que se distribuye con ella, y la atribución del INE por los nombres de las provincias.
 
 ## Compatibilidad con la licencia del proyecto
 

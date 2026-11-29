@@ -1,11 +1,65 @@
 plugins {
     alias(libs.plugins.kitapagon.android.application)
+    alias(libs.plugins.licensee)
+}
+
+// Every library that reaches the user must have one of these licenses, or the build fails; the report
+// becomes the list of the About screen (decision 0018). Adding a license is a decision of the owner.
+licensee {
+    allow("Apache-2.0")
+    allow("MIT")
+    allow("BSD-2-Clause")
+    allow("BSD-3-Clause")
+    bundleAndroidAsset.set(true)
+    androidAssetReportPath.set("acerca-de/librerias.json")
+}
+
+// The license of the app and its privacy policy have one copy each in the repository; the app shows that copy.
+abstract class CopyAboutTexts : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val appLicense: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val privacyPolicy: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val directory =
+            outputDirectory
+                .get()
+                .dir("acerca-de")
+                .asFile
+                .apply { mkdirs() }
+        appLicense.get().asFile.copyTo(File(directory, "gpl-3.0.txt"), overwrite = true)
+        privacyPolicy.get().asFile.copyTo(File(directory, "privacidad.md"), overwrite = true)
+    }
+}
+
+val copyAboutTexts =
+    tasks.register<CopyAboutTexts>("copyAboutTexts") {
+        appLicense.set(rootProject.layout.projectDirectory.file("LICENSE"))
+        privacyPolicy.set(rootProject.layout.projectDirectory.file("docs/privacidad.md"))
+        outputDirectory.set(layout.buildDirectory.dir("generated/about-texts"))
+    }
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyAboutTexts, CopyAboutTexts::outputDirectory)
+    }
 }
 
 android {
     // The identifier can still change freely until the first public release; after that it is
     // permanent, because stores use it to recognise the app.
     namespace = "io.github.lifeofaitor.kitapagon.app"
+
+    // The About screen shows the version of the app (decision 0018).
+    buildFeatures.buildConfig = true
 
     defaultConfig {
         applicationId = "io.github.lifeofaitor.kitapagon"
@@ -41,6 +95,7 @@ dependencies {
     implementation(project(":core:package-download"))
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

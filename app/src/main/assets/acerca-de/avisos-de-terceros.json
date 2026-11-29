@@ -1,0 +1,75 @@
+{
+  "license_corrections": [
+    {
+      "group": "org.maplibre.gl",
+      "artifact": "android-sdk-geojson",
+      "license": "MIT",
+      "reason": "El archivo LICENSE de maplibre-java es MIT; sus metadatos publicados dicen Apache-2.0."
+    },
+    {
+      "group": "org.maplibre.gl",
+      "artifact": "android-sdk-turf",
+      "license": "MIT",
+      "reason": "El archivo LICENSE de maplibre-java es MIT; sus metadatos publicados dicen Apache-2.0."
+    }
+  ],
+  "notices": [
+    {
+      "group": "org.maplibre.gl",
+      "artifact": "android-sdk",
+      "notice": "Copyright (c) 2021 MapLibre contributors\nCopyright (c) 2018-2021 MapTiler.com\nCopyright (c) 2014-2020 Mapbox"
+    },
+    {
+      "group": "org.maplibre.gl",
+      "artifact": "maplibre-android-gestures",
+      "notice": "Copyright (c) 2018, Mapbox\nCopyright (c) 2024, MapLibre contributors"
+    },
+    {
+      "group": "org.maplibre.gl",
+      "artifact": "android-sdk-geojson",
+      "notice": "Copyright (c) 2018 Mapbox"
+    },
+    {
+      "group": "org.maplibre.gl",
+      "artifact": "android-sdk-turf",
+      "notice": "Copyright (c) 2018 Mapbox"
+    },
+    {
+      "group": "androidx.datastore",
+      "artifact": "datastore-preferences-external-protobuf",
+      "notice": "Copyright 2008 Google Inc. All rights reserved."
+    }
+  ],
+  "resources": [
+    {
+      "name": "Estilos del mapa, generados con @protomaps/basemaps 5.7.2",
+      "license": "BSD-3-Clause",
+      "notice": "Copyright 2019-2023 Protomaps LLC, Kelso Cartography"
+    },
+    {
+      "name": "Organización de las capas del mapa, adaptada del proyecto Tilezen",
+      "license": "MIT",
+      "notice": "Copyright (c) 2015-2018 Mapzen\nCopyright (c) 2019 Linux Foundation"
+    },
+    {
+      "name": "Diseño visual de los estilos de Protomaps, de Geraldine Sarmiento para Protomaps LLC",
+      "license": "CC0-1.0",
+      "notice": null
+    },
+    {
+      "name": "Iconos del mapa v4, derivados de tangrams/icons",
+      "license": "MIT",
+      "notice": "Copyright (c) 2017 Mapzen"
+    },
+    {
+      "name": "Fuentes Noto Sans Regular, Medium e Italic",
+      "license": "OFL-1.1",
+      "notice": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts)"
+    },
+    {
+      "name": "Iconos de los lugares, de Maki (Mapbox)",
+      "license": "CC0-1.0",
+      "notice": null
+    }
+  ]
+}

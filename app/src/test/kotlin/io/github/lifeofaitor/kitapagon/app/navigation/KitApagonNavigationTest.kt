@@ -84,30 +84,44 @@ class KitApagonNavigationTest {
         composeRule.onNodeWithText(MAP_TEXT).assertIsDisplayed()
     }
 
-    private fun showNavigation() {
-        composeRule.setContent {
-            KitApagonNavigation(
-                homeScreen = { onOpenMap -> FakeScreen(HOME_TEXT, OPEN_MAP_TEXT to onOpenMap) },
-                mapScreen = { navigation ->
-                    FakeScreen(
-                        MAP_TEXT,
-                        CHOOSE_TEXT to navigation.onChooseMunicipality,
-                        MY_MUNICIPALITIES_TEXT to navigation.onOpenMunicipalities,
-                    )
-                },
-                chooseMunicipalityScreen = { onInstalled ->
-                    FakeScreen(CHOOSE_SCREEN_TEXT, INSTALLED_TEXT to onInstalled)
-                },
-                myMunicipalitiesScreen = { navigation ->
-                    FakeScreen(
-                        MY_MUNICIPALITIES_SCREEN_TEXT,
-                        ADD_TEXT to navigation.onAddMunicipality,
-                        SHOW_TEXT to navigation.onShown,
-                    )
-                },
-            )
-        }
+    @Test
+    fun opensAboutFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_ABOUT_TEXT).performClick()
+        composeRule.onNodeWithText(ABOUT_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
     }
+
+    private fun showNavigation() {
+        composeRule.setContent { KitApagonNavigation(fakeScreens()) }
+    }
+
+    private fun fakeScreens() =
+        AppScreens(
+            home = { navigation ->
+                FakeScreen(HOME_TEXT, OPEN_MAP_TEXT to navigation.onOpenMap, OPEN_ABOUT_TEXT to navigation.onOpenAbout)
+            },
+            map = { navigation ->
+                FakeScreen(
+                    MAP_TEXT,
+                    CHOOSE_TEXT to navigation.onChooseMunicipality,
+                    MY_MUNICIPALITIES_TEXT to navigation.onOpenMunicipalities,
+                )
+            },
+            chooseMunicipality = { onInstalled -> FakeScreen(CHOOSE_SCREEN_TEXT, INSTALLED_TEXT to onInstalled) },
+            myMunicipalities = { navigation ->
+                FakeScreen(
+                    MY_MUNICIPALITIES_SCREEN_TEXT,
+                    ADD_TEXT to navigation.onAddMunicipality,
+                    SHOW_TEXT to navigation.onShown,
+                )
+            },
+            about = { FakeScreen(ABOUT_TEXT) },
+        )
 
     // A screen with its name and one button for each place it can go.
     @Composable
@@ -123,6 +137,8 @@ class KitApagonNavigationTest {
 
     private companion object {
         const val HOME_TEXT = "fake home"
+        const val OPEN_ABOUT_TEXT = "open about"
+        const val ABOUT_TEXT = "fake about"
         const val OPEN_MAP_TEXT = "open map"
         const val MAP_TEXT = "fake map"
         const val CHOOSE_TEXT = "choose municipality"

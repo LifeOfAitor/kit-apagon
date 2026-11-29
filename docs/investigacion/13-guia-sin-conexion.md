@@ -28,6 +28,15 @@ laborable.
 
 Todas leídas por completo el 2026-11-29 en su página original, junto con su aviso legal.
 
+No hay una guía estatal española sobre apagones. Se buscó el 2026-11-29 en las webs del Ministerio del
+Interior, Protección Civil, La Moncloa, el Departamento de Seguridad Nacional, el Ministerio de Sanidad, la
+AEMPS y el BOE. Lo oficial está repartido: el plan familiar de Protección Civil, la AESAN para los
+alimentos, Sanidad para el frío y las comunidades autónomas.
+
+La Comisión Europea publicó el 2026-10-30 unas directrices sobre la preparación de la población. Van
+dirigidas a las autoridades de protección civil, no son obligatorias y no dan cantidades, pero incluyen la
+lista de lo que debería tener cada hogar para 72 horas. La guía la usa en "Prepárate antes del apagón".
+
 | Identificador | Fuente | Fecha de la fuente | Qué aporta |
 |---|---|---|---|
 | `aesan-nevera` | AESAN: "¿Qué hacer con los alimentos del frigorífico y del congelador después del apagón eléctrico?" | 2025-04-29 | Nevera, congelador y qué tirar |
@@ -38,6 +47,7 @@ Todas leídas por completo el 2026-11-29 en su página original, junto con su av
 | `gencat-gent-gran` | Generalitat de Catalunya, Departamento de Interior: protección civil para personas mayores | Sin fecha en la página | Velas, estufas, olor a gas |
 | `sanidad-frio` | Ministerio de Sanidad: recomendaciones frente a bajas temperaturas | Sin fecha en la página | Braseros, chimeneas y ventilación |
 | `ue-112` | Comisión Europea: el número de emergencia europeo 112 | 2026-11-23 | Qué es el 112 y cuándo llamar |
+| `ue-autosuficiencia` | Comisión Europea: directrices sobre la preparación de la población, C(2026) 8250, y documento de trabajo sobre las 72 horas de autosuficiencia, SWD(2026) 826 | 2026-10-30 | El mínimo de 72 horas y lo que debe tener cada hogar |
 | `cdc-apagon` | CDC de Estados Unidos: qué hacer para protegerse durante un apagón | Revisada el 2026-08-26 | Generadores y monóxido de carbono, velas, medicamentos de la nevera |
 
 ### Condiciones de reutilización
@@ -65,8 +75,8 @@ fuera de Estados Unidos, y se cumplen además las condiciones de cada organismo.
 ### Revisadas pero no usadas
 
 - **Comisión Europea, Estrategia de la Unión de la Preparación (2025-03-26):** pide "desarrollar
-  directrices" para que la población sea autosuficiente al menos 72 horas. Es un objetivo, no una
-  recomendación a la población; la guía usa el kit para 72 horas de Protección Civil.
+  directrices" para que la población sea autosuficiente al menos 72 horas. Las directrices de octubre de
+  2026 (`ue-autosuficiencia`) son ese desarrollo, así que la guía cita esas.
 - **Comunidad de Madrid, incendios domésticos:** repite lo que ya dicen la Generalitat y los CDC sobre las
   velas, y sus condiciones son las más estrictas ("que no se altere el contenido").
 - **Revista del Consejo General de Colegios Oficiales de Farmacéuticos, el apagón en las farmacias:** solo
@@ -109,24 +119,39 @@ Estos huecos se anotan en `docs/FUENTES.md` para buscarles fuente española en c
 
 ## 5. Textos propuestos
 
-Seis temas cortos. Entre corchetes, el identificador de la fuente de cada línea.
+Seis temas cortos. Entre corchetes, el identificador de la fuente de cada línea. Las fuentes que solo
+se leyeron en otro idioma se han traducido al castellano.
 
 ### Prepárate antes del apagón
 
+- La Unión Europea fija 72 horas como el mínimo para el que debería prepararse cada hogar.
+  [`ue-autosuficiencia`]
+- Prepárate poco a poco y según tus posibilidades: no hace falta tenerlo todo de una vez.
+  [`ue-autosuficiencia`]
 - Prepara un kit de emergencia para 72 horas y guárdalo en un lugar visible de la casa.
   [`pc-plan-familiar`]
 - Que toda la familia sepa dónde está el kit. [`gencat-kit`]
 - Agua potable: como mínimo 1,5 litros por persona y día. [`gencat-kit`]
-- Comida que dure y que no haga falta cocinar. [`gencat-kit`] [`pc-plan-familiar`]
-- Linterna con pilas de repuesto, radio de pilas o de manivela y una batería externa para el móvil.
-  [`pc-plan-familiar`] [`gencat-kit`]
-- Tus medicamentos habituales y un botiquín. [`pc-plan-familiar`] [`gencat-kit`]
-- Documentación en una bolsa impermeable, dinero en efectivo y tarjeta. [`gencat-kit`]
+- Guarda también agua para cocinar y para la higiene básica. [`ue-autosuficiencia`]
+- Comida que se conserve a temperatura ambiente y que se pueda comer sin calentar ni cocinar.
+  [`ue-autosuficiencia`] [`gencat-kit`] [`pc-plan-familiar`]
+- Linterna con pilas de repuesto, radio de pilas o de manivela y una batería externa cargada para el
+  móvil. [`pc-plan-familiar`] [`gencat-kit`] [`ue-autosuficiencia`]
+- Tus medicamentos habituales y un botiquín. [`pc-plan-familiar`] [`gencat-kit`] [`ue-autosuficiencia`]
+- Productos de higiene personal y lo necesario para poder usar el váter y gestionar los residuos.
+  [`ue-autosuficiencia`]
+- Dinero en efectivo, también billetes pequeños y monedas, por si no funcionan los pagos con tarjeta.
+  [`ue-autosuficiencia`] [`gencat-kit`]
+- Documentación en una bolsa impermeable. [`gencat-kit`]
 - Productos de apoyo, como gafas, audífono y sus pilas, bastón o aparato para respirar. [`gencat-kit`]
+- Si tienes mascotas, prepárate también para ellas. [`ue-autosuficiencia`] [`pc-plan-familiar`]
 - Haz un plan familiar con los contactos, los datos médicos, las mascotas, las vías de evacuación y un
   punto de encuentro. [`pc-plan-familiar`]
+- Acordad en familia cómo vais a contactar si no funcionan los móviles. [`ue-autosuficiencia`]
 - Dibuja un plano de la casa con los fusibles y las llaves de paso del agua y del gas. [`pc-plan-familiar`]
 - Practica el plan y actualízalo cada cierto tiempo. [`pc-plan-familiar`]
+- Aprende a usar lo que tienes en el kit antes de necesitarlo, y aprende primeros auxilios básicos.
+  [`ue-autosuficiencia`]
 - Si en casa vive alguien que depende de un aparato eléctrico, prepara un plan para atenderle sin luz.
   [`andalucia-112-apagon`]
 - Unas botellas de agua en el congelador pueden ayudar a mantener la comida fría en un apagón largo.
@@ -224,8 +249,8 @@ adaptaciones son estas:
 
 - **Redacción propia, de tú y más corta.** No se añade nada que la fuente no diga; a veces se deja fuera
   una parte.
-- **Del catalán al castellano** en `gencat-kit`, que se leyó en catalán. `gencat-gent-gran` se leyó en
-  castellano.
+- **Del catalán y del inglés al castellano** en `gencat-kit`, que se leyó en catalán, y en
+  `ue-autosuficiencia` y `ue-112`, que se leyeron en inglés.
 - **De los CDC:**
   - 20 pies pasan a 6 metros, con los pies entre paréntesis;
   - lo que los CDC llaman "estufas ni hornos de gas" para calentar la casa es, en el original en inglés,
@@ -234,7 +259,7 @@ adaptaciones son estas:
 
 Esta revisión corrigió varias frases de la primera versión que decían más que la fuente:
 
-- el kit para 72 horas atribuido también a la Unión Europea;
+- el kit para 72 horas atribuido a la Estrategia de la Unión Europea, que solo fijaba el objetivo;
 - "en un apagón las líneas se saturan";
 - "no abras la nevera" en lugar de "evita abrirla";
 - la frase sobre los alimentos descongelados.
@@ -275,6 +300,9 @@ Esta revisión corrigió varias frases de la primera versión que decían más q
   y https://tramits.gencat.cat/es/ajuda/avis_legal/
 - https://www.sanidad.gob.es/areas/sanidadAmbiental/riesgosAmbientales/frioExtremo/recomendacionesBajasTemperaturas.htm
   y https://www.sanidad.gob.es/avisoLegal/home.htm
+- https://ec.europa.eu/echo/files/policies/preparedness/guidelines_population_preparedness_en.pdf,
+  https://ec.europa.eu/echo/files/policies/preparedness/guidelines_preparedness_selfsufficiency.pdf y
+  https://civil-protection-humanitarian-aid.ec.europa.eu/what/civil-protection/preparedness_en
 - https://digital-strategy.ec.europa.eu/en/policies/112,
   https://digital-strategy.ec.europa.eu/en/pages/legal-notice,
   https://commission.europa.eu/topics/preparedness-union_en y https://commission.europa.eu/legal-notice_en

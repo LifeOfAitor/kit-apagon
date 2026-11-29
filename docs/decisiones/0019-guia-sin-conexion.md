@@ -6,7 +6,9 @@ Fecha: 2026-11-29. Estado: Propuesta.
 
 La decisión 0005 fijó una guía propia, corta y redactada a partir de fuentes oficiales. La investigación 13:
 
-- revisó las fuentes oficiales con sus avisos legales; la guía usa nueve;
+- revisó las fuentes oficiales con sus avisos legales; la guía usa diez;
+- comprobó que no hay una guía estatal española sobre apagones, y que la Comisión Europea publicó el
+  2026-10-30 unas directrices con lo que debería tener cada hogar para 72 horas;
 - anotó dónde no coinciden o no están claras;
 - anotó qué no tiene fuente oficial española;
 - propone seis temas con cada línea ligada a su fuente, comparada con el texto original.
@@ -40,7 +42,7 @@ Restricciones:
    - Cuándo llamar al 112;
    - Cuando vuelve la luz.
 2. **Fuentes:**
-   - primero las del Estado, después las de las comunidades autónomas y la Unión Europea;
+   - primero las del Estado y la Unión Europea, después las de las comunidades autónomas;
    - una fuente oficial de otro país solo cuando ninguna española o europea cubre un riesgo grave. Hoy son
      los CDC de Estados Unidos en dos casos: los generadores y el monóxido de carbono, que causaron muertes
      en el apagón de 2025, y los medicamentos de la nevera. La app indica que es una fuente de Estados

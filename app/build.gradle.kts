@@ -93,6 +93,7 @@ dependencies {
     implementation(project(":core:documents"))
     implementation(project(":feature:map"))
     implementation(project(":feature:packages"))
+    implementation(project(":feature:guide"))
     implementation(project(":core:package-download"))
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.datastore.preferences)

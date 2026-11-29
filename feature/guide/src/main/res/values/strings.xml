@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">Qué hacer en un apagón</string>
+    <string name="guide_explanation">Recomendaciones de organismos oficiales para antes, durante y después de un apagón. Los textos son propios y cada tema dice de dónde sale cada recomendación. Ningún organismo respalda esta app.</string>
+    <string name="guide_not_covered">Esta guía todavía no trata el agua del grifo, porque depende de cada municipio.</string>
+    <string name="guide_sources">Fuentes de este tema</string>
+    <string name="guide_sources_explanation">Textos propios a partir de estas fuentes oficiales. Ninguno de estos organismos respalda esta app.</string>
+    <string name="guide_source_published">Publicada el %1$s</string>
+    <string name="guide_source_updated">Actualizada el %1$s</string>
+    <string name="guide_source_reviewed">Revisada por el organismo el %1$s</string>
+    <string name="guide_source_consulted">Sin fecha en la fuente; consultada el %1$s</string>
+    <string name="guide_reviewed">Textos comparados con sus fuentes el %1$s.</string>
+</resources>

@@ -18,6 +18,7 @@ class AppScreens(
     val map: @Composable (MapNavigation) -> Unit,
     val chooseMunicipality: @Composable (onInstalled: () -> Unit) -> Unit,
     val myMunicipalities: @Composable (MyMunicipalitiesNavigation) -> Unit,
+    val guide: @Composable () -> Unit,
     val about: @Composable () -> Unit,
 )
 
@@ -59,6 +60,8 @@ private fun SnapshotStateList<AppDestination>.ScreenOf(
 
         AppDestination.MY_MUNICIPALITIES -> screens.myMunicipalities(myMunicipalitiesNavigation())
 
+        AppDestination.GUIDE -> screens.guide()
+
         AppDestination.ABOUT -> screens.about()
     }
 }
@@ -77,6 +80,7 @@ private fun rememberAppBackStack(): SnapshotStateList<AppDestination> =
 /** Where the home screen can go. */
 class HomeNavigation(
     val onOpenMap: () -> Unit,
+    val onOpenGuide: () -> Unit,
     val onOpenAbout: () -> Unit,
 )
 
@@ -95,6 +99,7 @@ class MyMunicipalitiesNavigation(
 private fun SnapshotStateList<AppDestination>.homeNavigation() =
     HomeNavigation(
         onOpenMap = { add(AppDestination.MAP) },
+        onOpenGuide = { add(AppDestination.GUIDE) },
         onOpenAbout = { add(AppDestination.ABOUT) },
     )
 

@@ -119,10 +119,12 @@ tasks.register("verifyAll") {
         ":core:package-format:koverVerify",
         ":core:package-download:test",
         ":core:package-download:koverVerify",
+        // Also checks the guide in docs/guia against the register of its sources (decision 0019).
         ":core:documents:test",
         ":core:documents:koverVerify",
         ":feature:map:testDebugUnitTest",
         ":feature:packages:testDebugUnitTest",
+        ":feature:guide:testDebugUnitTest",
         ":tools:package-generator:test",
         ":tools:package-generator:koverVerify",
         ":app:assembleRelease",

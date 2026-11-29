@@ -20,12 +20,14 @@ import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /**
  * Visible reminder that the app never replaces the 112 emergency number or official warnings
- * (principle 9 in CLAUDE.md), with a direct way to call it.
+ * (principle 9 in CLAUDE.md), with a direct way to call it. When the device could not open the phone app,
+ * it says how to call instead.
  */
 @Composable
 fun EmergencyNumberNotice(
     onCallEmergencyNumber: () -> Unit,
     modifier: Modifier = Modifier,
+    isDialerUnavailable: Boolean = false,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -41,6 +43,13 @@ fun EmergencyNumberNotice(
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
             EmergencyCallButton(onClick = onCallEmergencyNumber)
+            if (isDialerUnavailable) {
+                Text(
+                    text = stringResource(R.string.emergency_dialer_unavailable),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
         }
     }
 }

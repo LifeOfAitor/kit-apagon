@@ -5,5 +5,6 @@ enum class AppDestination {
     MAP,
     CHOOSE_MUNICIPALITY,
     MY_MUNICIPALITIES,
+    GUIDE,
     ABOUT,
 }

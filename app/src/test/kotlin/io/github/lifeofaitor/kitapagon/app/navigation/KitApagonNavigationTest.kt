@@ -96,6 +96,18 @@ class KitApagonNavigationTest {
         composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
     }
 
+    @Test
+    fun opensTheGuideFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_GUIDE_TEXT).performClick()
+        composeRule.onNodeWithText(GUIDE_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
+    }
+
     private fun showNavigation() {
         composeRule.setContent { KitApagonNavigation(fakeScreens()) }
     }
@@ -103,7 +115,12 @@ class KitApagonNavigationTest {
     private fun fakeScreens() =
         AppScreens(
             home = { navigation ->
-                FakeScreen(HOME_TEXT, OPEN_MAP_TEXT to navigation.onOpenMap, OPEN_ABOUT_TEXT to navigation.onOpenAbout)
+                FakeScreen(
+                    HOME_TEXT,
+                    OPEN_MAP_TEXT to navigation.onOpenMap,
+                    OPEN_GUIDE_TEXT to navigation.onOpenGuide,
+                    OPEN_ABOUT_TEXT to navigation.onOpenAbout,
+                )
             },
             map = { navigation ->
                 FakeScreen(
@@ -120,6 +137,7 @@ class KitApagonNavigationTest {
                     SHOW_TEXT to navigation.onShown,
                 )
             },
+            guide = { FakeScreen(GUIDE_TEXT) },
             about = { FakeScreen(ABOUT_TEXT) },
         )
 
@@ -139,6 +157,8 @@ class KitApagonNavigationTest {
         const val HOME_TEXT = "fake home"
         const val OPEN_ABOUT_TEXT = "open about"
         const val ABOUT_TEXT = "fake about"
+        const val OPEN_GUIDE_TEXT = "open guide"
+        const val GUIDE_TEXT = "fake guide"
         const val OPEN_MAP_TEXT = "open map"
         const val MAP_TEXT = "fake map"
         const val CHOOSE_TEXT = "choose municipality"

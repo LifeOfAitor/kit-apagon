@@ -1,5 +1,8 @@
 package io.github.lifeofaitor.kitapagon.core.ui.component
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -38,6 +41,19 @@ class EmergencyNumberNoticeTest {
     }
 
     @Test
+    fun saysHowToCallOnlyWhenTheDeviceCouldNotOpenThePhone() {
+        var isDialerUnavailable by mutableStateOf(false)
+        composeRule.setContent {
+            EmergencyNumberNotice(onCallEmergencyNumber = {}, isDialerUnavailable = isDialerUnavailable)
+        }
+        composeRule.onNodeWithText(DIALER_UNAVAILABLE_MESSAGE, substring = true).assertDoesNotExist()
+
+        isDialerUnavailable = true
+
+        composeRule.onNodeWithText(DIALER_UNAVAILABLE_MESSAGE, substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun callButtonIsTallerThanTheAccessibilityMinimumOnEveryAndroidVersion() {
         composeRule.setContent { EmergencyNumberNotice(onCallEmergencyNumber = {}) }
 
@@ -45,5 +61,9 @@ class EmergencyNumberNoticeTest {
             .onNodeWithText("Llamar al 112")
             .assertHasClickAction()
             .assertHeightIsAtLeast(TouchTargets.minimum)
+    }
+
+    private companion object {
+        const val DIALER_UNAVAILABLE_MESSAGE = "no puede abrir el teléfono"
     }
 }

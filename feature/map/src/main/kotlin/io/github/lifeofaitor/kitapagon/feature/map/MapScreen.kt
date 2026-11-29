@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceCategory
+import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -128,7 +129,7 @@ private fun ReadyContent(
 ) {
     StepBackWithinTheMapScreen(interaction, actions)
     Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-        MunicipalityHeader(state.name, actions.onOpenMunicipalities)
+        MunicipalityHeader(state, actions.onOpenMunicipalities)
         ViewModeSwitch(interaction.viewMode, actions)
         if (state.arePlacesDamaged) {
             Text(
@@ -169,17 +170,29 @@ private fun StepBackWithinTheMapScreen(
     )
 }
 
-/** Which municipality is on the screen, and the way to change it, add another or delete one. */
+/**
+ * Which municipality is on the screen and how recent its data is (decision 0017), and the way to
+ * change it, add another or delete one.
+ */
 @Composable
 private fun MunicipalityHeader(
-    name: String,
+    state: MapScreenState.Ready,
     onOpenMunicipalities: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(state.name, style = MaterialTheme.typography.titleMedium)
+            state.dataVersion?.let(::spanishLongDateOf)?.let { date ->
+                Text(
+                    stringResource(R.string.map_data_date, date),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         TextButton(onClick = onOpenMunicipalities, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
             Text(stringResource(R.string.map_my_municipalities))
         }

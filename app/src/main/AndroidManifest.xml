@@ -14,6 +14,14 @@
         tools:node="remove" />
 
     <!--
+        MapLibre also declares the Wi-Fi state for maps that load online; the app only shows maps
+        stored on the phone, so it is removed too (decision 0018).
+    -->
+    <uses-permission
+        android:name="android.permission.ACCESS_WIFI_STATE"
+        tools:node="remove" />
+
+    <!--
         Backups are disabled so personal data never leaves the device through cloud backup or
         device transfer (principle 8 in CLAUDE.md).
     -->

@@ -111,6 +111,8 @@ tasks.register("verifyAll") {
         scriptTests,
         // The application lint also checks every module it depends on (checkDependencies).
         ":app:lint",
+        // Fails if a library of the app has a license that is not allowed (decision 0018).
+        ":app:licensee",
         ":app:testDebugUnitTest",
         ":core:ui:testDebugUnitTest",
         ":core:package-format:test",

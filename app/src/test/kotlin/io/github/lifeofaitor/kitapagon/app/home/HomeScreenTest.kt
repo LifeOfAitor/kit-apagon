@@ -60,12 +60,28 @@ class HomeScreenTest {
         assertEquals(1, mapRequests)
     }
 
+    @Test
+    fun theLegalNoticesAndThePrivacyPolicyAreOneTouchAway() {
+        var aboutRequests = 0
+        showHomeScreen(isDialerUnavailable = false, onOpenAbout = { aboutRequests++ })
+
+        composeRule.onNodeWithText("Acerca de").assertHasClickAction().performClick()
+
+        assertEquals(1, aboutRequests)
+    }
+
     private fun showHomeScreen(
         isDialerUnavailable: Boolean,
         onOpenMap: () -> Unit = {},
+        onOpenAbout: () -> Unit = {},
     ) {
         composeRule.setContent {
-            HomeScreen(isDialerUnavailable = isDialerUnavailable, onCallEmergencyNumber = {}, onOpenMap = onOpenMap)
+            HomeScreen(
+                isDialerUnavailable = isDialerUnavailable,
+                onCallEmergencyNumber = {},
+                onOpenMap = onOpenMap,
+                onOpenAbout = onOpenAbout,
+            )
         }
     }
 

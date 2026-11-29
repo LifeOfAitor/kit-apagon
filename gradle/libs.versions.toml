@@ -22,6 +22,7 @@ kotest = "6.2.7"
 kover = "0.9.11"
 ktlint = "1.8.0"
 detekt = "1.23.8"
+licensee = "1.14.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -68,6 +69,7 @@ android-application = { id = "com.android.application", version.ref = "android-g
 android-library = { id = "com.android.library", version.ref = "android-gradle-plugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+licensee = { id = "app.cash.licensee", version.ref = "licensee" }
 kitapagon-android-application = { id = "kitapagon.android.application" }
 kitapagon-android-library = { id = "kitapagon.android.library" }
 kitapagon-kotlin-library = { id = "kitapagon.kotlin.library" }

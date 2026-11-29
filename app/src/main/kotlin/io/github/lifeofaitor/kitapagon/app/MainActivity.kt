@@ -10,9 +10,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.lifeofaitor.kitapagon.app.about.AboutScreen
+import io.github.lifeofaitor.kitapagon.app.about.AboutTexts
 import io.github.lifeofaitor.kitapagon.app.dialer.EMERGENCY_NUMBER
 import io.github.lifeofaitor.kitapagon.app.dialer.PhoneDialer
 import io.github.lifeofaitor.kitapagon.app.home.HomeScreen
+import io.github.lifeofaitor.kitapagon.app.navigation.AppScreens
+import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.KitApagonNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MapNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
@@ -34,10 +38,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             KitApagonTheme {
                 KitApagonNavigation(
-                    homeScreen = { onOpenMap -> HomeRoute(phoneDialer, onOpenMap) },
-                    mapScreen = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
-                    chooseMunicipalityScreen = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
-                    myMunicipalitiesScreen = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
+                    AppScreens(
+                        home = { navigation -> HomeRoute(phoneDialer, navigation) },
+                        map = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
+                        chooseMunicipality = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
+                        myMunicipalities = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
+                        about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
+                    ),
                 )
             }
         }
@@ -113,12 +120,13 @@ private fun MyMunicipalitiesRoute(
 @Composable
 private fun HomeRoute(
     phoneDialer: PhoneDialer,
-    onOpenMap: () -> Unit,
+    navigation: HomeNavigation,
 ) {
     var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
     HomeScreen(
         isDialerUnavailable = isDialerUnavailable,
         onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
-        onOpenMap = onOpenMap,
+        onOpenMap = navigation.onOpenMap,
+        onOpenAbout = navigation.onOpenAbout,
     )
 }

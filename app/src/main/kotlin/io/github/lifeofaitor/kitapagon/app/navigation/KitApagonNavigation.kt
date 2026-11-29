@@ -12,16 +12,22 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 
+/** The screens of the app; each one gets only the ways out it needs. */
+class AppScreens(
+    val home: @Composable (HomeNavigation) -> Unit,
+    val map: @Composable (MapNavigation) -> Unit,
+    val chooseMunicipality: @Composable (onInstalled: () -> Unit) -> Unit,
+    val myMunicipalities: @Composable (MyMunicipalitiesNavigation) -> Unit,
+    val about: @Composable () -> Unit,
+)
+
 /**
  * Screens of the app and how to move between them (Navigation 3, decision 0010). The screens are
  * parameters so the navigation can be tested without MapLibre.
  */
 @Composable
 fun KitApagonNavigation(
-    homeScreen: @Composable (onOpenMap: () -> Unit) -> Unit,
-    mapScreen: @Composable (MapNavigation) -> Unit,
-    chooseMunicipalityScreen: @Composable (onInstalled: () -> Unit) -> Unit,
-    myMunicipalitiesScreen: @Composable (MyMunicipalitiesNavigation) -> Unit,
+    screens: AppScreens,
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberAppBackStack()
@@ -34,27 +40,27 @@ fun KitApagonNavigation(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
             ),
-        entryProvider = { destination ->
-            when (destination) {
-                AppDestination.HOME -> {
-                    NavEntry(destination) { homeScreen { backStack.add(AppDestination.MAP) } }
-                }
-
-                AppDestination.MAP -> {
-                    NavEntry(destination) { mapScreen(backStack.mapNavigation()) }
-                }
-
-                // Once installed, the map shows the new municipality.
-                AppDestination.CHOOSE_MUNICIPALITY -> {
-                    NavEntry(destination) { chooseMunicipalityScreen { backStack.returnToTheMap() } }
-                }
-
-                AppDestination.MY_MUNICIPALITIES -> {
-                    NavEntry(destination) { myMunicipalitiesScreen(backStack.myMunicipalitiesNavigation()) }
-                }
-            }
-        },
+        entryProvider = { destination -> NavEntry(destination) { backStack.ScreenOf(destination, screens) } },
     )
+}
+
+@Composable
+private fun SnapshotStateList<AppDestination>.ScreenOf(
+    destination: AppDestination,
+    screens: AppScreens,
+) {
+    when (destination) {
+        AppDestination.HOME -> screens.home(homeNavigation())
+
+        AppDestination.MAP -> screens.map(mapNavigation())
+
+        // Once installed, the map shows the new municipality.
+        AppDestination.CHOOSE_MUNICIPALITY -> screens.chooseMunicipality { returnToTheMap() }
+
+        AppDestination.MY_MUNICIPALITIES -> screens.myMunicipalities(myMunicipalitiesNavigation())
+
+        AppDestination.ABOUT -> screens.about()
+    }
 }
 
 // Saved by name, so the open screens survive a screen rotation or the system closing the app.
@@ -68,6 +74,12 @@ private fun rememberAppBackStack(): SnapshotStateList<AppDestination> =
             ),
     ) { mutableStateListOf(AppDestination.HOME) }
 
+/** Where the home screen can go. */
+class HomeNavigation(
+    val onOpenMap: () -> Unit,
+    val onOpenAbout: () -> Unit,
+)
+
 /** Where the map screen can go. */
 class MapNavigation(
     val onChooseMunicipality: () -> Unit,
@@ -79,6 +91,12 @@ class MyMunicipalitiesNavigation(
     val onShown: () -> Unit,
     val onAddMunicipality: () -> Unit,
 )
+
+private fun SnapshotStateList<AppDestination>.homeNavigation() =
+    HomeNavigation(
+        onOpenMap = { add(AppDestination.MAP) },
+        onOpenAbout = { add(AppDestination.ABOUT) },
+    )
 
 private fun SnapshotStateList<AppDestination>.mapNavigation() =
     MapNavigation(

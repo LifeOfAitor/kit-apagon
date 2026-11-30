@@ -40,6 +40,8 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
 - Licencia GPL-3.0-or-later y repositorio público (decisión 0001).
 - Android 8.0 (API 26) como mínimo (decisión 0002).
 - Malla Bluetooth compatible con el protocolo de BitChat, solo la parte sin internet (decisión 0003).
+  La primera versión es solo el chat público: apagada por defecto, con una identidad nueva en cada sesión
+  y los mensajes solo en memoria; los mensajes privados quedan para después (decisión 0020).
 - Mapas con MapLibre y PMTiles; cada usuario descarga el paquete de su municipio. Cobertura: toda
   España, sin impedir otros países (decisión 0004).
 - Guía propia con fuentes oficiales; Kiwix más adelante (decisión 0005). Los textos están en `docs/guia/`,
@@ -76,8 +78,9 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
   Turbine, Kotest para pruebas basadas en propiedades, objetos falsos antes que MockK, Kover, ktlint,
   Android Lint con avisos como errores y detekt 1.23.8 como herramienta independiente.
 - Dispositivo de pruebas disponible: un Samsung Galaxy A51 con crDroid (Android 16, 4 GB de RAM). No es
-  de gama baja ni cubre Android 8 a 11 (ver `docs/mediciones.md` y la decisión pendiente 0009).
-  El emulador no sirve para probar Bluetooth.
+  de gama baja ni cubre Android 8 a 11 (ver `docs/mediciones.md`). El emulador no sirve para probar
+  Bluetooth: la lógica de la malla se prueba sin radio, y la radio, en el A51 contra móviles prestados con
+  BitChat. La malla no se enseña sin haber funcionado antes entre dos móviles reales (decisión 0009).
 - El resto de decisiones, y las pendientes, están en `docs/decisiones/README.md`.
 
 ## Compilar y comprobar

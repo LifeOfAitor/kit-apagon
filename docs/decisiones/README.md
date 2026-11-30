@@ -44,6 +44,7 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0006 | Generación y distribución de los paquetes por municipio | Aceptada (límites y firma sustituidos por la 0013) |
 | 0007 | Formato abierto para los datos oficiales de los ayuntamientos | Aceptada |
 | 0008 | Arquitectura de la app y librerías base | Aceptada |
+| 0009 | Pruebas con móviles reales | Aceptada |
 | 0010 | Primer mapa sin conexión: MapLibre, estilo y recursos | Aceptada |
 | 0011 | Puntos de interés: tipos, formato y presentación | Aceptada |
 | 0012 | Repetir las comprobaciones solo cuando falla una descarga | Aceptada |
@@ -54,10 +55,13 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0017 | Elegir y descargar el municipio en la app | Aceptada |
 | 0018 | Pantalla "Acerca de": licencias, avisos legales y privacidad | Aceptada |
 | 0019 | Guía sin conexión: temas, fuentes y formato | Aceptada |
+| 0020 | Primera versión de la malla Bluetooth: chat público compatible con BitChat | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 
-- **0009. Estrategia de pruebas con dispositivos reales.** Solo hay un móvil disponible: un Samsung
-  Galaxy A51 con crDroid (Android 16, 4 GB de RAM). No es de gama baja ni cubre Android 8 a 11. Hay que
-  definir qué se prueba en el emulador, qué en el A51, cómo cubrir esos dos huecos y cómo conseguir un
-  segundo móvil para la malla.
+- **Wikipedia sin conexión dentro de la app (amplía la decisión 0005).** El propietario pidió el
+  2026-11-30 que viva dentro de Kit Apagón, sin depender de otras apps como la de Kiwix, aunque ocupe
+  mucho; separada en paquetes por temas que cada persona descarga, como los mapas, con la opción de
+  descargarlo todo. Hay que investigar cómo leer los archivos de Kiwix dentro de la app, qué temas
+  publica Kiwix ya separados y cuánto ocupa cada uno, y dejar claro en la app que la Wikipedia no es
+  una fuente oficial (principio 9).

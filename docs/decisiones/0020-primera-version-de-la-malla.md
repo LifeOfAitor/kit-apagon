@@ -1,6 +1,6 @@
 # 0020. Primera versión de la malla Bluetooth: chat público compatible con BitChat
 
-Fecha: 2026-11-29. Estado: Propuesta.
+Fecha: 2026-11-29. Estado: Aceptada.
 
 ## Contexto
 
@@ -13,6 +13,9 @@ de su especificación y su código Android y encontró:
 - fallos de seguridad que el propio BitChat tuvo.
 
 La demostración es a finales de diciembre de 2026 y solo hay un móvil (decisión 0009).
+
+El propietario aprobó esta decisión el 2026-11-30: el chat público sirve para empezar, y los chats
+privados son una mejora para el futuro.
 
 ## Alternativas consideradas
 

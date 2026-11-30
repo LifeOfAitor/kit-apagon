@@ -55,7 +55,7 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0017 | Elegir y descargar el municipio en la app | Aceptada |
 | 0018 | Pantalla "Acerca de": licencias, avisos legales y privacidad | Aceptada |
 | 0019 | Guía sin conexión: temas, fuentes y formato | Aceptada |
-| 0020 | Primera versión de la malla Bluetooth: chat público compatible con BitChat | Propuesta |
+| 0020 | Primera versión de la malla Bluetooth: chat público compatible con BitChat | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 

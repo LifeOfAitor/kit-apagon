@@ -1,6 +1,6 @@
 # 0009. Pruebas con móviles reales
 
-Fecha: 2026-11-29. Estado: Propuesta.
+Fecha: 2026-11-29. Estado: Aceptada.
 
 ## Contexto
 
@@ -8,6 +8,9 @@ Solo hay un móvil disponible: un Samsung Galaxy A51 con crDroid (Android 16, 4 
 baja, no cubre Android 8 a 11 y no basta para la malla Bluetooth: un móvil no se conecta consigo mismo, el
 emulador no tiene Bluetooth y el reenvío necesita al menos tres móviles. Ver
 `docs/investigacion/14-malla-bluetooth.md`, apartado 6.
+
+El propietario aprobó esta decisión el 2026-11-30. La compra de un móvil de segunda mano queda para que la
+decida más adelante.
 
 ## Alternativas consideradas
 

@@ -44,7 +44,7 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0006 | Generación y distribución de los paquetes por municipio | Aceptada (límites y firma sustituidos por la 0013) |
 | 0007 | Formato abierto para los datos oficiales de los ayuntamientos | Aceptada |
 | 0008 | Arquitectura de la app y librerías base | Aceptada |
-| 0009 | Pruebas con móviles reales | Propuesta |
+| 0009 | Pruebas con móviles reales | Aceptada |
 | 0010 | Primer mapa sin conexión: MapLibre, estilo y recursos | Aceptada |
 | 0011 | Puntos de interés: tipos, formato y presentación | Aceptada |
 | 0012 | Repetir las comprobaciones solo cuando falla una descarga | Aceptada |

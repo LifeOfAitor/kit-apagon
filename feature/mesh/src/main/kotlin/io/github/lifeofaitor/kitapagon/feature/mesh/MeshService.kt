@@ -21,8 +21,15 @@ import androidx.core.content.ContextCompat
  */
 class MeshService : Service() {
     private val session: MeshSession get() = (application as MeshSessionProvider).meshSession
+    private var radio: RadioSupervisor? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onDestroy() {
+        radio?.stop()
+        radio = null
+        super.onDestroy()
+    }
 
     override fun onStartCommand(
         intent: Intent?,
@@ -30,6 +37,8 @@ class MeshService : Service() {
         startId: Int,
     ): Int {
         if (intent?.action == ACTION_TURN_OFF || session.status.value is MeshStatus.Off) {
+            radio?.stop()
+            radio = null
             session.turnOff()
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -40,6 +49,7 @@ class MeshService : Service() {
                 notification(),
                 connectedDeviceType(),
             )
+            if (radio == null) radio = RadioSupervisor(this, session).also { it.start() }
         }
         return START_NOT_STICKY
     }

@@ -34,6 +34,8 @@ import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewMode
 import kotlinx.coroutines.Dispatchers
 
 class MainActivity : ComponentActivity() {
+    private val meshSession get() = (application as KitApagonApplication).container.meshSession
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -57,6 +59,17 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    // The mesh searches more while the app is shown, and on Android 10 and 11 only then (decision 0020).
+    override fun onStart() {
+        super.onStart()
+        meshSession.setAppOpen(true)
+    }
+
+    override fun onStop() {
+        meshSession.setAppOpen(false)
+        super.onStop()
     }
 }
 

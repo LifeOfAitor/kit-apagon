@@ -30,6 +30,7 @@ fun MeshRoute(
     val status by session.status.collectAsStateWithLifecycle()
     var nickname by rememberNickname()
     var wasPermissionDenied by rememberSaveable { mutableStateOf(false) }
+    val (chat, chatActions) = rememberChat(session)
     val bluetooth = rememberMeshBluetooth(session) { turnOn(context, session, nickname) }
     val sdkInt = Build.VERSION.SDK_INT
     val askForPermissions =
@@ -38,17 +39,14 @@ fun MeshRoute(
             if (granted) bluetooth.turnOnTheMesh()
         }
     MeshScreen(
-        state = MeshScreenState(status, nickname, bluetooth.state, wasPermissionDenied, sdkInt),
+        state = MeshScreenState(status, nickname, bluetooth.state, wasPermissionDenied, chat, sdkInt),
         actions =
             MeshScreenActions(
                 onNicknameChange = { nickname = it },
                 onTurnOn = askForPermissions,
-                onTurnOff = {
-                    session.turnOff()
-                    MeshService.stop(context)
-                },
-                onTurnBluetoothOn = bluetooth.askToTurnOn,
-                onOpenBluetoothSettings = { openBluetoothSettings(context) },
+                onTurnOff = { turnOff(context, session) },
+                bluetooth = BluetoothActions(bluetooth.askToTurnOn) { openBluetoothSettings(context) },
+                chat = chatActions,
                 onCallEmergencyNumber = onCallEmergencyNumber,
             ),
         isDialerUnavailable = isDialerUnavailable,
@@ -61,6 +59,20 @@ private fun rememberNickname(): MutableState<String> {
     val suggestionNumber = rememberSaveable { MeshNicknames.suggestionNumber() }
     val suggestion = stringResource(R.string.mesh_nickname_suggestion, suggestionNumber)
     return rememberSaveable { mutableStateOf(suggestion) }
+}
+
+/** The chat of the session and the message being written, which survives turning the phone. */
+@Composable
+private fun rememberChat(session: MeshSession): Pair<MeshChatState, MeshChatActions> {
+    var draft by rememberSaveable { mutableStateOf("") }
+    val nearbyPhones by session.nearbyPhones.collectAsStateWithLifecycle()
+    val messages by session.publicMessages.collectAsStateWithLifecycle()
+    val actions =
+        MeshChatActions(onDraftChange = { draft = it }) {
+            session.sendPublicMessage(draft)
+            draft = ""
+        }
+    return MeshChatState(nearbyPhones, messages, draft) to actions
 }
 
 /** Asks for every permission the mesh uses and answers whether the required ones are granted. */
@@ -85,6 +97,14 @@ private fun turnOn(
 ) {
     session.turnOn(nickname)
     MeshService.start(context)
+}
+
+private fun turnOff(
+    context: Context,
+    session: MeshSession,
+) {
+    session.turnOff()
+    MeshService.stop(context)
 }
 
 private fun isGranted(

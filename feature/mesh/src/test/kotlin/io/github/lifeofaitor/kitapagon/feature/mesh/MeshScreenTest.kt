@@ -8,6 +8,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.lifeofaitor.kitapagon.core.mesh.PeerId
+import io.github.lifeofaitor.kitapagon.core.mesh.PublicMessage
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,8 +31,8 @@ class MeshScreenTest {
                         onNicknameChange = { events += "nickname:$it" },
                         onTurnOn = { events += "on" },
                         onTurnOff = { events += "off" },
-                        onTurnBluetoothOn = { events += "bluetooth" },
-                        onOpenBluetoothSettings = { events += "settings" },
+                        bluetooth = BluetoothActions({ events += "bluetooth" }) { events += "settings" },
+                        chat = MeshChatActions({ events += "draft:$it" }) { events += "send" },
                         onCallEmergencyNumber = { events += "112" },
                     ),
                 isDialerUnavailable = false,
@@ -42,10 +44,14 @@ class MeshScreenTest {
         sdkInt: Int = 34,
         nickname: String = "Vecino 4821",
         bluetooth: BluetoothState = BluetoothState(isAvailable = true, isOn = true),
-    ) = MeshScreenState(MeshStatus.Off, nickname, bluetooth, wasPermissionDenied = false, sdkInt)
+    ) = MeshScreenState(MeshStatus.Off, nickname, bluetooth, wasPermissionDenied = false, sdkInt = sdkInt)
 
-    private fun on(bluetooth: BluetoothState = BluetoothState(isAvailable = true, isOn = true)) =
-        off(bluetooth = bluetooth).copy(status = MeshSession().apply { turnOn("Ana") }.status.value)
+    private val ana = MeshSession().apply { turnOn("Ana") }.status.value as MeshStatus.On
+
+    private fun on(
+        bluetooth: BluetoothState = BluetoothState(isAvailable = true, isOn = true),
+        chat: MeshChatState = MeshChatState(),
+    ) = off(bluetooth = bluetooth).copy(status = ana, chat = chat)
 
     @Test
     fun beforeTurningOnItSaysTheMessagesArePublicAnyoneCanPickANicknameAndItUsesBattery() {
@@ -162,7 +168,7 @@ class MeshScreenTest {
         show(on(BluetoothState(isAvailable = true, isOn = false)))
 
         composeRule.onNodeWithText("no funciona hasta que lo actives", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Todavía no busca", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Todavía no hay ningún móvil cerca", substring = true).assertDoesNotExist()
         composeRule.onNodeWithText("Activar el Bluetooth").performScrollTo().performClick()
 
         assertEquals(listOf("bluetooth"), events)
@@ -174,5 +180,59 @@ class MeshScreenTest {
 
         composeRule.onNodeWithText("no tiene Bluetooth de bajo consumo", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Encender").assertDoesNotExist()
+    }
+
+    @Test
+    fun whileOnItSaysWhoIsNearAndThatItKeepsSearching() {
+        show(on())
+
+        composeRule.onNodeWithText("Todavía no hay ningún móvil cerca", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Todavía no hay mensajes.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun itListsTheNearbyPhones() {
+        show(on(chat = MeshChatState(nearbyPhones = listOf("Luis", "Marta"))))
+
+        composeRule.onNodeWithText("2 móviles cerca: Luis, Marta").assertIsDisplayed()
+    }
+
+    @Test
+    fun itShowsTheMessagesAndMarksThoseOfThisPhone() {
+        val messages =
+            listOf(
+                PublicMessage(PeerId.of(ByteArray(8) { 0x44 }), "Luis", "Hay agua en la plaza", 0),
+                PublicMessage(ana.identity.peerId, "Ana", "Gracias", 0),
+            )
+
+        show(on(chat = MeshChatState(messages = messages)))
+
+        composeRule.onNodeWithText("Luis: Hay agua en la plaza", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Ana (tú): Gracias", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aWrittenMessageIsSentAndTheScreenSaysItIsPublic() {
+        show(on(chat = MeshChatState(draft = "Hola")))
+
+        composeRule.onNodeWithText("cualquiera que esté cerca", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Enviar").performScrollTo().performClick()
+
+        assertEquals(listOf("send"), events)
+    }
+
+    @Test
+    fun anEmptyOrTooLongMessageCannotBeSent() {
+        show(on(chat = MeshChatState(draft = "a".repeat(100))))
+
+        composeRule.onNodeWithText("demasiado largo", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Enviar").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun withoutBluetoothNothingCanBeSent() {
+        show(on(bluetooth = BluetoothState(isAvailable = true, isOn = false), chat = MeshChatState(draft = "Hola")))
+
+        composeRule.onNodeWithText("Enviar").performScrollTo().assertIsNotEnabled()
     }
 }

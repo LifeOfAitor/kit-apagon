@@ -11,25 +11,28 @@ object MessageTypes {
     const val FRAGMENT = 0x20
 }
 
+/** The other packet types of BitChat (`MessageType.swift`): this app only relays them, by their rules. */
+internal object RelayedMessageTypes {
+    const val COURIER_ENVELOPE = 0x04
+    const val NOISE_HANDSHAKE = 0x10
+    const val NOISE_ENCRYPTED = 0x11
+    const val REQUEST_SYNC = 0x21
+    const val FILE_TRANSFER = 0x22
+    const val BOARD_POST = 0x23
+    const val PREKEY_BUNDLE = 0x24
+    const val PING = 0x26
+    const val PONG = 0x27
+    const val NOSTR_CARRIER = 0x28
+    const val VOICE_FRAME = 0x29
+    const val ANNOUNCE_V2 = 0x2C
+}
+
 /**
  * The largest payload BitChat accepts for each packet type, before and after decompression, and how much a
  * compressed payload may expand. The same limits as the iOS app (`PacketPayloadLimits.swift`), so this app never
  * accepts what BitChat would refuse, and an attacker cannot make it allocate more than that.
  */
 internal object PayloadLimits {
-    private const val NOISE_HANDSHAKE = 0x10
-    private const val NOISE_ENCRYPTED = 0x11
-    private const val COURIER_ENVELOPE = 0x04
-    private const val REQUEST_SYNC = 0x21
-    private const val FILE_TRANSFER = 0x22
-    private const val BOARD_POST = 0x23
-    private const val PREKEY_BUNDLE = 0x24
-    private const val PING = 0x26
-    private const val PONG = 0x27
-    private const val NOSTR_CARRIER = 0x28
-    private const val VOICE_FRAME = 0x29
-    private const val ANNOUNCE_V2 = 0x2C
-
     private const val FRAGMENT_BYTES = 1_280
     private const val CONTROL_BYTES = 4 * 1024
     private const val REQUEST_SYNC_BYTES = 8 * 1024
@@ -45,28 +48,28 @@ internal object PayloadLimits {
     private val controlTypes =
         setOf(
             MessageTypes.ANNOUNCE,
-            ANNOUNCE_V2,
+            RelayedMessageTypes.ANNOUNCE_V2,
             MessageTypes.LEAVE,
-            BOARD_POST,
-            PREKEY_BUNDLE,
-            VOICE_FRAME,
-            NOISE_HANDSHAKE,
-            PING,
-            PONG,
+            RelayedMessageTypes.BOARD_POST,
+            RelayedMessageTypes.PREKEY_BUNDLE,
+            RelayedMessageTypes.VOICE_FRAME,
+            RelayedMessageTypes.NOISE_HANDSHAKE,
+            RelayedMessageTypes.PING,
+            RelayedMessageTypes.PONG,
         )
 
     fun maxPayloadBytes(type: Int): Int =
         when (type) {
             in controlTypes -> CONTROL_BYTES
             MessageTypes.FRAGMENT -> FRAGMENT_BYTES
-            REQUEST_SYNC -> REQUEST_SYNC_BYTES
-            COURIER_ENVELOPE, NOSTR_CARRIER -> ENVELOPE_BYTES
+            RelayedMessageTypes.REQUEST_SYNC -> REQUEST_SYNC_BYTES
+            RelayedMessageTypes.COURIER_ENVELOPE, RelayedMessageTypes.NOSTR_CARRIER -> ENVELOPE_BYTES
             else -> DEFAULT_BYTES
         }
 
     fun maxDeflateRatio(type: Int): Int =
         when (type) {
-            FILE_TRANSFER, NOISE_ENCRYPTED -> MAX_MEDIA_DEFLATE_RATIO
+            RelayedMessageTypes.FILE_TRANSFER, RelayedMessageTypes.NOISE_ENCRYPTED -> MAX_MEDIA_DEFLATE_RATIO
             else -> MAX_DEFLATE_RATIO
         }
 }

@@ -84,6 +84,12 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | Relación de municipios del INE (`tools/package-generator/data/municipios-ine-2026.csv`), para decidir qué municipios tienen paquete y comprobar que no falta ninguno. A la app solo llega el nombre de cada provincia, dentro de la lista de municipios (decisión 0017) | CC BY 4.0 | El archivo y el informe de cada versión citan "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es". Acerca de > Fuentes de los datos lleva la misma frase. |
 | Lugares (`places.json`) extraídos de OpenStreetMap con los extractos de Geofabrik | ODbL 1.0 (base de datos derivada) | Misma atribución visible, y cada ficha indica que el dato viene de OpenStreetMap. El generador es público, así que cualquiera puede rehacer el archivo, como exige la licencia. |
 
+## Protocolos implementados
+
+| Protocolo | Licencia de la referencia | Cómo se usa |
+|---|---|---|
+| Formato de los paquetes de la malla de BitChat (`core:mesh`, decisiones 0003 y 0020) | Especificación (`WHITEPAPER.md`) y app de iOS: Unlicense (dominio público). App de Android: GPL-3.0 | Código propio escrito a partir de la especificación y del código de iOS, revisados en el commit `b763f1b`. Del código de Android solo se han consultado las diferencias con iOS (relleno y descompresión); no se ha copiado nada. Si algún día se copia, se citará aquí |
+
 ## Textos de la guía
 
 La guía (`docs/guia/`, decisión 0019) son textos propios redactados a partir de fuentes oficiales: no

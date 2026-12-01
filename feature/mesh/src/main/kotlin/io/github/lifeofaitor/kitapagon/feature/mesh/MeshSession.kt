@@ -33,6 +33,22 @@ class MeshSession {
     fun turnOff() {
         currentStatus.value = MeshStatus.Off
     }
+
+    private val bluetoothTurnedOnForTheMesh = MutableStateFlow(false)
+
+    /**
+     * Whether the mesh asked to turn Bluetooth on and it is still on. It outlives the mesh being turned off, also
+     * from the notification, so the screen can suggest turning Bluetooth off when the mesh no longer needs it.
+     */
+    val wasBluetoothTurnedOnForTheMesh: StateFlow<Boolean> = bluetoothTurnedOnForTheMesh.asStateFlow()
+
+    fun noteBluetoothTurnedOnForTheMesh() {
+        bluetoothTurnedOnForTheMesh.value = true
+    }
+
+    fun noteBluetoothOff() {
+        bluetoothTurnedOnForTheMesh.value = false
+    }
 }
 
 /** Lets the Android service, which the system creates, find the session of the process. */

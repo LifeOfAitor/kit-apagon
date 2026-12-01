@@ -17,6 +17,12 @@
     <string name="mesh_on">Encendido. Te presentas como «%1$s».</string>
     <string name="mesh_not_searching_yet">Todavía no busca otros móviles: esa parte llega en la próxima versión de la app.</string>
     <string name="mesh_permission_denied">Sin ese permiso no se pueden buscar móviles cercanos. Puedes darlo en los ajustes de la app.</string>
+    <string name="mesh_bluetooth_off_before">El Bluetooth está desactivado. Al pulsar Encender, el móvil te pedirá activarlo.</string>
+    <string name="mesh_bluetooth_refused">Mensajes cerca necesita el Bluetooth activado.</string>
+    <string name="mesh_bluetooth_off_while_on">El Bluetooth está desactivado: Mensajes cerca no funciona hasta que lo actives.</string>
+    <string name="mesh_turn_bluetooth_on">Activar el Bluetooth</string>
+    <string name="mesh_bluetooth_can_turn_off">Activaste el Bluetooth para Mensajes cerca. Si no lo usas para nada más, puedes desactivarlo para ahorrar batería.</string>
+    <string name="mesh_open_bluetooth_settings">Ajustes de Bluetooth</string>
     <string name="mesh_bluetooth_unavailable">Este móvil no tiene Bluetooth de bajo consumo, así que no puede usar Mensajes cerca.</string>
     <string name="mesh_notification_channel">Mensajes cerca</string>
     <string name="mesh_notification_title">Mensajes cerca está encendido</string>

@@ -33,6 +33,21 @@ class MeshSessionTest {
         assertEquals(MeshStatus.Off, session.status.value)
     }
 
+    @Test
+    fun remembersThatTheMeshTurnedBluetoothOnAfterTheMeshIsOffUntilBluetoothIsOff() {
+        val session = MeshSession()
+        assertFalse(session.wasBluetoothTurnedOnForTheMesh.value)
+
+        session.noteBluetoothTurnedOnForTheMesh()
+        session.turnOn("Ana")
+        session.turnOff()
+        val afterTurningOff = session.wasBluetoothTurnedOnForTheMesh.value
+        session.noteBluetoothOff()
+
+        assertTrue(afterTurningOff)
+        assertFalse(session.wasBluetoothTurnedOnForTheMesh.value)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun refusesANicknameThatIsNotValid() {
         MeshSession().turnOn("   ")

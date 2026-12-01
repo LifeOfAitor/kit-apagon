@@ -28,7 +28,7 @@ import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 data class MeshScreenState(
     val status: MeshStatus,
     val nickname: String,
-    val isBluetoothAvailable: Boolean,
+    val bluetooth: BluetoothState,
     val wasPermissionDenied: Boolean,
     val sdkInt: Int = Build.VERSION.SDK_INT,
 )
@@ -38,6 +38,8 @@ class MeshScreenActions(
     val onNicknameChange: (String) -> Unit,
     val onTurnOn: () -> Unit,
     val onTurnOff: () -> Unit,
+    val onTurnBluetoothOn: () -> Unit,
+    val onOpenBluetoothSettings: () -> Unit,
     val onCallEmergencyNumber: () -> Unit,
 )
 
@@ -62,8 +64,8 @@ fun MeshScreen(
             EmergencyNumberNotice(actions.onCallEmergencyNumber, isDialerUnavailable = isDialerUnavailable)
             Text(stringResource(R.string.mesh_explanation))
             when {
-                !state.isBluetoothAvailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
-                state.status is MeshStatus.On -> MeshOn(state.status, actions.onTurnOff)
+                !state.bluetooth.isAvailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
+                state.status is MeshStatus.On -> MeshOn(state.status, state.bluetooth.isOn, actions)
                 else -> MeshOff(state, actions)
             }
         }
@@ -89,6 +91,7 @@ private fun MeshOff(
     if (state.wasPermissionDenied) {
         Text(stringResource(R.string.mesh_permission_denied), color = MaterialTheme.colorScheme.error)
     }
+    BluetoothBeforeTurningOn(state.bluetooth, actions.onOpenBluetoothSettings)
     Button(
         onClick = actions.onTurnOn,
         enabled = isNicknameValid,
@@ -111,15 +114,50 @@ private fun Warnings(sdkInt: Int) {
     warnings.forEach { Text("• ${stringResource(it)}", modifier = Modifier.padding(start = Spacing.small)) }
 }
 
+// Off, the screen says Bluetooth will be asked for, that it was refused, or that the mesh turned it on and it can be
+// switched off again: the app never switches it off itself, because the person may use it for something else.
+@Composable
+private fun BluetoothBeforeTurningOn(
+    bluetooth: BluetoothState,
+    onOpenBluetoothSettings: () -> Unit,
+) {
+    when {
+        !bluetooth.isOn && bluetooth.wasTurnOnRefused -> {
+            Text(stringResource(R.string.mesh_bluetooth_refused), color = MaterialTheme.colorScheme.error)
+        }
+
+        !bluetooth.isOn -> {
+            Text(stringResource(R.string.mesh_bluetooth_off_before))
+        }
+
+        bluetooth.wasTurnedOnForTheMesh -> {
+            Text(stringResource(R.string.mesh_bluetooth_can_turn_off))
+            OutlinedButton(
+                onClick = onOpenBluetoothSettings,
+                modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+            ) { Text(stringResource(R.string.mesh_open_bluetooth_settings)) }
+        }
+    }
+}
+
 @Composable
 private fun MeshOn(
     status: MeshStatus.On,
-    onTurnOff: () -> Unit,
+    isBluetoothOn: Boolean,
+    actions: MeshScreenActions,
 ) {
     Text(stringResource(R.string.mesh_on, status.nickname), style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(R.string.mesh_not_searching_yet))
+    if (isBluetoothOn) {
+        Text(stringResource(R.string.mesh_not_searching_yet))
+    } else {
+        Text(stringResource(R.string.mesh_bluetooth_off_while_on), color = MaterialTheme.colorScheme.error)
+        Button(
+            onClick = actions.onTurnBluetoothOn,
+            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+        ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
+    }
     OutlinedButton(
-        onClick = onTurnOff,
+        onClick = actions.onTurnOff,
         modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
     ) { Text(stringResource(R.string.mesh_turn_off)) }
 }

@@ -1,0 +1,178 @@
+package io.github.lifeofaitor.kitapagon.feature.mesh
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MeshScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val events = mutableListOf<String>()
+
+    private fun show(state: MeshScreenState) {
+        composeRule.setContent {
+            MeshScreen(
+                state = state,
+                actions =
+                    MeshScreenActions(
+                        onNicknameChange = { events += "nickname:$it" },
+                        onTurnOn = { events += "on" },
+                        onTurnOff = { events += "off" },
+                        onTurnBluetoothOn = { events += "bluetooth" },
+                        onOpenBluetoothSettings = { events += "settings" },
+                        onCallEmergencyNumber = { events += "112" },
+                    ),
+                isDialerUnavailable = false,
+            )
+        }
+    }
+
+    private fun off(
+        sdkInt: Int = 34,
+        nickname: String = "Vecino 4821",
+        bluetooth: BluetoothState = BluetoothState(isAvailable = true, isOn = true),
+    ) = MeshScreenState(MeshStatus.Off, nickname, bluetooth, wasPermissionDenied = false, sdkInt)
+
+    private fun on(bluetooth: BluetoothState = BluetoothState(isAvailable = true, isOn = true)) =
+        off(bluetooth = bluetooth).copy(status = MeshSession().apply { turnOn("Ana") }.status.value)
+
+    @Test
+    fun beforeTurningOnItSaysTheMessagesArePublicAnyoneCanPickANicknameAndItUsesBattery() {
+        show(off())
+
+        composeRule.onNodeWithText("Llamar al 112").assertIsDisplayed()
+        composeRule.onNodeWithText("Los mensajes son públicos", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Cualquiera puede ponerse cualquier apodo", substring = true).performScrollTo()
+        composeRule.onNodeWithText("gasta batería", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("identidad nueva", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("permiso de ubicación", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun upToAndroid11ItExplainsWhyAndroidAsksForTheLocation() {
+        show(off(sdkInt = 26))
+
+        composeRule
+            .onNodeWithText(
+                "Kit Apagón no usa tu ubicación",
+                substring = true,
+            ).performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("mientras la app está abierta", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun onAndroid10And11ItSaysItOnlySearchesWithTheAppOpen() {
+        show(off(sdkInt = 30))
+
+        composeRule
+            .onNodeWithText(
+                "mientras la app está abierta",
+                substring = true,
+            ).performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun turnsOnWithTheNicknameWrittenAndRefusesAnEmptyOne() {
+        show(off(nickname = ""))
+
+        composeRule.onNodeWithText("Encender").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithText("Escribe un apodo", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Tu apodo").performTextReplacement("Ana")
+        assertEquals(listOf("nickname:Ana"), events)
+    }
+
+    @Test
+    fun theTurnOnButtonAsksToTurnOn() {
+        show(off())
+
+        composeRule.onNodeWithText("Encender").performScrollTo().performClick()
+
+        assertEquals(listOf("on"), events)
+    }
+
+    @Test
+    fun saysWhenAPermissionWasRefused() {
+        show(off().copy(wasPermissionDenied = true))
+
+        composeRule.onNodeWithText("Sin ese permiso", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun whenOnItShowsTheNicknameAndTurnsOff() {
+        show(on())
+
+        composeRule.onNodeWithText("Te presentas como «Ana»", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Activar el Bluetooth").assertDoesNotExist()
+        composeRule.onNodeWithText("Apagar").performScrollTo().performClick()
+
+        assertEquals(listOf("off"), events)
+    }
+
+    @Test
+    fun withBluetoothOffItSaysThePhoneWillAskToTurnItOn() {
+        show(off(bluetooth = BluetoothState(isAvailable = true, isOn = false)))
+
+        composeRule.onNodeWithText("te pedirá activarlo", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Encender").performScrollTo().performClick()
+
+        assertEquals(listOf("on"), events)
+    }
+
+    @Test
+    fun saysBluetoothIsNeededWhenTheRequestWasRefused() {
+        show(off(bluetooth = BluetoothState(isAvailable = true, isOn = false, wasTurnOnRefused = true)))
+
+        composeRule.onNodeWithText("necesita el Bluetooth activado", substring = true).performScrollTo()
+        composeRule.onNodeWithText("te pedirá activarlo", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun withBluetoothAlreadyOnItSaysNothingAboutIt() {
+        show(off())
+
+        composeRule.onNodeWithText("Bluetooth está desactivado", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Ajustes de Bluetooth").assertDoesNotExist()
+    }
+
+    @Test
+    fun afterTurningOffItSuggestsTurningOffTheBluetoothTheMeshTurnedOn() {
+        show(off(bluetooth = BluetoothState(isAvailable = true, isOn = true, wasTurnedOnForTheMesh = true)))
+
+        composeRule.onNodeWithText("puedes desactivarlo para ahorrar", substring = true).performScrollTo()
+        composeRule.onNodeWithText("Ajustes de Bluetooth").performScrollTo().performClick()
+
+        assertEquals(listOf("settings"), events)
+    }
+
+    @Test
+    fun whileOnItWarnsThatBluetoothWasSwitchedOffAndAsksToTurnItOn() {
+        show(on(BluetoothState(isAvailable = true, isOn = false)))
+
+        composeRule.onNodeWithText("no funciona hasta que lo actives", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Todavía no busca", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Activar el Bluetooth").performScrollTo().performClick()
+
+        assertEquals(listOf("bluetooth"), events)
+    }
+
+    @Test
+    fun aPhoneWithoutBluetoothLowEnergyIsToldItCannotUseIt() {
+        show(off(bluetooth = BluetoothState(isAvailable = false, isOn = false)))
+
+        composeRule.onNodeWithText("no tiene Bluetooth de bajo consumo", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Encender").assertDoesNotExist()
+    }
+}

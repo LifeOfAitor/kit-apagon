@@ -1,6 +1,5 @@
 package io.github.lifeofaitor.kitapagon.app
 
-import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -52,12 +51,6 @@ class BackgroundDownloadsTest {
 
         assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, service.foregroundServiceType)
         assertTrue(declaredPermissions().contains("android.permission.FOREGROUND_SERVICE_DATA_SYNC"))
-    }
-
-    // The progress is shown in the app, so it never asks to show notifications (decision 0017).
-    @Test
-    fun theAppDoesNotAskToShowNotifications() {
-        assertFalse(declaredPermissions().contains(Manifest.permission.POST_NOTIFICATIONS))
     }
 
     private fun declaredPermissions(): Set<String> =

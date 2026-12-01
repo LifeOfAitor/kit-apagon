@@ -125,3 +125,17 @@ Problemas de los datos de OpenStreetMap vistos en la prueba (no de la app):
 - Una farmacia tiene como nombre su dirección ("Pintor Berrueta, 1").
 - El hospital del Bidasoa aparece dos veces: como punto y como edificio. El generador debería
   eliminar estos duplicados; queda pendiente para el paso 3.
+
+## 2026-12-01: Mensajes cerca, primer paso (decisiones 0020 y 0021)
+
+Versión de publicación (R8 activado), sin firmar, compilada en el Mac. Se compara `main` (con la guía y el
+formato de los paquetes de la malla, que todavía no llega a la app) con la rama que añade la pantalla de
+Mensajes cerca, su servicio y Bouncy Castle.
+
+| APK | Antes | Después | Diferencia |
+|---|---|---|---|
+| arm64-v8a | 15 714 108 bytes | 15 758 910 bytes | +44 802 bytes (0,3 %) |
+| armeabi-v7a | 12 296 730 bytes | 12 341 532 bytes | +44 802 bytes (0,4 %) |
+
+El archivo de Bouncy Castle ocupa 7,3 MB, pero R8 solo deja en la app las clases de Ed25519 y X25519 que se
+usan, como preveía la decisión 0021.

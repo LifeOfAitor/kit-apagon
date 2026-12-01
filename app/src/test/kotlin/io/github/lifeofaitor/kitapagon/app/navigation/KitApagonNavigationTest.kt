@@ -108,6 +108,18 @@ class KitApagonNavigationTest {
         composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
     }
 
+    @Test
+    fun opensMessagesNearbyFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_MESH_TEXT).performClick()
+        composeRule.onNodeWithText(MESH_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
+    }
+
     private fun showNavigation() {
         composeRule.setContent { KitApagonNavigation(fakeScreens()) }
     }
@@ -119,6 +131,7 @@ class KitApagonNavigationTest {
                     HOME_TEXT,
                     OPEN_MAP_TEXT to navigation.onOpenMap,
                     OPEN_GUIDE_TEXT to navigation.onOpenGuide,
+                    OPEN_MESH_TEXT to navigation.onOpenMesh,
                     OPEN_ABOUT_TEXT to navigation.onOpenAbout,
                 )
             },
@@ -129,16 +142,22 @@ class KitApagonNavigationTest {
                     MY_MUNICIPALITIES_TEXT to navigation.onOpenMunicipalities,
                 )
             },
-            chooseMunicipality = { onInstalled -> FakeScreen(CHOOSE_SCREEN_TEXT, INSTALLED_TEXT to onInstalled) },
-            myMunicipalities = { navigation ->
+            municipalities = fakeMunicipalityScreens(),
+            guide = { FakeScreen(GUIDE_TEXT) },
+            mesh = { FakeScreen(MESH_TEXT) },
+            about = { FakeScreen(ABOUT_TEXT) },
+        )
+
+    private fun fakeMunicipalityScreens() =
+        MunicipalityScreens(
+            choose = { onInstalled -> FakeScreen(CHOOSE_SCREEN_TEXT, INSTALLED_TEXT to onInstalled) },
+            mine = { navigation ->
                 FakeScreen(
                     MY_MUNICIPALITIES_SCREEN_TEXT,
                     ADD_TEXT to navigation.onAddMunicipality,
                     SHOW_TEXT to navigation.onShown,
                 )
             },
-            guide = { FakeScreen(GUIDE_TEXT) },
-            about = { FakeScreen(ABOUT_TEXT) },
         )
 
     // A screen with its name and one button for each place it can go.
@@ -159,6 +178,8 @@ class KitApagonNavigationTest {
         const val ABOUT_TEXT = "fake about"
         const val OPEN_GUIDE_TEXT = "open guide"
         const val GUIDE_TEXT = "fake guide"
+        const val OPEN_MESH_TEXT = "open mesh"
+        const val MESH_TEXT = "fake mesh"
         const val OPEN_MAP_TEXT = "open map"
         const val MAP_TEXT = "fake map"
         const val CHOOSE_TEXT = "choose municipality"

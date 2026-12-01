@@ -16,9 +16,9 @@ import androidx.navigation3.ui.NavDisplay
 class AppScreens(
     val home: @Composable (HomeNavigation) -> Unit,
     val map: @Composable (MapNavigation) -> Unit,
-    val chooseMunicipality: @Composable (onInstalled: () -> Unit) -> Unit,
-    val myMunicipalities: @Composable (MyMunicipalitiesNavigation) -> Unit,
+    val municipalities: MunicipalityScreens,
     val guide: @Composable () -> Unit,
+    val mesh: @Composable () -> Unit,
     val about: @Composable () -> Unit,
 )
 
@@ -56,11 +56,13 @@ private fun SnapshotStateList<AppDestination>.ScreenOf(
         AppDestination.MAP -> screens.map(mapNavigation())
 
         // Once installed, the map shows the new municipality.
-        AppDestination.CHOOSE_MUNICIPALITY -> screens.chooseMunicipality { returnToTheMap() }
+        AppDestination.CHOOSE_MUNICIPALITY -> screens.municipalities.choose { returnToTheMap() }
 
-        AppDestination.MY_MUNICIPALITIES -> screens.myMunicipalities(myMunicipalitiesNavigation())
+        AppDestination.MY_MUNICIPALITIES -> screens.municipalities.mine(myMunicipalitiesNavigation())
 
         AppDestination.GUIDE -> screens.guide()
+
+        AppDestination.MESH -> screens.mesh()
 
         AppDestination.ABOUT -> screens.about()
     }
@@ -77,10 +79,17 @@ private fun rememberAppBackStack(): SnapshotStateList<AppDestination> =
             ),
     ) { mutableStateListOf(AppDestination.HOME) }
 
+/** The screens to choose municipalities and to manage the ones installed, both opened from the map. */
+class MunicipalityScreens(
+    val choose: @Composable (onInstalled: () -> Unit) -> Unit,
+    val mine: @Composable (MyMunicipalitiesNavigation) -> Unit,
+)
+
 /** Where the home screen can go. */
 class HomeNavigation(
     val onOpenMap: () -> Unit,
     val onOpenGuide: () -> Unit,
+    val onOpenMesh: () -> Unit,
     val onOpenAbout: () -> Unit,
 )
 
@@ -100,6 +109,7 @@ private fun SnapshotStateList<AppDestination>.homeNavigation() =
     HomeNavigation(
         onOpenMap = { add(AppDestination.MAP) },
         onOpenGuide = { add(AppDestination.GUIDE) },
+        onOpenMesh = { add(AppDestination.MESH) },
         onOpenAbout = { add(AppDestination.ABOUT) },
     )
 

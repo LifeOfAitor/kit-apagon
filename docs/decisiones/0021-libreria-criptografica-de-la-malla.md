@@ -1,6 +1,6 @@
 # 0021. Librería criptográfica de la malla
 
-Fecha: 2026-12-01. Estado: Propuesta.
+Fecha: 2026-12-01. Estado: Aceptada.
 
 ## Contexto
 
@@ -8,6 +8,8 @@ La malla firma sus paquetes y comprueba los de los demás con Ed25519, y cada se
 X25519 (decisión 0020). Más adelante, los mensajes privados (Noise XX) necesitarán además ChaCha20-Poly1305 y
 SHA-256. Android 8 no trae Ed25519 ni X25519 de serie (decisión 0013). La criptografía nunca se escribe a mano:
 hace falta una librería.
+
+El propietario aprobó esta decisión el 2026-12-01.
 
 Comprobado el 2026-12-01 en Maven Central y en el proyecto:
 

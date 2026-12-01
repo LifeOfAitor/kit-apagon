@@ -2,8 +2,6 @@ package io.github.lifeofaitor.kitapagon.core.mesh
 
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.nio.charset.CodingErrorAction
 
 /**
  * The payload of an announcement: who a phone says it is (`AnnouncementPacket` in `Packets.swift`). It is a list
@@ -80,18 +78,5 @@ class IdentityAnnouncement(
                 null
             }
         }
-
-        // Swift rejects invalid UTF-8 instead of replacing it, so a nickname must be valid to be accepted.
-        private fun strictUtf8(bytes: ByteArray): String? =
-            try {
-                Charsets.UTF_8
-                    .newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes))
-                    .toString()
-            } catch (expectedForInvalidText: CharacterCodingException) {
-                null
-            }
     }
 }

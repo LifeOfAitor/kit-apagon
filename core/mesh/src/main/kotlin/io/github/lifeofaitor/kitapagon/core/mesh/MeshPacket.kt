@@ -16,6 +16,9 @@ class MeshPacket(
     /** Ed25519 signature of the sender, 64 bytes, or null if the packet is not signed. */
     val signature: ByteArray?,
 ) {
+    internal fun withSignature(signature: ByteArray): MeshPacket =
+        MeshPacket(header, sender, recipient, route, body, signature.copyOf())
+
     /** The packet as its sender signed it: without signature, with the time to live at 0 and unmarked. */
     internal fun unsigned(): MeshPacket =
         MeshPacket(

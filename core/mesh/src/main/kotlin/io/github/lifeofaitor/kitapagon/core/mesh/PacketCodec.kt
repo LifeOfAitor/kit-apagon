@@ -26,6 +26,18 @@ object PacketCodec {
         val frame = FrameComposer.compose(packet)
         return padding?.pad(frame) ?: frame
     }
+
+    /**
+     * A copy of a received frame with another time to live, for a relay. Everything else stays byte for byte,
+     * padding and compression included, so the signature still matches.
+     */
+    fun withTimeToLive(
+        frame: ByteArray,
+        timeToLive: Int,
+    ): ByteArray {
+        require(timeToLive in 0..UByte.MAX_VALUE.toInt()) { "The time to live is a single byte." }
+        return frame.copyOf().also { it[FrameLayout.TIME_TO_LIVE_OFFSET] = timeToLive.toByte() }
+    }
 }
 
 /** Where each field of a frame lives and what each flag means. */
@@ -34,6 +46,9 @@ internal object FrameLayout {
     const val VERSION_2 = 2
     const val SIGNATURE_SIZE = 64
     const val MAX_ROUTE_LENGTH = 255
+
+    /** After the version and the type. */
+    const val TIME_TO_LIVE_OFFSET = 2
 
     const val HAS_RECIPIENT = 0x01
     const val HAS_SIGNATURE = 0x02

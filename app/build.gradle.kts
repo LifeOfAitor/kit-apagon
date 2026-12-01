@@ -10,6 +10,11 @@ licensee {
     allow("MIT")
     allow("BSD-2-Clause")
     allow("BSD-3-Clause")
+    // Bouncy Castle publishes its licence as a page of its own, which Licensee cannot match: the text is the MIT
+    // licence word for word with its own copyright holder, and its site asks to read it as MIT (decision 0021).
+    allowUrl("https://www.bouncycastle.org/licence.html") {
+        because("The text is the MIT licence (decision 0021).")
+    }
     bundleAndroidAsset.set(true)
     androidAssetReportPath.set("acerca-de/librerias.json")
 }
@@ -94,6 +99,7 @@ dependencies {
     implementation(project(":feature:map"))
     implementation(project(":feature:packages"))
     implementation(project(":feature:guide"))
+    implementation(project(":feature:mesh"))
     implementation(project(":core:package-download"))
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.datastore.preferences)

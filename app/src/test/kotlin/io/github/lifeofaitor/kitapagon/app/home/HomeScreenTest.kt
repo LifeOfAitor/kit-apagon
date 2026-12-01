@@ -81,17 +81,28 @@ class HomeScreenTest {
         assertEquals(1, guideRequests)
     }
 
+    @Test
+    fun theMeshButtonOpensMessagesNearby() {
+        var meshRequests = 0
+        showHomeScreen(isDialerUnavailable = false, onOpenMesh = { meshRequests++ })
+
+        composeRule.onNodeWithText("Mensajes cerca").assertHasClickAction().performClick()
+
+        assertEquals(1, meshRequests)
+    }
+
     private fun showHomeScreen(
         isDialerUnavailable: Boolean,
         onOpenMap: () -> Unit = {},
         onOpenGuide: () -> Unit = {},
+        onOpenMesh: () -> Unit = {},
         onOpenAbout: () -> Unit = {},
     ) {
         composeRule.setContent {
             HomeScreen(
                 isDialerUnavailable = isDialerUnavailable,
                 onCallEmergencyNumber = {},
-                navigation = HomeNavigation(onOpenMap, onOpenGuide, onOpenAbout),
+                navigation = HomeNavigation(onOpenMap, onOpenGuide, onOpenMesh, onOpenAbout),
             )
         }
     }

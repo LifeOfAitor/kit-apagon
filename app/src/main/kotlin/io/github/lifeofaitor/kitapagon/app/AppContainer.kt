@@ -12,6 +12,7 @@ import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstaller
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageStorage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsSource
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
+import io.github.lifeofaitor.kitapagon.feature.mesh.MeshSession
 import io.github.lifeofaitor.kitapagon.feature.packages.IndexPublicKey
 import io.github.lifeofaitor.kitapagon.feature.packages.MunicipalityListLoader
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesSources
@@ -45,6 +46,9 @@ class AppContainer(
     private val provinceDetailsSource by lazy { ProvinceDetailsSource(httpDownloads) }
 
     val installedPackages = InstalledPackages(packagesDirectory)
+
+    // Only in memory: the mesh starts off every time the process starts (decision 0020).
+    val meshSession = MeshSession()
 
     val municipalityListLoader = MunicipalityListLoader { municipalityListSource.fetch() }
 

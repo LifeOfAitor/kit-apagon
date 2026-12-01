@@ -19,12 +19,14 @@ import io.github.lifeofaitor.kitapagon.app.navigation.AppScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.KitApagonNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MapNavigation
+import io.github.lifeofaitor.kitapagon.app.navigation.MunicipalityScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideTexts
 import io.github.lifeofaitor.kitapagon.feature.map.MapScreen
 import io.github.lifeofaitor.kitapagon.feature.map.MapViewModel
+import io.github.lifeofaitor.kitapagon.feature.mesh.MeshRoute
 import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityViewModel
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
@@ -43,9 +45,13 @@ class MainActivity : ComponentActivity() {
                     AppScreens(
                         home = { navigation -> HomeRoute(phoneDialer, navigation) },
                         map = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
-                        chooseMunicipality = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
-                        myMunicipalities = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
+                        municipalities =
+                            MunicipalityScreens(
+                                choose = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
+                                mine = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
+                            ),
                         guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
+                        mesh = { MeshScreenRoute(appContainer, phoneDialer) },
                         about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
                     ),
                 )
@@ -141,6 +147,19 @@ private fun GuideRoute(
     var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
     GuideScreen(
         texts = texts,
+        isDialerUnavailable = isDialerUnavailable,
+        onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
+    )
+}
+
+@Composable
+private fun MeshScreenRoute(
+    appContainer: AppContainer,
+    phoneDialer: PhoneDialer,
+) {
+    var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
+    MeshRoute(
+        session = appContainer.meshSession,
         isDialerUnavailable = isDialerUnavailable,
         onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
     )

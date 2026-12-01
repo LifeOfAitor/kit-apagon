@@ -1,0 +1,85 @@
+package io.github.lifeofaitor.kitapagon.feature.mesh
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+class MeshSessionTest {
+    @Test
+    fun startsOffAndTurningOnCreatesANewIdentityEachTime() {
+        val session = MeshSession()
+        assertEquals(MeshStatus.Off, session.status.value)
+
+        session.turnOn("  Ana ")
+        val first = session.status.value as MeshStatus.On
+        session.turnOff()
+        session.turnOn("Ana")
+        val second = session.status.value as MeshStatus.On
+
+        assertEquals("Ana", first.nickname)
+        assertNotEquals(first.identity.peerId, second.identity.peerId)
+    }
+
+    @Test
+    fun turningOffForgetsTheIdentity() {
+        val session = MeshSession()
+        session.turnOn("Ana")
+
+        session.turnOff()
+
+        assertEquals(MeshStatus.Off, session.status.value)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun refusesANicknameThatIsNotValid() {
+        MeshSession().turnOn("   ")
+    }
+
+    @Test
+    fun aNicknameIsNeitherEmptyNorLongerThanAnAnnouncementAllows() {
+        assertTrue(MeshNicknames.isValid("Vecino 4821"))
+        assertTrue(MeshNicknames.isValid("a".repeat(29)))
+        assertFalse(MeshNicknames.isValid("a".repeat(30)))
+        assertFalse(MeshNicknames.isValid("ñ".repeat(15)))
+        assertFalse(MeshNicknames.isValid(" "))
+    }
+
+    @Test
+    fun theSuggestedNumberHasFourDigits() {
+        val random = Random(1)
+
+        repeat(100) { assertTrue(MeshNicknames.suggestionNumber(random) in 1000..9999) }
+    }
+
+    @Test
+    fun asksForNearbyDevicesFromAndroid12AndForTheLocationBefore() {
+        assertEquals(listOf("android.permission.ACCESS_FINE_LOCATION"), MeshPermissions.required(26))
+        assertEquals(listOf("android.permission.ACCESS_FINE_LOCATION"), MeshPermissions.required(30))
+        assertEquals(
+            listOf(
+                "android.permission.BLUETOOTH_SCAN",
+                "android.permission.BLUETOOTH_ADVERTISE",
+                "android.permission.BLUETOOTH_CONNECT",
+            ),
+            MeshPermissions.required(31),
+        )
+    }
+
+    @Test
+    fun asksForNotificationsOnlyFromAndroid13() {
+        assertEquals(emptyList<String>(), MeshPermissions.optional(32))
+        assertEquals(listOf("android.permission.POST_NOTIFICATIONS"), MeshPermissions.optional(33))
+    }
+
+    @Test
+    fun explainsTheLocationUpToAndroid11AndTheOpenAppOnAndroid10And11() {
+        assertEquals(listOf(true, true, true, false), listOf(26, 29, 30, 31).map(MeshPermissions::asksForLocation))
+        assertEquals(
+            listOf(false, true, true, false),
+            listOf(28, 29, 30, 31).map(MeshPermissions::searchesOnlyWithTheAppOpen),
+        )
+    }
+}

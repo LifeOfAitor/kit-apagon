@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mesh_title">Mensajes cerca</string>
+    <string name="mesh_explanation">Envía y recibe mensajes de los móviles cercanos por Bluetooth, sin cobertura ni internet. Los mensajes saltan de un móvil a otro, también por los que usan la app BitChat.</string>
+    <string name="mesh_before_turning_on">Antes de encenderlo:</string>
+    <string name="mesh_warning_public">Los mensajes son públicos: cualquiera cerca puede leerlos y ver tu apodo. No escribas datos personales.</string>
+    <string name="mesh_warning_nicknames">Cualquiera puede ponerse cualquier apodo: nadie demuestra quién es.</string>
+    <string name="mesh_warning_battery">Usa Bluetooth y gasta batería mientras está encendido. Apágalo cuando no lo necesites.</string>
+    <string name="mesh_warning_identity">Cada vez que lo enciendes, tu móvil se presenta con una identidad nueva que no se guarda.</string>
+    <string name="mesh_warning_location">Android pide el permiso de ubicación para buscar móviles por Bluetooth. Kit Apagón no usa tu ubicación.</string>
+    <string name="mesh_warning_open_app">En esta versión de Android solo busca móviles cercanos mientras la app está abierta.</string>
+    <string name="mesh_nickname_label">Tu apodo</string>
+    <string name="mesh_nickname_invalid">Escribe un apodo, que no sea muy largo.</string>
+    <string name="mesh_nickname_suggestion">Vecino %1$d</string>
+    <string name="mesh_turn_on">Encender</string>
+    <string name="mesh_turn_off">Apagar</string>
+    <string name="mesh_on">Encendido. Te presentas como «%1$s».</string>
+    <string name="mesh_not_searching_yet">Todavía no busca otros móviles: esa parte llega en la próxima versión de la app.</string>
+    <string name="mesh_permission_denied">Sin ese permiso no se pueden buscar móviles cercanos. Puedes darlo en los ajustes de la app.</string>
+    <string name="mesh_bluetooth_unavailable">Este móvil no tiene Bluetooth de bajo consumo, así que no puede usar Mensajes cerca.</string>
+    <string name="mesh_notification_channel">Mensajes cerca</string>
+    <string name="mesh_notification_title">Mensajes cerca está encendido</string>
+    <string name="mesh_notification_text">Usa Bluetooth y gasta batería. Apágalo cuando no lo necesites.</string>
+</resources>

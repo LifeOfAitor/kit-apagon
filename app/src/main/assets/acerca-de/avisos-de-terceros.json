@@ -11,6 +11,12 @@
       "artifact": "android-sdk-turf",
       "license": "MIT",
       "reason": "El archivo LICENSE de maplibre-java es MIT; sus metadatos publicados dicen Apache-2.0."
+    },
+    {
+      "group": "org.bouncycastle",
+      "artifact": "bcprov-jdk18on",
+      "license": "MIT",
+      "reason": "Su licencia (https://www.bouncycastle.org/licence.html) es el texto MIT con su propio titular (decisión 0021)."
     }
   ],
   "notices": [
@@ -38,6 +44,11 @@
       "group": "androidx.datastore",
       "artifact": "datastore-preferences-external-protobuf",
       "notice": "Copyright 2008 Google Inc. All rights reserved."
+    },
+    {
+      "group": "org.bouncycastle",
+      "artifact": "bcprov-jdk18on",
+      "notice": "Copyright (c) 2000 - 2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)"
     }
   ],
   "resources": [

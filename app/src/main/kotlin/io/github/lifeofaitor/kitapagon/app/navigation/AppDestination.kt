@@ -6,5 +6,6 @@ enum class AppDestination {
     CHOOSE_MUNICIPALITY,
     MY_MUNICIPALITIES,
     GUIDE,
+    MESH,
     ABOUT,
 }

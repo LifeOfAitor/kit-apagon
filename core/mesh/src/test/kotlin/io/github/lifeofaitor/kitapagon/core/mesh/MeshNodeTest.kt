@@ -210,4 +210,21 @@ class MeshNodeTest {
         assertEquals(setOf("Ana"), marta.nearbyNicknames())
         assertEquals(framesToLuis, ana.framesSentTo["luis"])
     }
+
+    @Test
+    fun itKnowsWhichPhoneIsOnEachLinkOnlyFromItsDirectAnnouncement() {
+        val ana = mesh.phone("ana", "Ana")
+        val luis = mesh.phone("luis", "Luis")
+        val marta = mesh.phone("marta", "Marta")
+        mesh.connect("ana", "luis")
+        mesh.connect("luis", "marta")
+
+        ana.node.announce()
+        mesh.scheduler.runUntilIdle()
+
+        assertEquals(luis.node.peerId, ana.node.peersOnLinks["luis"])
+        assertEquals(luis.node.peerId, marta.node.peersOnLinks["luis"])
+        luis.node.onLinkDisconnected("ana")
+        assertNull(luis.node.peersOnLinks["ana"])
+    }
 }

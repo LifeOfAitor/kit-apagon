@@ -29,8 +29,15 @@ class MeshNode(
     private val chat = PublicChat(identity, peers, clockMillis)
     private val relay = MeshRelay(identity.peerId, links, scheduler, random, clockMillis)
     private val fragments = FragmentAssembler(READ_TYPES, clockMillis)
+    private val directPeers = mutableMapOf<String, PeerId>()
 
     val peerId: PeerId get() = identity.peerId
+
+    /**
+     * The phone at the other end of each link, once it announced itself on it with every hop left, which only a
+     * direct neighbour does. The Bluetooth layer uses it to avoid linking twice to the same phone.
+     */
+    val peersOnLinks: Map<String, PeerId> get() = directPeers
 
     /** Introduces this phone on a link that has just connected, once the other phone listens (as BitChat). */
     fun onLinkConnected(link: String) {
@@ -39,12 +46,16 @@ class MeshNode(
         }
     }
 
+    fun onLinkDisconnected(link: String) {
+        directPeers.remove(link)
+    }
+
     fun onFrameReceived(
         frame: ByteArray,
         link: String,
     ) {
         val packet = relay.onFrameReceived(frame, link) ?: return
-        if (packet.header.type == MessageTypes.FRAGMENT) readFragment(packet) else read(packet)
+        if (packet.header.type == MessageTypes.FRAGMENT) readFragment(packet, link) else read(packet, link)
     }
 
     /** Sends this phone's announcement to every link; nearby phones forget those they stop hearing from. */
@@ -63,29 +74,39 @@ class MeshNode(
     /** The phones heard from in the last 3 minutes, as BitChat counts them (`STALE_PEER_TIMEOUT_MS`). */
     fun nearbyPeers(): List<KnownPeer> = peers.seenWithin(NEARBY_MILLIS)
 
-    private fun read(packet: MeshPacket) {
+    private fun read(
+        packet: MeshPacket,
+        link: String,
+    ) {
         when (packet.header.type) {
-            MessageTypes.ANNOUNCE -> readAnnouncement(packet)
+            MessageTypes.ANNOUNCE -> readAnnouncement(packet, link)
             MessageTypes.LEAVE -> if (peers.onLeave(packet)) listener.onPeersChanged()
             MessageTypes.MESSAGE -> chat.read(packet)?.let(listener::onPublicMessage)
         }
     }
 
-    private fun readAnnouncement(packet: MeshPacket) {
+    private fun readAnnouncement(
+        packet: MeshPacket,
+        link: String,
+    ) {
         val before = peers.peer(packet.sender)
-        val peer = peers.onAnnouncement(packet)
-        if (peer != null && peer.nickname != before?.nickname) listener.onPeersChanged()
+        val peer = peers.onAnnouncement(packet) ?: return
+        if (packet.header.timeToLive == RelayRule.ORIGINAL_TIME_TO_LIVE) directPeers[link] = peer.peerId
+        if (peer.nickname != before?.nickname) listener.onPeersChanged()
     }
 
     // The joined packet must come from the same phone as its fragments, or anyone could wrap someone else's.
-    private fun readFragment(fragmentPacket: MeshPacket) {
+    private fun readFragment(
+        fragmentPacket: MeshPacket,
+        link: String,
+    ) {
         PayloadReader
             .payloadOf(fragmentPacket)
             ?.let(Fragment::decode)
             ?.let { fragments.add(fragmentPacket.sender, it) }
             ?.let(PacketCodec::decode)
             ?.takeIf { it.sender == fragmentPacket.sender && relay.isFirstJoined(it) }
-            ?.let(::read)
+            ?.let { read(it, link) }
     }
 
     private companion object {

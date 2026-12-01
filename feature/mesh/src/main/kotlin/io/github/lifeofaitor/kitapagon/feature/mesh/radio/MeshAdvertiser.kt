@@ -7,71 +7,136 @@ import android.os.Handler
 import io.github.lifeofaitor.kitapagon.core.mesh.PeerId
 import io.github.lifeofaitor.kitapagon.core.mesh.RadioMode
 
-/**
- * Makes this phone visible to the searches of other phones. A start that fails for a passing reason is retried
- * later and later, up to every 30 seconds, as BitChat does, so the phone never stays invisible until Bluetooth
- * is switched off and on. A phone that cannot advertise still finds others and connects to them.
- */
-internal class MeshAdvertiser(
-    private val adapter: BluetoothAdapter,
-    private val handler: Handler,
-    private val peerId: PeerId,
-) {
-    private var callback: AdvertiseCallback? = null
-    private var mode: RadioMode? = null
-    private var failures = 0
-    private val retry = Runnable { mode?.let(::start) }
+/** The two calls to Android that advertising needs, apart so the advertiser can be tested without a radio. */
+internal interface AdvertisingCalls {
+    /** Asks Android to start; false when this phone cannot advertise at all. */
+    fun start(
+        mode: RadioMode,
+        callback: AdvertiseCallback,
+    ): Boolean
 
-    fun start(mode: RadioMode) {
-        stop()
-        this.mode = mode
+    fun stop(callback: AdvertiseCallback)
+}
+
+/** The real calls: the BitChat advertisement with the identifier of the phone in the scan response. */
+internal class SystemAdvertisingCalls(
+    private val adapter: BluetoothAdapter,
+    private val peerId: PeerId,
+) : AdvertisingCalls {
+    override fun start(
+        mode: RadioMode,
+        callback: AdvertiseCallback,
+    ): Boolean {
         val advertiser = adapter.bluetoothLeAdvertiser
-        if (advertiser != null && adapter.isMultipleAdvertisementSupported) {
-            val started = AdvertiseStarted()
-            callback = started
-            try {
-                advertiser.startAdvertising(
-                    MeshGattProfile.advertiseSettings(mode),
-                    MeshGattProfile.advertiseData(),
-                    MeshGattProfile.scanResponse(peerId),
-                    started,
-                )
-            } catch (expectedIfThePermissionWasRevoked: SecurityException) {
-                callback = null
-            }
+        if (advertiser == null || !adapter.isMultipleAdvertisementSupported) return false
+        return try {
+            advertiser.startAdvertising(
+                MeshGattProfile.advertiseSettings(mode),
+                MeshGattProfile.advertiseData(),
+                MeshGattProfile.scanResponse(peerId),
+                callback,
+            )
+            true
+        } catch (expectedIfThePermissionWasRevoked: SecurityException) {
+            false
         }
     }
 
-    fun stop() {
-        handler.removeCallbacks(retry)
-        val current = callback ?: return
-        callback = null
+    override fun stop(callback: AdvertiseCallback) {
         try {
-            adapter.bluetoothLeAdvertiser?.stopAdvertising(current)
+            adapter.bluetoothLeAdvertiser?.stopAdvertising(callback)
         } catch (expectedIfThePermissionWasRevoked: SecurityException) {
-            return
+            // Without the permission Android has already stopped advertising.
         }
+    }
+}
+
+/**
+ * Makes this phone visible to the searches of other phones, with one advertisement at a time. Android cannot
+ * cancel an advertisement that is still starting, so a change of mode waits until it started, and one stopped
+ * meanwhile is stopped as soon as it starts, even after the radio thread is gone. A start that fails for a
+ * passing reason is retried later and later, up to every 30 seconds, as BitChat does. A phone that cannot
+ * advertise still finds others and connects to them.
+ */
+internal class MeshAdvertiser(
+    private val calls: AdvertisingCalls,
+    private val handler: Handler,
+) {
+    private var wanted: RadioMode? = null
+    private var current: Advertisement? = null
+    private var isStarting = false
+    private var failures = 0
+    private val retry = Runnable { reconcile() }
+
+    fun start(mode: RadioMode) {
+        wanted = mode
+        reconcile()
     }
 
     /** Stops for good: a retry that was waiting does not start it again. */
     fun close() {
-        mode = null
-        stop()
+        wanted = null
+        handler.removeCallbacks(retry)
+        current?.cancel()
+        current = null
+        isStarting = false
     }
 
-    private inner class AdvertiseStarted : AdvertiseCallback() {
+    private fun reconcile() {
+        val running = current
+        if (isStarting || running?.mode == wanted) return
+        running?.cancel()
+        current = null
+        wanted?.let(::startNow)
+    }
+
+    private fun startNow(mode: RadioMode) {
+        val advertisement = Advertisement(mode)
+        if (calls.start(mode, advertisement)) {
+            current = advertisement
+            isStarting = true
+        }
+    }
+
+    private fun onStarted(advertisement: Advertisement) {
+        if (advertisement !== current) return
+        isStarting = false
+        failures = 0
+        reconcile()
+    }
+
+    private fun onFailed(
+        advertisement: Advertisement,
+        errorCode: Int,
+    ) {
+        if (advertisement !== current) return
+        isStarting = false
+        current = null
+        if (errorCode in PERMANENT_FAILURES) {
+            wanted = null
+        } else {
+            failures++
+            handler.postDelayed(retry, minOf(RETRY_STEP_MILLIS * failures, MAX_RETRY_MILLIS))
+        }
+    }
+
+    private inner class Advertisement(
+        val mode: RadioMode,
+    ) : AdvertiseCallback() {
+        @Volatile private var isCancelled = false
+
+        fun cancel() {
+            isCancelled = true
+            calls.stop(this)
+        }
+
+        // Android answers on the main thread; an advertisement cancelled while starting is stopped right here.
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
-            handler.post { failures = 0 }
+            if (isCancelled) calls.stop(this) else handler.post { onStarted(this) }
         }
 
         override fun onStartFailure(errorCode: Int) {
-            handler.post {
-                if (callback === this) callback = null
-                if (errorCode !in PERMANENT_FAILURES) {
-                    failures++
-                    handler.postDelayed(retry, minOf(RETRY_STEP_MILLIS * failures, MAX_RETRY_MILLIS))
-                }
-            }
+            if (!isCancelled) handler.post { onFailed(this, errorCode) }
         }
     }
 

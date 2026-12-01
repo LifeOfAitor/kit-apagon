@@ -44,8 +44,10 @@ internal class RadioSupervisor(
     fun start() {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-        // Exported because only the system sends these protected broadcasts (see rememberBluetoothOn).
-        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+        // Exported because only the system sends these protected broadcasts (see rememberBluetoothOn). The
+        // battery comes back at once, so the radio starts with the right profile instead of changing it later.
+        val battery = ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+        battery?.let(::readBattery)
         scope.launch { session.isAppOpen.drop(1).collect { session.radio?.update(conditions()) } }
         startRadio()
     }
@@ -57,12 +59,16 @@ internal class RadioSupervisor(
     }
 
     private fun onBattery(intent: Intent) {
+        readBattery(intent)
+        session.radio?.update(conditions())
+    }
+
+    private fun readBattery(intent: Intent) {
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
         if (level >= 0 && scale > 0) batteryPercent = level * FULL_BATTERY / scale
         val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
         isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
-        session.radio?.update(conditions())
     }
 
     // Nothing can be said goodbye to once Bluetooth is going off.

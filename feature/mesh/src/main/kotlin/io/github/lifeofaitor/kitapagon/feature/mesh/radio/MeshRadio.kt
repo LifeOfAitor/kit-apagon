@@ -47,7 +47,7 @@ internal class MeshRadio(
         RadioRhythm(
             handler,
             adapter?.let { MeshScanner(it, handler, clientSide::onFound) },
-            adapter?.let { MeshAdvertiser(it, handler, identity.peerId) },
+            adapter?.let { MeshAdvertiser(SystemAdvertisingCalls(it, identity.peerId), handler) },
             sdkInt,
             node::announce,
         )

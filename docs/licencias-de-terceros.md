@@ -31,6 +31,7 @@ una licencia permitida y genera la lista completa que muestra la app en Acerca d
 | kotlinx.coroutines, incluida por AndroidX | 1.10.2 | Apache-2.0 | Tareas en segundo plano |
 | kotlinx-serialization-json | 1.13.0 | Apache-2.0 | Leer el archivo de lugares de cada paquete |
 | Biblioteca estándar de Kotlin | 2.4.21 | Apache-2.0 | Lenguaje |
+| Bouncy Castle (`bcprov-jdk18on`), solo su API ligera | 1.87 | MIT (Bouncy Castle Licence, que es el texto MIT con el titular "The Legion of the Bouncy Castle Inc.") | Firmas Ed25519 y claves X25519 de la malla (`core:mesh`, decisión 0021). Llegará al APK cuando la malla entre en la app; entonces se permitirá su dirección de licencia en Licensee y se corregirá a MIT en `avisos-de-terceros.json` |
 
 ## Recursos distribuidos con la app
 

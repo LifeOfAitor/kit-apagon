@@ -179,6 +179,11 @@ La demostración es a finales de diciembre de 2026, dentro de unas cuatro semana
 - Sin un segundo móvil, la malla puede llegar a la demostración con todos los tests en verde, pero sin
   haberse probado nunca por radio. No se debería enseñar así.
 
+Nota del 2026-12-01: el propietario aclaró que la fecha de la demostración se mueve si hace falta. El plazo no
+limita el alcance ni las pruebas: cada parte se hace con el tiempo que necesite para funcionar bien y probarse
+en móviles reales. Los mensajes privados siguen después del chat público porque así lo decidió el propietario
+(decisión 0020), no por falta de tiempo.
+
 ## Fuentes
 
 - https://github.com/permissionlesstech/bitchat (`WHITEPAPER.md` versión 2.0, `LICENSE`, `SECURITY.md`),

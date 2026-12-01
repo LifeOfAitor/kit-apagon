@@ -122,6 +122,8 @@ tasks.register("verifyAll") {
         // Also checks the guide in docs/guia against the register of its sources (decision 0019).
         ":core:documents:test",
         ":core:documents:koverVerify",
+        ":core:mesh:test",
+        ":core:mesh:koverVerify",
         ":feature:map:testDebugUnitTest",
         ":feature:packages:testDebugUnitTest",
         ":feature:guide:testDebugUnitTest",

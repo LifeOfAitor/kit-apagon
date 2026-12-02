@@ -224,7 +224,7 @@ class MapViewModelTest {
     private fun installMap(
         mapContent: ByteArray,
         id: PackageId = IRUN,
-    ): File = File(packageDirectory(id), InstalledPackages.MAP_FILE_NAME).apply { writeBytes(mapContent) }
+    ): File = File(packageDirectory(id), InstalledPackages.UNVERSIONED_MAP_FILE_NAME).apply { writeBytes(mapContent) }
 
     private fun installPlaces(placesContent: String) {
         File(packageDirectory(), InstalledPackages.PLACES_FILE_NAME).writeText(placesContent)

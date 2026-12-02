@@ -80,3 +80,10 @@ GitHub no lo comprime, y repasó cómo descargar en segundo plano de Android 8 a
 - La app pasa a tener una notificación en Android 11 y anteriores mientras descarga, y un permiso de
   servicio en primer plano de tipo `dataSync`.
 - La política de privacidad, pendiente, tendrá que explicar que GitHub ve la dirección IP al descargar.
+
+Nota del 2026-12-02: al actualizar los paquetes con los datos del 2026-12-02, el mapa de Hondarribia se veía
+borroso y sin calles ni nombres en el A51. Los paquetes publicados estaban bien. La causa: MapLibre guarda la
+cabecera y los índices de cada archivo PMTiles por su dirección mientras la app está abierta, y el mapa nuevo
+ocupaba la misma dirección que el viejo, así que MapLibre leía el archivo nuevo con los índices del viejo. Desde
+entonces el mapa se guarda como `map-<16 primeros caracteres de su SHA-256>.pmtiles`, y cada versión tiene su
+propia dirección. Los paquetes instalados antes, con `map.pmtiles`, se siguen leyendo.

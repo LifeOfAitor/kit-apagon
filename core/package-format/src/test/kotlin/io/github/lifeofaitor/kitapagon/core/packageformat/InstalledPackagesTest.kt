@@ -36,6 +36,28 @@ class InstalledPackagesTest {
     }
 
     @Test
+    fun aMapNamedWithItsHashIsPreferredToOneWithout() {
+        val directory = installPackage("ES-20045")
+        File(directory, "map-0123456789abcdef.pmtiles").writeBytes(validHeader())
+
+        val installedPackage = InstalledPackages(packagesDirectory).list().single()
+
+        assertEquals(File(directory, "map-0123456789abcdef.pmtiles"), installedPackage.mapFile)
+    }
+
+    @Test
+    fun aPackageWithOnlyAMapNamedWithItsHashIsListed() {
+        val directory = File(packagesDirectory, "ES-20045").apply { mkdirs() }
+        File(directory, "map-0123456789abcdef.pmtiles").writeBytes(validHeader())
+        File(directory, "map-not-a-hash.pmtiles").writeBytes(validHeader())
+
+        assertEquals(
+            File(directory, "map-0123456789abcdef.pmtiles"),
+            InstalledPackages(packagesDirectory).list().single().mapFile,
+        )
+    }
+
+    @Test
     fun pointsEachPackageToItsPlacesFileEvenWhenItDoesNotExistYet() {
         installPackage("ES-20045")
 
@@ -91,14 +113,16 @@ class InstalledPackagesTest {
     }
 
     @Test
-    fun namesEachKindOfFileAsTheDeviceStoresIt() {
-        assertEquals("map.pmtiles", InstalledPackages.fileNameOf(PackageFileKind.MAP))
-        assertEquals("places.json", InstalledPackages.fileNameOf(PackageFileKind.PLACES))
+    fun theMapIsNamedWithTheStartOfItsHashSoEachVersionHasItsOwnAddress() {
+        val hash = "0123456789ABCDEF" + "0".repeat(48)
+
+        assertEquals("map-0123456789abcdef.pmtiles", InstalledPackages.fileNameOf(PackageFileKind.MAP, hash))
+        assertEquals("places.json", InstalledPackages.fileNameOf(PackageFileKind.PLACES, hash))
     }
 
     private fun installPackage(directoryName: String): File {
         val packageDirectory = File(packagesDirectory, directoryName).apply { mkdirs() }
-        File(packageDirectory, InstalledPackages.MAP_FILE_NAME).writeBytes(validHeader())
+        File(packageDirectory, InstalledPackages.UNVERSIONED_MAP_FILE_NAME).writeBytes(validHeader())
         return packageDirectory
     }
 }

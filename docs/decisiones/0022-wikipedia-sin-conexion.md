@@ -68,8 +68,8 @@ Para saber qué ofrecer y comprobar las descargas:
 2. **Búsqueda por título**, sin búsqueda de texto completo. Si con el uso hace falta, se valorará aparte.
 3. **Wikipedia esencial para todos:**
    - unos cientos de artículos útiles en un apagón o una emergencia, sin imágenes;
-   - la lista vive en el repositorio con su criterio escrito; la propone el proyecto, la aprueba el propietario y
-     se revisa como los textos de la guía;
+   - la lista vive en el repositorio con su criterio escrito (`docs/wikipedia-esencial.md`); la propone el
+     proyecto, la aprueba el propietario y se revisa como los textos de la guía;
    - la genera cada mes la publicación (decisión 0014) con el contenedor oficial de mwoffliner, fijado por su
      huella, con el correo del proyecto, kitapagon.app@gmail.com, como contacto que pide la Wikipedia;
    - se publica con los paquetes de los municipios, va en el índice firmado y se descarga siempre con el

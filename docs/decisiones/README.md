@@ -57,12 +57,8 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0019 | Guía sin conexión: temas, fuentes y formato | Aceptada |
 | 0020 | Primera versión de la malla Bluetooth: chat público compatible con BitChat | Aceptada |
 | 0021 | Librería criptográfica de la malla | Aceptada |
+| 0022 | Wikipedia sin conexión dentro de la app | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 
-- **Wikipedia sin conexión dentro de la app (amplía la decisión 0005).** El propietario pidió el
-  2026-11-30 que viva dentro de Kit Apagón, sin depender de otras apps como la de Kiwix, aunque ocupe
-  mucho; separada en paquetes por temas que cada persona descarga, como los mapas, con la opción de
-  descargarlo todo. Hay que investigar cómo leer los archivos de Kiwix dentro de la app, qué temas
-  publica Kiwix ya separados y cuánto ocupa cada uno, y dejar claro en la app que la Wikipedia no es
-  una fuente oficial (principio 9).
+Ninguna por ahora.

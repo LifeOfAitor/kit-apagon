@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import io.github.lifeofaitor.kitapagon.app.AppContainer
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
+import io.github.lifeofaitor.kitapagon.core.packageformat.PackageFileKind
 import java.io.File
+import java.security.MessageDigest
 
 /**
  * Debug builds only: imports the test package files that scripts/install-test-package.sh pushes into
@@ -24,12 +26,13 @@ class TestPackageImportReceiver : BroadcastReceiver() {
     }
 }
 
-// The script pushes flat files named after the package; each one goes to its place inside the package.
+// The script pushes flat files named after the package; each one goes to its place inside the package. The map
+// takes the name with its hash that a download gives it, so MapLibre never reuses the directories of the old one.
 private val PUSHED_FILE_SUFFIXES =
-    mapOf(
-        ".pmtiles" to InstalledPackages.MAP_FILE_NAME,
-        ".places.json" to InstalledPackages.PLACES_FILE_NAME,
-        ".package.json" to InstalledPackages.INFO_FILE_NAME,
+    mapOf<String, (File) -> String>(
+        ".pmtiles" to { pushed -> InstalledPackages.fileNameOf(PackageFileKind.MAP, sha256Of(pushed)) },
+        ".places.json" to { InstalledPackages.PLACES_FILE_NAME },
+        ".package.json" to { InstalledPackages.INFO_FILE_NAME },
     )
 
 /**
@@ -45,7 +48,19 @@ internal fun importPushedPackageFiles(
             PUSHED_FILE_SUFFIXES.entries.firstOrNull { (suffix, _) -> pushedFile.name.endsWith(suffix) }
                 ?: return@forEach
         val packageDirectory = File(packagesDirectory, pushedFile.name.removeSuffix(suffix)).apply { mkdirs() }
-        pushedFile.copyTo(File(packageDirectory, installedFileName), overwrite = true)
+        if (suffix == ".pmtiles") removeMaps(packageDirectory)
+        pushedFile.copyTo(File(packageDirectory, installedFileName(pushedFile)), overwrite = true)
         pushedFile.delete()
     }
 }
+
+// A package has one map; the one already there may carry another hash in its name.
+private fun removeMaps(packageDirectory: File) {
+    packageDirectory
+        .listFiles { file -> file.name.startsWith("map") && file.name.endsWith(".pmtiles") }
+        .orEmpty()
+        .forEach(File::delete)
+}
+
+private fun sha256Of(file: File): String =
+    MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }

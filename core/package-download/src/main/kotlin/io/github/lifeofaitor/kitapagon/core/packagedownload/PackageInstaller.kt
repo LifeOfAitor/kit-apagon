@@ -138,7 +138,9 @@ class PackageInstaller(
         workDirectory: File,
     ): PackageInstallResult {
         val newPackage = File(workDirectory, NEW_PACKAGE_DIRECTORY_NAME).also(storage::createDirectory)
-        parts.forEach { (file, part) -> storage.move(part, File(newPackage, InstalledPackages.fileNameOf(file.kind))) }
+        parts.forEach { (file, part) ->
+            storage.move(part, File(newPackage, InstalledPackages.fileNameOf(file.kind, file.sha256)))
+        }
         File(newPackage, InstalledPackages.INFO_FILE_NAME).writeText(InstalledPackageInfoWriter.write(target.info))
         storage.replace(target.info.id, newPackage)
         workDirectory.deleteRecursively()

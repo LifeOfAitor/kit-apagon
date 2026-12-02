@@ -181,7 +181,7 @@ class MyMunicipalitiesViewModelTest {
         withInfo: Boolean = false,
     ) {
         val directory = File(temporaryFolder.root, id.value).apply { mkdirs() }
-        File(directory, InstalledPackages.MAP_FILE_NAME).writeBytes(ByteArray(mapBytes))
+        File(directory, InstalledPackages.UNVERSIONED_MAP_FILE_NAME).writeBytes(ByteArray(mapBytes))
         File(directory, InstalledPackages.PLACES_FILE_NAME).writeBytes(ByteArray(PLACES_BYTES.toInt()))
         if (withInfo) {
             File(

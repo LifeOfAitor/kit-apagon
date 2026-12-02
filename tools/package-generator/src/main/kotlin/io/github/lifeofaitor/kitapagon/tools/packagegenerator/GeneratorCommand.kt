@@ -46,11 +46,43 @@ sealed interface GeneratorCommand {
         val detailsAddress: String,
         /** Where the tars are published, with {data_version}, {province} and {file}. */
         val bundleAddress: String,
+        val wikipedia: WikipediaInputs = WikipediaInputs(),
     ) : GeneratorCommand {
         companion object {
             const val SIGNING_KEY_VARIABLE = "KIT_APAGON_INDEX_SIGNING_KEY"
         }
     }
+
+    /**
+     * The Wikipedia of the index (decision 0022): the essential file, published with the index, with the day it
+     * was generated and its number of articles, and the optional packages written by kiwix-collections.
+     */
+    data class WikipediaInputs(
+        val essential: File? = null,
+        val essentialDate: String? = null,
+        val essentialArticles: Int? = null,
+        val collections: File? = null,
+    )
+
+    /** The commands of the Wikipedia of the app (decision 0022), run by WikipediaCommands. */
+    sealed interface WikipediaCommand : GeneratorCommand
+
+    /** Writes the titles of the approved list of the essential Wikipedia, one per line. */
+    data class EssentialTitles(
+        val list: File,
+        val output: File,
+    ) : WikipediaCommand
+
+    /** Checks that the generated essential Wikipedia has every title, a main page and a reasonable size. */
+    data class CheckEssential(
+        val zim: File,
+        val titles: File,
+    ) : WikipediaCommand
+
+    /** Writes the optional packages of Kiwix with their size and SHA-256, asking Kiwix. */
+    data class KiwixCollections(
+        val output: File,
+    ) : WikipediaCommand
 
     /** Creates the key pair of the index, once, in two files of [output]. */
     data class NewSigningKey(
@@ -110,7 +142,12 @@ sealed interface GeneratorCommand {
                              --data-version YYYY-MM-DD --output DIRECTORY [--provinces 01,20,48]
               sign-index --parts DIRECTORY --public-key FILE --output DIRECTORY
                          --details-address URL --bundle-address URL
+                         [--essential FILE --essential-date YYYY-MM-DD --essential-articles N]
+                         [--collections FILE]
                          (private key in the variable ${SignIndex.SIGNING_KEY_VARIABLE})
+              essential-titles --list docs/wikipedia-esencial.md --output FILE
+              check-essential --zim FILE --titles FILE
+              kiwix-collections --output FILE
               new-signing-key --output DIRECTORY
               official-municipalities --spreadsheet 26codmun.xlsx --output FILE
               check-municipalities --boundaries FILE --official FILE --report FILE [--provinces 01,20,48]
@@ -149,6 +186,14 @@ sealed interface GeneratorCommand {
             }
         }
 
+        private fun wikipediaInputsOf(options: CommandOptions): WikipediaInputs =
+            WikipediaInputs(
+                essential = options.optional("essential")?.let(::File),
+                essentialDate = options.optional("essential-date"),
+                essentialArticles = options.optional("essential-articles")?.toIntOrNull(),
+                collections = options.optional("collections")?.let(::File),
+            )
+
         // The only command with positional arguments, kept as scripts/install-test-package.sh calls it.
         private fun placesOrNull(arguments: List<String>): Places? =
             if (arguments.size == 2) Places(File(arguments[0]), File(arguments[1])) else null
@@ -185,15 +230,24 @@ sealed interface GeneratorCommand {
                         )
                     },
                 "sign-index" to
-                    Specification(setOf("parts", "public-key", "output", "details-address", "bundle-address")) {
+                    Specification(
+                        setOf("parts", "public-key", "output", "details-address", "bundle-address"),
+                        setOf("essential", "essential-date", "essential-articles", "collections"),
+                    ) {
                         SignIndex(
                             parts = it.file("parts"),
                             publicKey = it.file("public-key"),
                             output = it.file("output"),
                             detailsAddress = it.required("details-address"),
                             bundleAddress = it.required("bundle-address"),
+                            wikipedia = wikipediaInputsOf(it),
                         )
                     },
+                "essential-titles" to
+                    Specification(setOf("list", "output")) { EssentialTitles(it.file("list"), it.file("output")) },
+                "check-essential" to
+                    Specification(setOf("zim", "titles")) { CheckEssential(it.file("zim"), it.file("titles")) },
+                "kiwix-collections" to Specification(setOf("output")) { KiwixCollections(it.file("output")) },
                 "new-signing-key" to Specification(setOf("output")) { NewSigningKey(it.file("output")) },
                 "official-municipalities" to
                     Specification(setOf("spreadsheet", "output")) {

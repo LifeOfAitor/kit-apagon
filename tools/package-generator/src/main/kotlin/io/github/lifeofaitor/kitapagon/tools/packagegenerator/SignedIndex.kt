@@ -12,6 +12,7 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsWriter
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceEntry
 import io.github.lifeofaitor.kitapagon.core.packageformat.PublishedFile
+import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.MessageDigest
@@ -92,6 +93,7 @@ object IndexParts {
     fun merge(
         partTexts: List<String>,
         addresses: AddressTemplates,
+        wikipedia: WikipediaIndex? = null,
     ): PublishedIndex {
         require(partTexts.isNotEmpty()) { "There are no index parts to merge." }
         val parts = partTexts.mapIndexed(::validPartOf).sortedBy { part -> part.provinceCode }
@@ -111,6 +113,7 @@ object IndexParts {
                     parts
                         .flatMap { part -> part.packages.map { MunicipalityEntry(it.id, it.names, part.provinceCode) } }
                         .sortedBy { municipality -> municipality.id.value },
+                wikipedia = wikipedia,
             )
         return PublishedIndex(list, compressed(MunicipalityListWriter.write(list)), compressedDetails)
     }

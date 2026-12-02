@@ -1,11 +1,20 @@
 package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 
 import io.github.lifeofaitor.kitapagon.core.packageformat.AddressTemplates
+import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
+import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixCollection
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
+import io.github.lifeofaitor.kitapagon.core.packageformat.PublishedFile
+import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
+import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
+import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermission
+import java.security.DigestInputStream
+import java.security.MessageDigest
 
 /** The commands that create the signing key and sign the index (decisions 0013, 0014 and 0017). */
 class IndexCommands(
@@ -19,22 +28,36 @@ class IndexCommands(
         }
         val privateKey = IndexSigner.privateKeyFrom(signingKey)
         val publicKey = IndexSignature.publicKeyFrom(command.publicKey.readText().trim())
-        val index = IndexParts.merge(partTextsIn(command.parts), addressTemplatesOf(command))
+        val index =
+            IndexParts.merge(
+                partTextsIn(command.parts),
+                addressTemplatesOf(command),
+                WikipediaIndexOf.inputs(command.wikipedia),
+            )
         val signature = IndexSigner.sign(index.compressedList, privateKey)
         // A secret that does not match the key inside the app would make every phone reject the index.
         check(IndexSignature.isValid(index.compressedList, signature, publicKey)) {
             "The signing key does not match ${command.publicKey}, the public key of the app. Nothing was written."
         }
         write(index, signature, command.output)
-        print(
-            listOf(
-                "packages: ${index.list.municipalities.size}",
-                "provinces: ${index.list.provinces.size}",
-                "data version: ${index.list.dataVersion}",
-                "list: ${index.compressedList.size} bytes",
-            ).joinToString("\n"),
-        )
+        print(summaryOf(index.list, index.compressedList.size))
     }
+
+    private fun summaryOf(
+        list: MunicipalityList,
+        compressedSize: Int,
+    ): String =
+        listOf(
+            "packages: ${list.municipalities.size}",
+            "provinces: ${list.provinces.size}",
+            "data version: ${list.dataVersion}",
+            "list: $compressedSize bytes",
+            "essential: ${list.wikipedia
+                ?.essential
+                ?.file
+                ?.name ?: "none"}",
+            "collections: ${list.wikipedia?.collections.orEmpty().size}",
+        ).joinToString("\n")
 
     private fun partTextsIn(directory: File): List<String> =
         directory
@@ -81,4 +104,40 @@ class IndexCommands(
         publicKeyFile.writeText(keyPair.publicKey + "\n")
         print("private key: $privateKeyFile\npublic key: $publicKeyFile")
     }
+}
+
+/** Builds the Wikipedia of the index from what the publication prepared; null when it prepared nothing. */
+object WikipediaIndexOf {
+    private val DATE = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+
+    /** Throws IllegalArgumentException when the essential file comes without its date or its articles. */
+    fun inputs(inputs: GeneratorCommand.WikipediaInputs): WikipediaIndex? {
+        val essential = inputs.essential?.let { essentialOf(it, inputs.essentialDate, inputs.essentialArticles) }
+        val collections = inputs.collections?.let(::collectionsOf)
+        return if (essential == null && collections == null) null else WikipediaIndex(essential, collections.orEmpty())
+    }
+
+    private fun essentialOf(
+        file: File,
+        date: String?,
+        articles: Int?,
+    ): EssentialWikipedia {
+        require(date != null && DATE.matches(date)) { "The essential Wikipedia needs its date, such as 2026-12-02." }
+        require(articles != null && articles > 0) { "The essential Wikipedia needs its number of articles." }
+        require(PublishedFile.isValidName(file.name)) { "Not a name for a published file: ${file.name}" }
+        return EssentialWikipedia(PublishedFile(file.name, file.length(), sha256Of(file)), date, articles)
+    }
+
+    private fun sha256Of(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            DigestInputStream(input, digest).use { it.copyTo(OutputStream.nullOutputStream()) }
+        }
+        return digest.digest().toHexString()
+    }
+
+    private fun collectionsOf(file: File): List<KiwixCollection> =
+        requireNotNull(WikipediaIndexJson.parseOrNull(Json.parseToJsonElement(file.readText()))) {
+            "$file is not a list of collections written by kiwix-collections."
+        }.collections
 }

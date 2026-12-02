@@ -173,6 +173,32 @@ Lo que cuesta:
   mapas: se mantendría la del mes anterior.
 - **Sigue sin ser una fuente oficial**, aunque la elijamos nosotros. La guía va primero.
 
+## 8. Prueba con la lista aprobada
+
+El 2026-12-02 se generó la Wikipedia esencial en el Mac del propietario, con el contenedor oficial
+`ghcr.io/openzim/mwoffliner:2.1.1` (huella `sha256:22a3de6ad5bf5bb8f5f806d469fce7d1f4f7d5f04d02fe350641438c4b3745bb`)
+y los 199 artículos de `docs/wikipedia-esencial.md`. Después se borraron la imagen y los archivos.
+
+- **Resultado:** 4,3 MB en unos 3,5 minutos. Están los 199 artículos y unas 1250 redirecciones, como
+  «Hipotension» hacia «Hipotensión», que ayudan a la búsqueda por título.
+- **Opciones:**
+  - `--format=nopic` (sin imágenes);
+  - `--withoutZimFullTextIndex` (sin el índice de Xapian, que el lector no usa);
+  - `--minifyHtml`;
+  - `--customMainPage="Primeros auxilios"`;
+  - título, descripción, idioma (`spa`) y editor (Kit Apagón) propios;
+  - el correo del proyecto como contacto.
+- **Lo que destapó:** sin `--customMainPage`, mwoffliner genera una portada con una miniatura de cada artículo,
+  y metió un GIF animado de 19 MB; el archivo ocupó 26 MB. La opción `novid` no lo quita. Con un artículo como
+  portada, desaparece.
+- **Comprobaciones:**
+  - cada artículo lleva el pie de licencia en español;
+  - el lector `core:zim` abre el archivo, encuentra la portada y busca por título (por ejemplo, «monóx» encuentra
+    «Monóxido de carbono»).
+
+Con 4,3 MB, la esencial cabe dentro de la app. El propietario decidió ese mismo día que venga en el APK y se
+actualice cada mes (decisión 0022).
+
 ## Fuentes
 
 - https://download.kiwix.org/zim/wikipedia/ (lista de archivos, revisada el 2026-12-02), y los archivos `.sha256`

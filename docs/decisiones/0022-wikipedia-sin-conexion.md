@@ -14,7 +14,8 @@ El 2026-12-02 añadió que todo el mundo tenga sí o sí un mínimo de la Wikipe
 opcionales.
 
 El propietario aprobó esta decisión el 2026-12-02, también el uso del correo del proyecto como contacto ante la
-Wikipedia.
+Wikipedia. Ese mismo día, después de medir la Wikipedia esencial (4,3 MB, investigación 15), decidió que venga
+dentro de la app en vez de descargarse con el municipio (punto 3).
 
 La investigación 15 revisó lo que publica Kiwix en español, cómo leer sus archivos ZIM y cuánto pesa cada forma
 de hacerlo. Los datos que deciden:
@@ -72,10 +73,14 @@ Para saber qué ofrecer y comprobar las descargas:
      proyecto, la aprueba el propietario y se revisa como los textos de la guía;
    - la genera cada mes la publicación (decisión 0014) con el contenedor oficial de mwoffliner, fijado por su
      huella, con el correo del proyecto, kitapagon.app@gmail.com, como contacto que pide la Wikipedia;
-   - se publica con los paquetes de los municipios, va en el índice firmado y se descarga siempre con el
-     municipio, como parte del paquete local (principio 6);
+   - **viene dentro de la app:** al compilar una versión se descarga la esencial publicada, se comprueba con la
+     huella SHA-256 fijada en el repositorio y se incluye en el APK; el archivo no se guarda en Git. Así funciona
+     desde que se instala la app, también si se pasa de un móvil a otro sin internet;
+   - la publicación mensual genera una nueva y la pone en el índice firmado. La app propone actualizarla junto
+     con el municipio y nunca se actualiza sola (decisión 0017); usa siempre la más reciente que tenga, la
+     descargada o la que trae dentro;
    - si un mes no se puede generar, se mantiene la anterior y los mapas se publican igual;
-   - su tamaño se mide con el primer archivo; si pasa de 20 MB, se revisa la lista.
+   - con la lista aprobada ocupa 4,3 MB (prueba del 2026-12-02); si pasa de 20 MB, se revisa la lista.
 4. **Paquetes opcionales:**
    - todas las colecciones de la Wikipedia en español que publica Kiwix, con Medicina primero y después lo más
      consultado;
@@ -97,20 +102,25 @@ Para saber qué ofrecer y comprobar las descargas:
      ese pie en español);
    - la Wikipedia queda separada de la guía, que sí tiene fuentes oficiales.
 9. **Privacidad:** la política de privacidad dirá que, al descargar un paquete opcional, Kiwix y sus réplicas ven
-   la dirección IP del móvil y qué archivo se pide. La Wikipedia esencial se descarga de GitHub, como los mapas.
+   la dirección IP del móvil y qué archivo se pide. Las actualizaciones de la Wikipedia esencial se descargan de
+   GitHub, como los mapas.
 10. **Orden, cada paso en su propio PR:**
     1. el lector `core:zim` con sus tests;
     2. la lista de la Wikipedia esencial, para aprobarla;
     3. generarla en la publicación mensual y añadirla, con los paquetes opcionales, al índice firmado;
-    4. descargarla con el municipio, y elegir, descargar y borrar los paquetes opcionales;
+    4. incluirla en la app al compilar, proponer sus actualizaciones con las del municipio, y elegir, descargar y
+       borrar los paquetes opcionales;
     5. la pantalla de lectura con la búsqueda y los avisos;
     6. medir en el A51 la memoria y la velocidad con la esencial, con Medicina y con toda la Wikipedia sin
        imágenes.
 
 ## Consecuencias
 
-- Todo el mundo tiene la Wikipedia esencial, de unos pocos MB, con su municipio; el resto solo lo paga quien lo
-  descarga. La app crece unos 0,5 MB.
+- Todo el mundo tiene la Wikipedia esencial desde que instala la app, también quien la recibe de otro móvil sin
+  internet. La app crece unos 4,3 MB por ella y unos 0,5 MB por el lector; el resto solo lo paga quien lo
+  descarga.
+- Compilar una versión de la app necesita descargar la esencial publicada; la huella fijada en el repositorio
+  dice qué versión lleva cada APK.
 - El proyecto elige qué artículos son esenciales: es trabajo editorial que hay que revisar, y aun así la
   Wikipedia no es una fuente oficial.
 - La publicación mensual depende también de mwoffliner y de la Wikipedia, aunque un fallo suyo no para los

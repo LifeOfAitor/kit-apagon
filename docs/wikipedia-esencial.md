@@ -1,6 +1,6 @@
 # Wikipedia esencial
 
-Estado: propuesta del 2026-12-02, pendiente de la aprobación del propietario (decisión 0022).
+Estado: aprobada por el propietario el 2026-12-02 (decisión 0022).
 
 ## Para qué sirve
 
@@ -47,9 +47,9 @@ El 2026-12-02, contra la Wikipedia en español (API de MediaWiki, con el correo 
 
 ## Revisión
 
-La lista la propone el proyecto y la aprueba el propietario. Conviene que la revise también el ayuntamiento,
-como los textos de la guía. Para añadir o quitar un artículo se cambia esta lista y se vuelve a comprobar de la
-misma forma.
+La propone el proyecto y la aprueba el propietario; esta versión la aprobó el 2026-12-02. Conviene que la revise
+también el ayuntamiento, como los textos de la guía. Para añadir o quitar un artículo se cambia esta lista y se
+vuelve a comprobar de la misma forma.
 
 ## Artículos (199)
 

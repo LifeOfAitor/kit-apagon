@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.app.development
 
+import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -21,7 +22,21 @@ class ImportPushedPackageFilesTest {
 
         importPushedPackageFiles(pushed, packages)
 
-        assertEquals("map", File(packages, "ES-20045/map.pmtiles").readText())
+        assertEquals(
+            "map",
+            InstalledPackages(packages)
+                .list()
+                .single()
+                .mapFile
+                .readText(),
+        )
+        assertTrue(
+            InstalledPackages(packages)
+                .list()
+                .single()
+                .mapFile.name
+                .matches(Regex("map-[0-9a-f]{16}\\.pmtiles")),
+        )
         assertEquals("places", File(packages, "ES-20045/places.json").readText())
         assertEquals("data", File(packages, "ES-20045/package.json").readText())
         assertEquals(0, pushed.listFiles()?.size)
@@ -37,7 +52,15 @@ class ImportPushedPackageFilesTest {
 
         importPushedPackageFiles(pushed, packages)
 
-        assertEquals("new map", File(packages, "ES-20045/map.pmtiles").readText())
+        assertEquals(
+            "new map",
+            InstalledPackages(packages)
+                .list()
+                .single()
+                .mapFile
+                .readText(),
+        )
+        assertEquals(1, File(packages, "ES-20045").list().orEmpty().count { it.endsWith(".pmtiles") })
     }
 
     @Test

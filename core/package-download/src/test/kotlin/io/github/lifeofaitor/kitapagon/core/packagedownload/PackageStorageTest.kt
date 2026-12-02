@@ -93,6 +93,6 @@ class PackageStorageTest {
     private fun directory(path: String): File = File(rootDirectory, path).apply { mkdirs() }
 
     private fun install(id: String) {
-        File(directory(id), InstalledPackages.MAP_FILE_NAME).writeText("map")
+        File(directory(id), InstalledPackages.UNVERSIONED_MAP_FILE_NAME).writeText("map")
     }
 }

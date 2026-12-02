@@ -8,15 +8,18 @@
 #      and compares the municipalities with the official list of the INE.
 #   4. Province by province: cuts the map from the Protomaps build of the day, builds the tar and
 #      publishes it as a prerelease, then deletes it from the disk.
-#   5. Signs the index, checking it with the public key of the app.
-#   6. Publishes the index: a commit in the data repository, a draft release with the signed list of
-#      municipalities, its signature and the details of each province (decision 0017), and only at the
-#      end the switch that makes it the latest release. Then deletes the releases older than the last
-#      two versions.
+#   5. Prepares the Wikipedia of the index (decision 0022): generates the essential Wikipedia with
+#      mwoffliner and checks it with the reader of the app, and lists the optional packages of Kiwix.
+#      What cannot be prepared is taken from the last published version.
+#   6. Signs the index, checking it with the public key of the app.
+#   7. Publishes the index: a commit in the data repository, a draft release with the signed list of
+#      municipalities, its signature, the details of each province (decision 0017) and the essential
+#      Wikipedia, and only at the end the switch that makes it the latest release. Then deletes the
+#      releases older than the last two versions.
 #
-# A failure at any step ends the script before the index is published, so phones keep the version
-# they had. With PUBLISH_INDEX=false the index stays in a draft release, which is how a trial run of a
-# few provinces is checked without phones ever seeing it.
+# A failure at any step but the Wikipedia ends the script before the index is published, so phones keep
+# the version they had. With PUBLISH_INDEX=false the index stays in a draft release, which is how a trial
+# run of a few provinces is checked without phones ever seeing it.
 #
 # Environment:
 #   DATA_REPOSITORY                owner/name of the data repository, such as LifeOfAitor/kit-apagon-datos
@@ -28,6 +31,7 @@
 #
 # Requires: gh, osmium, pmtiles, curl, python3, git and the package generator built with
 #   ./gradlew :tools:package-generator:installDist
+# The essential Wikipedia also needs docker; without it, the month uses the last one again.
 
 set -euo pipefail
 
@@ -42,11 +46,14 @@ readonly DATA_ATTRIBUTION="Datos © OpenStreetMap (ODbL) y Protomaps."
 repository_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=lib/data-sources.sh
 source "${repository_directory}/scripts/lib/data-sources.sh"
+# shellcheck source=lib/wikipedia.sh
+source "${repository_directory}/scripts/lib/wikipedia.sh"
 
 # Overridable so that the tests can replace the generator and fix the date.
 generator="${GENERATOR:-${repository_directory}/tools/package-generator/build/install/package-generator/bin/package-generator}"
 public_key_file="${INDEX_PUBLIC_KEY_FILE:-${repository_directory}/tools/package-generator/data/clave-publica-del-indice.txt}"
 official_municipalities="${repository_directory}/tools/package-generator/data/municipios-ine-2026.csv"
+essential_list="${repository_directory}/docs/wikipedia-esencial.md"
 data_version="${DATA_VERSION:-$(date -u +%Y-%m-%d)}"
 retry_wait_seconds="${RETRY_WAIT_SECONDS:-30}"
 
@@ -185,11 +192,80 @@ publish_province() {
     rm -rf "$output_directory" "${work_directory}/source.pmtiles"
 }
 
+# The Wikipedia of the index never stops the maps (decision 0022). Sets essential_file, essential_date,
+# essential_articles and collections_file, empty for what there is none of, and writes the lines of the
+# notes to wikipedia.md.
+prepare_wikipedia() {
+    local directory="${work_directory}/wikipedia"
+    local check_output kiwix_output
+    mkdir -p "$directory"
+    if check_output="$(generate_essential_wikipedia "$generator" "$essential_list" "$data_version" "$directory")"; then
+        essential_file="${directory}/wikipedia-esencial-${data_version}.zim"
+        essential_date="$data_version"
+        essential_articles="$(value_of articles "$check_output")"
+        note "- Wikipedia esencial: generada el ${essential_date}, con ${essential_articles} artículos."
+    else
+        echo "The essential Wikipedia could not be generated: using the one of the last version." >&2
+        use_last_essential
+    fi
+    if kiwix_output="$("$generator" kiwix-collections --output "${directory}/colecciones.json")"; then
+        echo "$kiwix_output"
+        collections_file="${directory}/colecciones.json"
+        note "- Paquetes de Kiwix: $(value_of collections "$kiwix_output") colecciones, revisadas el ${data_version}."
+    else
+        echo "The catalogue of Kiwix could not be read: using the packages of the last version." >&2
+        use_last_collections
+    fi
+    [[ -z "$essential_file" ]] \
+        || note "- Los artículos son de la Wikipedia en español y de sus autores, con licencia CC BY-SA 4.0."
+}
+
+note() {
+    echo "$1" >> "${work_directory}/wikipedia.md"
+}
+
+# What the last published version had, downloaded once and only when needed.
+last_wikipedia() {
+    local directory="${work_directory}/wikipedia/anterior"
+    if [[ ! -f "${directory}.txt" ]]; then
+        download_last_version "$DATA_REPOSITORY" "$directory" > /dev/null \
+            && "$generator" previous-wikipedia --release "$directory" --public-key "$public_key_file" \
+                --collections "${directory}-colecciones.json" > "${directory}.txt" \
+            || { rm -f "${directory}.txt"; return 1; }
+    fi
+    cat "${directory}.txt"
+}
+
+use_last_essential() {
+    local last
+    if last="$(last_wikipedia)" && [[ "$(value_of essential "$last")" != "none" ]]; then
+        essential_file="$(value_of essential "$last")"
+        essential_date="$(value_of "essential date" "$last")"
+        essential_articles="$(value_of "essential articles" "$last")"
+        note "- Wikipedia esencial: este mes no se pudo generar; se mantiene la del ${essential_date}."
+    else
+        note "- Wikipedia esencial: no se pudo generar ni recuperar la anterior; la app usa la que trae dentro."
+    fi
+}
+
+use_last_collections() {
+    if last_wikipedia > /dev/null; then
+        collections_file="${work_directory}/wikipedia/anterior-colecciones.json"
+        note "- Paquetes de Kiwix: no se pudo leer su catálogo; se mantienen los de la versión anterior."
+    else
+        note "- Paquetes de Kiwix: no se pudo leer su catálogo ni recuperar los anteriores; este mes no hay."
+    fi
+}
+
 sign_index() {
     "$generator" sign-index --parts "${work_directory}/parts" --public-key "$public_key_file" \
         --output "${work_directory}/published" \
         --details-address "https://github.com/${DATA_REPOSITORY}/releases/download/{data_version}/{file}" \
-        --bundle-address "https://github.com/${DATA_REPOSITORY}/releases/download/{data_version}-ES-{province}/{file}"
+        --bundle-address "https://github.com/${DATA_REPOSITORY}/releases/download/{data_version}-ES-{province}/{file}" \
+        ${essential_file:+--essential "$essential_file"} \
+        ${essential_file:+--essential-date "$essential_date"} \
+        ${essential_file:+--essential-articles "$essential_articles"} \
+        ${collections_file:+--collections "$collections_file"}
 }
 
 # The commit gives the release its own date, so that GitHub orders the versions, and keeps the
@@ -214,6 +290,7 @@ write_index_notes() {
         echo "- Paquetes: ${package_count}. Los de cada provincia están en la publicación ${data_version}-ES-NN."
         echo "- municipios.json.gz está firmado con la clave del proyecto (municipios.json.gz.sig), y lleva la huella de cada provincia-ES-NN.json.gz."
         echo "- ${DATA_ATTRIBUTION}"
+        cat "${work_directory}/wikipedia.md"
         echo
         cat "${work_directory}/informe.txt"
     } > "${work_directory}/notas.md"
@@ -224,7 +301,8 @@ create_index_draft() {
     shift
     gh release create "$data_version" --repo "$DATA_REPOSITORY" --draft --title "$title" \
         --notes-file "${work_directory}/notas.md" "$@" \
-        "${work_directory}/published/"*.gz "${work_directory}/published/municipios.json.gz.sig" "${work_directory}/informe.txt"
+        "${work_directory}/published/"*.gz "${work_directory}/published/municipios.json.gz.sig" "${work_directory}/informe.txt" \
+        ${essential_file:+"$essential_file"}
 }
 
 publish_index() {
@@ -258,6 +336,8 @@ write_job_summary() {
     {
         echo "## Versión ${data_version}"
         echo
+        cat "${work_directory}/wikipedia.md"
+        echo
         cat "${work_directory}/informe.txt"
     } >> "$GITHUB_STEP_SUMMARY"
 }
@@ -267,6 +347,10 @@ main() {
     # Global on purpose: the EXIT trap runs after main returns, when local variables no longer exist.
     work_directory="$(mktemp -d)"
     trap 'rm -rf "$work_directory"' EXIT
+    essential_file=""
+    essential_date=""
+    essential_articles=""
+    collections_file=""
     mkdir -p "${work_directory}/parts" "${work_directory}/published"
     step "Version ${data_version} of ${DATA_REPOSITORY}"
     clean_leftovers
@@ -284,6 +368,9 @@ main() {
     for province in $provinces; do
         publish_province "$province" "$build_url"
     done
+    step "Preparing the Wikipedia of the index"
+    prepare_wikipedia
+    cat "${work_directory}/wikipedia.md"
     step "Signing the index"
     sign_output="$(sign_index)"
     echo "$sign_output"

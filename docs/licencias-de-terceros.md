@@ -73,6 +73,8 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | OpenSSL | 3.5.9 | Apache-2.0 | Clave temporal y comprobación independiente de la firma en `scripts/build-region-packages.sh` |
 | osmium-tool | 1.19.1 en local; 1.16.0, el paquete de Ubuntu 24.04, en el flujo mensual | GPL-3.0 | Recortar y filtrar los extractos de OpenStreetMap para el generador de paquetes |
 | GitHub CLI (`gh`) | la instalada en el ejecutor de GitHub | MIT | Crear, subir y borrar las publicaciones del repositorio de datos (`scripts/publish-monthly-packages.sh`) |
+| mwoffliner, en su contenedor oficial (`ghcr.io/openzim/mwoffliner`) | 2.1.1, fijada por su huella | GPL-3.0 | Generar cada mes la Wikipedia esencial en el flujo mensual (`scripts/lib/wikipedia.sh`, decisión 0022). Solo se distribuye el archivo que genera, no el programa |
+| Docker | el instalado en el ejecutor de GitHub | Apache-2.0 | Ejecutar el contenedor de mwoffliner |
 | actions/checkout | 7.0.1 | MIT | Integración continua en GitHub |
 | actions/setup-java | 6.3.0 | MIT | Integración continua en GitHub |
 | actions/upload-artifact | 7.0.2 | MIT | Integración continua en GitHub |
@@ -86,6 +88,7 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | Teselas de Protomaps derivadas de OpenStreetMap, en los paquetes municipales | ODbL 1.0 (obra producida) | Atribución "© OpenStreetMap (ODbL) · Protomaps" siempre visible sobre el mapa. Los paquetes no van dentro del APK: se instalan aparte. |
 | Relación de municipios del INE (`tools/package-generator/data/municipios-ine-2026.csv`), para decidir qué municipios tienen paquete y comprobar que no falta ninguno. A la app solo llega el nombre de cada provincia, dentro de la lista de municipios (decisión 0017) | CC BY 4.0 | El archivo y el informe de cada versión citan "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es". Acerca de > Fuentes de los datos lleva la misma frase. |
 | Lugares (`places.json`) extraídos de OpenStreetMap con los extractos de Geofabrik | ODbL 1.0 (base de datos derivada) | Misma atribución visible, y cada ficha indica que el dato viene de OpenStreetMap. El generador es público, así que cualquiera puede rehacer el archivo, como exige la licencia. |
+| Artículos de la Wikipedia en español de la Wikipedia esencial (`wikipedia-esencial-AAAA-MM-DD.zim`, publicada cada mes en el repositorio de datos, decisión 0022) | CC BY-SA 4.0 | Cada artículo lleva el pie de mwoffliner con la Wikipedia, sus autores y la licencia, y las notas de cada publicación lo dicen. Se publica sin cambios. Los avisos dentro de la app llegarán con la pantalla de lectura |
 
 ## Protocolos implementados
 

@@ -2,7 +2,13 @@ package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 
 import com.github.luben.zstd.ZstdException
 import com.github.luben.zstd.ZstdInputStream
+import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
+import io.github.lifeofaitor.kitapagon.core.packageformat.GzipBytes
+import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
 import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixCollection
+import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
+import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListParser
+import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
 import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
 import io.github.lifeofaitor.kitapagon.core.zim.FileZimSource
@@ -25,6 +31,7 @@ class WikipediaCommands(
             is GeneratorCommand.EssentialTitles -> essentialTitles(command)
             is GeneratorCommand.CheckEssential -> checkEssential(command)
             is GeneratorCommand.KiwixCollections -> kiwixCollections(command)
+            is GeneratorCommand.PreviousWikipedia -> previousWikipedia(command)
         }
 
     fun essentialTitles(command: GeneratorCommand.EssentialTitles) {
@@ -62,6 +69,58 @@ class WikipediaCommands(
         KiwixCatalogue.unknownTopicsOf(listing).takeIf { it.isNotEmpty() }?.let { print("unknown topics: $it") }
     }
 
+    /**
+     * Throws IllegalStateException when the list is not the one the project signed. An essential file that is
+     * missing or does not match the list is left out and said: the maps are published anyway.
+     */
+    fun previousWikipedia(command: GeneratorCommand.PreviousWikipedia) {
+        val wikipedia = signedListIn(command.release, command.publicKey).wikipedia
+        val collections = wikipedia?.collections.orEmpty()
+        command.collections.writeText(WikipediaIndexJson.write(WikipediaIndex(null, collections)).toString())
+        val lines = listOf("collections: ${collections.size}") + essentialLinesOf(wikipedia?.essential, command.release)
+        print(lines.joinToString("\n"))
+    }
+
+    private fun signedListIn(
+        release: File,
+        publicKeyFile: File,
+    ): MunicipalityList {
+        val compressedList = File(release, MunicipalityList.FILE_NAME).readBytes()
+        val signature = File(release, MunicipalityList.SIGNATURE_FILE_NAME).readBytes()
+        val publicKey = IndexSignature.publicKeyFrom(publicKeyFile.readText().trim())
+        check(IndexSignature.isValid(compressedList, signature, publicKey)) {
+            "The list in $release is not signed with the key of the app."
+        }
+        val text = checkNotNull(GzipBytes.decompressOrNull(compressedList, MAXIMUM_LIST_BYTES)) { "Damaged list" }
+        val result = MunicipalityListParser.parse(text.decodeToString())
+        check(result is MunicipalityListResult.Valid) { "The list in $release is not valid: $result" }
+        return result.list
+    }
+
+    private fun essentialLinesOf(
+        essential: EssentialWikipedia?,
+        release: File,
+    ): List<String> {
+        val file = essential?.let { File(release, it.file.name) }
+        return when {
+            essential == null || file == null -> {
+                listOf("essential: none")
+            }
+
+            !file.isFile || file.length() != essential.file.sizeBytes || file.sha256() != essential.file.sha256 -> {
+                listOf("essential: none", "essential problem: ${file.name} is missing or does not match the list")
+            }
+
+            else -> {
+                listOf(
+                    "essential: ${file.path}",
+                    "essential date: ${essential.generatedOn}",
+                    "essential articles: ${essential.articleCount}",
+                )
+            }
+        }
+    }
+
     // mwoffliner keeps the title with underscores as the path of each article.
     private fun isArticle(
         archive: ZimArchive,
@@ -86,6 +145,9 @@ class WikipediaCommands(
 
     private companion object {
         const val HTML = "text/html"
+
+        // As in the app: the list of all of Spain takes 0.54 MB once decompressed.
+        const val MAXIMUM_LIST_BYTES = 16_000_000
     }
 }
 

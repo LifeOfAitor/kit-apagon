@@ -20,10 +20,12 @@ class GeneratorCommandRunner(
     environment: Map<String, String>,
     print: (String) -> Unit,
     mapExtractorFor: (sourceMap: File) -> MapExtractor = ::PmtilesMapExtractor,
+    kiwix: KiwixDownloads = HttpKiwixDownloads(),
 ) {
     private val packageCommands = PackageCommands(print, mapExtractorFor)
     private val indexCommands = IndexCommands(environment, print)
     private val publicationCommands = PublicationCommands(print)
+    private val wikipediaCommands = WikipediaCommands(print, kiwix)
 
     fun run(command: GeneratorCommand) =
         when (command) {
@@ -39,6 +41,7 @@ class GeneratorCommandRunner(
             is GeneratorCommand.CompleteBoundaries -> publicationCommands.completeBoundaries(command)
             is GeneratorCommand.ReleaseLeftovers -> publicationCommands.releaseLeftovers(command)
             is GeneratorCommand.ObsoleteReleases -> publicationCommands.obsoleteReleases(command)
+            is GeneratorCommand.WikipediaCommand -> wikipediaCommands.run(command)
         }
 }
 

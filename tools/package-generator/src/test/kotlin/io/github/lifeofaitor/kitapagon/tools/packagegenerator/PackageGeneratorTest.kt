@@ -102,6 +102,39 @@ class PackageGeneratorTest {
     }
 
     @Test
+    fun readsTheSignIndexCommandWithTheWikipedia() {
+        val arguments =
+            (
+                "sign-index --parts parts --public-key key.txt --output published " +
+                    "--details-address https://e.org/{file} --bundle-address https://e.org/{province}/{file} " +
+                    "--essential esencial.zim --essential-date 2026-12-02 --essential-articles 199 " +
+                    "--collections colecciones.json"
+            ).split(" ")
+
+        assertEquals(
+            GeneratorCommand.WikipediaInputs(File("esencial.zim"), "2026-12-02", 199, File("colecciones.json")),
+            (GeneratorCommand.parseOrNull(arguments) as GeneratorCommand.SignIndex).wikipedia,
+        )
+    }
+
+    @Test
+    fun readsTheCommandsOfTheWikipedia() {
+        assertEquals(
+            GeneratorCommand.EssentialTitles(File("docs/wikipedia-esencial.md"), File("titulos.txt")),
+            parse("essential-titles --list docs/wikipedia-esencial.md --output titulos.txt"),
+        )
+        assertEquals(
+            GeneratorCommand.CheckEssential(File("esencial.zim"), File("titulos.txt")),
+            parse("check-essential --zim esencial.zim --titles titulos.txt"),
+        )
+        assertEquals(
+            GeneratorCommand.KiwixCollections(File("colecciones.json")),
+            parse("kiwix-collections --output colecciones.json"),
+        )
+        assertNull(parse("check-essential --zim esencial.zim"))
+    }
+
+    @Test
     fun readsTheCommandsThatCompleteBoundariesFromOverpass() {
         assertEquals(
             GeneratorCommand.MissingBoundaries(File("b"), File("o.csv")),

@@ -1,8 +1,12 @@
 package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 
+import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicBounds
 import io.github.lifeofaitor.kitapagon.core.packageformat.GzipBytes
 import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
+import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixCollection
+import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixFlavour
+import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageFileKind
@@ -10,6 +14,10 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.PlacesFileParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlacesFileResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsResult
+import io.github.lifeofaitor.kitapagon.core.packageformat.PublishedFile
+import io.github.lifeofaitor.kitapagon.core.packageformat.RemoteFile
+import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
+import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
 import io.github.lifeofaitor.kitapagon.core.packageformat.indexSigningKeyPair
 import io.github.lifeofaitor.kitapagon.core.packageformat.validHeader
 import org.junit.jupiter.api.io.TempDir
@@ -21,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GeneratorCommandRunnerTest {
@@ -208,6 +217,84 @@ class GeneratorCommandRunnerTest {
     }
 
     @Test
+    fun signsTheWikipediaOfTheAppWithTheIndex() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val essential = File(temporaryDirectory, "wikipedia-esencial-2026-12-02.zim").apply { writeText("zim") }
+        val collections =
+            File(temporaryDirectory, "colecciones.json").apply {
+                writeText(WikipediaIndexJson.write(WikipediaIndex(null, listOf(medicineCollection))).toString())
+            }
+        val published = File(temporaryDirectory, "published")
+        val wikipedia = GeneratorCommand.WikipediaInputs(essential, "2026-12-02", 199, collections)
+
+        runner(signingKey = privateKey).run(
+            signCommand(indexPartsOfTwoProvinces(), publicKeyFile, published).copy(wikipedia = wikipedia),
+        )
+
+        val list = signedListIn(published)
+        assertEquals(
+            EssentialWikipedia(
+                PublishedFile(
+                    "wikipedia-esencial-2026-12-02.zim",
+                    3,
+                    "fbe96c8edfbfe0d97d9b4074fb1d8aec7bcd4c13c44f5291d7db0c7b637730eb",
+                ),
+                "2026-12-02",
+                199,
+            ),
+            list.wikipedia?.essential,
+        )
+        assertEquals(listOf(medicineCollection), list.wikipedia?.collections)
+        assertTrue(printed.last().endsWith("essential: wikipedia-esencial-2026-12-02.zim\ncollections: 1"))
+    }
+
+    @Test
+    fun anIndexWithoutWikipediaHasNoWikipediaPart() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val published = File(temporaryDirectory, "published")
+
+        runner(signingKey = privateKey).run(signCommand(indexPartsOfTwoProvinces(), publicKeyFile, published))
+
+        assertNull(signedListIn(published).wikipedia)
+        assertTrue(printed.last().endsWith("essential: none\ncollections: 0"))
+    }
+
+    @Test
+    fun refusesAnEssentialWikipediaWithoutItsDateOrArticlesOrWithANameTheAppCannotDownload() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val essential = File(temporaryDirectory, "wikipedia-esencial.zim").apply { writeText("zim") }
+        val command = signCommand(indexPartsOfTwoProvinces(), publicKeyFile, File(temporaryDirectory, "published"))
+        val withoutDate = GeneratorCommand.WikipediaInputs(essential, null, 199)
+        val withoutArticles = GeneratorCommand.WikipediaInputs(essential, "2026-12-02", 0)
+        val withSpaces =
+            GeneratorCommand.WikipediaInputs(
+                File(temporaryDirectory, "wikipedia esencial.zim").apply { writeText("zim") },
+                "2026-12-02",
+                199,
+            )
+
+        listOf(withoutDate, withoutArticles, withSpaces).forEach { wikipedia ->
+            assertFailsWith<IllegalArgumentException> {
+                runner(signingKey = privateKey).run(command.copy(wikipedia = wikipedia))
+            }
+        }
+        assertEquals(false, File(temporaryDirectory, "published").exists())
+    }
+
+    @Test
+    fun refusesCollectionsThatKiwixCollectionsDidNotWrite() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val collections = File(temporaryDirectory, "colecciones.json").apply { writeText("[]") }
+        val command = signCommand(indexPartsOfTwoProvinces(), publicKeyFile, File(temporaryDirectory, "published"))
+
+        assertFailsWith<IllegalArgumentException> {
+            runner(signingKey = privateKey).run(
+                command.copy(wikipedia = GeneratorCommand.WikipediaInputs(collections = collections)),
+            )
+        }
+    }
+
+    @Test
     fun refusesAddressesTheAppWouldIgnore() {
         val command =
             signCommand(
@@ -260,6 +347,31 @@ class GeneratorCommandRunnerTest {
         val permissions = Files.getPosixFilePermissions(File(keys, SigningKeys.PRIVATE_KEY_FILE_NAME).toPath())
         assertEquals(setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE), permissions)
         assertFailsWith<IllegalStateException> { runner().run(GeneratorCommand.NewSigningKey(keys)) }
+    }
+
+    private val medicineCollection =
+        KiwixCollection(
+            "medicine",
+            "Medicina",
+            KiwixFlavour.NOPIC,
+            "2026-10",
+            RemoteFile(
+                "https://download.kiwix.org/zim/wikipedia/wikipedia_es_medicine_nopic_2026-10.zim",
+                1,
+                "b".repeat(64),
+            ),
+        )
+
+    private fun signingKeys(): Pair<String, File> {
+        val keys = File(temporaryDirectory, "keys")
+        runner().run(GeneratorCommand.NewSigningKey(keys))
+        return File(keys, SigningKeys.PRIVATE_KEY_FILE_NAME).readText() to File(keys, SigningKeys.PUBLIC_KEY_FILE_NAME)
+    }
+
+    private fun signedListIn(published: File): MunicipalityList {
+        val listBytes = File(published, MunicipalityList.FILE_NAME).readBytes()
+        val listText = GzipBytes.decompressOrNull(listBytes, maximumBytes = 1_000_000)!!.decodeToString()
+        return assertIs<MunicipalityListResult.Valid>(MunicipalityListParser.parse(listText)).list
     }
 
     private fun indexPartsOfTwoProvinces(): File {

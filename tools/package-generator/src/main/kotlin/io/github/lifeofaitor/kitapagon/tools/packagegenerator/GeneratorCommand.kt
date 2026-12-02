@@ -84,6 +84,16 @@ sealed interface GeneratorCommand {
         val output: File,
     ) : WikipediaCommand
 
+    /**
+     * Reads the Wikipedia of the last published version, for a month that cannot prepare its own: [release]
+     * holds its signed list and, if it had one, its essential file. Writes its collections to [collections].
+     */
+    data class PreviousWikipedia(
+        val release: File,
+        val publicKey: File,
+        val collections: File,
+    ) : WikipediaCommand
+
     /** Creates the key pair of the index, once, in two files of [output]. */
     data class NewSigningKey(
         val output: File,
@@ -148,6 +158,7 @@ sealed interface GeneratorCommand {
               essential-titles --list docs/wikipedia-esencial.md --output FILE
               check-essential --zim FILE --titles FILE
               kiwix-collections --output FILE
+              previous-wikipedia --release DIRECTORY --public-key FILE --collections FILE
               new-signing-key --output DIRECTORY
               official-municipalities --spreadsheet 26codmun.xlsx --output FILE
               check-municipalities --boundaries FILE --official FILE --report FILE [--provinces 01,20,48]
@@ -248,6 +259,10 @@ sealed interface GeneratorCommand {
                 "check-essential" to
                     Specification(setOf("zim", "titles")) { CheckEssential(it.file("zim"), it.file("titles")) },
                 "kiwix-collections" to Specification(setOf("output")) { KiwixCollections(it.file("output")) },
+                "previous-wikipedia" to
+                    Specification(setOf("release", "public-key", "collections")) {
+                        PreviousWikipedia(it.file("release"), it.file("public-key"), it.file("collections"))
+                    },
                 "new-signing-key" to Specification(setOf("output")) { NewSigningKey(it.file("output")) },
                 "official-municipalities" to
                     Specification(setOf("spreadsheet", "output")) {

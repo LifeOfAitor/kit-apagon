@@ -10,11 +10,8 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
 import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermission
-import java.security.DigestInputStream
-import java.security.MessageDigest
 
 /** The commands that create the signing key and sign the index (decisions 0013, 0014 and 0017). */
 class IndexCommands(
@@ -125,15 +122,7 @@ object WikipediaIndexOf {
         require(date != null && DATE.matches(date)) { "The essential Wikipedia needs its date, such as 2026-12-02." }
         require(articles != null && articles > 0) { "The essential Wikipedia needs its number of articles." }
         require(PublishedFile.isValidName(file.name)) { "Not a name for a published file: ${file.name}" }
-        return EssentialWikipedia(PublishedFile(file.name, file.length(), sha256Of(file)), date, articles)
-    }
-
-    private fun sha256Of(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            DigestInputStream(input, digest).use { it.copyTo(OutputStream.nullOutputStream()) }
-        }
-        return digest.digest().toHexString()
+        return EssentialWikipedia(PublishedFile(file.name, file.length(), file.sha256()), date, articles)
     }
 
     private fun collectionsOf(file: File): List<KiwixCollection> =

@@ -131,6 +131,10 @@ class PackageGeneratorTest {
             GeneratorCommand.KiwixCollections(File("colecciones.json")),
             parse("kiwix-collections --output colecciones.json"),
         )
+        assertEquals(
+            GeneratorCommand.PreviousWikipedia(File("anterior"), File("clave.txt"), File("colecciones.json")),
+            parse("previous-wikipedia --release anterior --public-key clave.txt --collections colecciones.json"),
+        )
         assertNull(parse("check-essential --zim esencial.zim"))
     }
 

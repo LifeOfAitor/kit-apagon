@@ -57,6 +57,8 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | kotlinx-coroutines-test | 1.10.2 | Apache-2.0 | Tests de corrutinas |
 | Turbine | 1.2.1 | Apache-2.0 | Tests de flujos de datos |
 | Kotest (solo `kotest-property`) | 6.2.7 | Apache-2.0 | Pruebas basadas en propiedades del formato de los paquetes, de su descarga y del generador |
+| zstd-jni (`com.github.luben:zstd-jni`) | 1.5.7-28 | BSD-2-Clause | Descomprimir los bloques de los archivos ZIM en los tests de `core:zim` (decisión 0022). Su versión para Android llegará al APK con la pantalla de lectura de la Wikipedia, y entonces pasará a la primera tabla |
+| python-libzim | 4.1.0 | GPL-3.0-or-later | Generar el archivo ZIM de prueba de `core:zim` (`core/zim/fixtures/generate_fixtures.py`), con contenido propio bajo CC0-1.0 |
 | MockWebServer 3 | 5.5.1 | Apache-2.0 | Servidor de prueba para la descarga de los paquetes (`core:package-download`) |
 | AndroidX WorkManager Testing | 2.12.0 | Apache-2.0 | Tests del trabajo de descarga en segundo plano |
 | Robolectric | 4.18.1 | MIT | Tests de Android sin emulador |

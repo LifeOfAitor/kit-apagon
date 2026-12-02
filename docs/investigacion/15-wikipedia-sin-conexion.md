@@ -137,6 +137,42 @@ espacio libre y avisando del tamaño.
 - **Privacidad:** al descargar, Kiwix y sus réplicas ven la dirección IP del móvil y qué archivo se pide. La
   política de privacidad tendría que decirlo, como ya dice lo de GitHub.
 
+## 7. Un mínimo que tenga todo el mundo
+
+El 2026-12-02 el propietario propuso que, como con los mapas, todo el mundo tenga sí o sí un mínimo de la
+Wikipedia, y que el resto sean paquetes opcionales.
+
+- **Dentro de la app no cabe.** El paquete más pequeño de Kiwix con algo útil en una emergencia es Medicina sin
+  imágenes, 163 MB: la app pasaría de 16 a unos 180 MB y solo se actualizaría con cada versión de la app.
+- **Medicina sin imágenes para todos** son 163 MB por móvil, sobre todo de artículos que en un apagón no hacen
+  falta.
+- **Una "Wikipedia esencial" propia:** unos cientos de artículos elegidos y sin imágenes, descargados siempre con
+  el municipio. Es lo que mejor encaja con la idea del propietario.
+
+Cómo se haría, comprobado el 2026-12-02:
+
+- **mwoffliner**, la herramienta de Kiwix que genera sus archivos (licencia GPL-3.0, versión 2.1.1 del
+  2026-10-06), acepta una lista de artículos (`--pageList`) y el formato sin imágenes (`--format=nopic`). Kiwix
+  recomienda su contenedor oficial, que ya trae Redis y Node, así que funciona en GitHub Actions sin instalar
+  nada.
+- **Exige un correo de contacto real** (`--adminEmail`), que va en cada petición para que la Wikipedia sepa
+  quién descarga, como pide su norma de identificación de clientes. Sería el correo del proyecto,
+  kitapagon.app@gmail.com.
+- **A cada artículo le añade un pie en español** con el autor y la licencia: "Este artículo ha sido escrito por
+  ... El texto está disponible bajo la licencia ...".
+- **Tamaño estimado:** el paquete de Medicina sin imágenes tiene 56 839 artículos en 171 MB, unos 3 KB por
+  artículo con sus índices. Los artículos que se elegirían son más largos que la media: entre 300 y 500 artículos
+  rondarían de 4 a 8 MB. Hay que medirlo con el primer archivo generado.
+- **Carga para la Wikipedia:** unos cientos de artículos al mes, una cantidad mínima.
+
+Lo que cuesta:
+
+- **Elegir los artículos** es trabajo editorial. La lista tiene que vivir en el repositorio, con un criterio
+  escrito, y revisarse como los textos de la guía.
+- **Generarla cada mes** añade un paso a la publicación. Si un mes falla, no debe impedir que se publiquen los
+  mapas: se mantendría la del mes anterior.
+- **Sigue sin ser una fuente oficial**, aunque la elijamos nosotros. La guía va primero.
+
 ## Fuentes
 
 - https://download.kiwix.org/zim/wikipedia/ (lista de archivos, revisada el 2026-12-02), y los archivos `.sha256`
@@ -149,3 +185,8 @@ espacio libre y avisando del tamaño.
 - https://repo1.maven.org/maven2/com/github/luben/zstd-jni/1.6.0-1/ (paquete y licencia).
 - https://github.com/airlift/aircompressor (requisitos).
 - https://github.com/openzim/zim-testing-suite (sin licencia, revisado el 2026-12-02).
+- https://github.com/openzim/mwoffliner (licencia, `README.md`, `docker/Dockerfile`, `res/templates/footer.html`
+  y `translation/es.json`, revisados el 2026-12-02).
+- https://library.kiwix.org/catalog/v2/entries?lang=spa (número de artículos del paquete de Medicina).
+- https://foundation.wikimedia.org/wiki/Policy:User-Agent_policy (identificación de los clientes con un contacto,
+  revisada el 2026-12-02).

@@ -57,9 +57,8 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0019 | Guía sin conexión: temas, fuentes y formato | Aceptada |
 | 0020 | Primera versión de la malla Bluetooth: chat público compatible con BitChat | Aceptada |
 | 0021 | Librería criptográfica de la malla | Aceptada |
-| 0022 | Wikipedia sin conexión dentro de la app | Propuesta |
+| 0022 | Wikipedia sin conexión dentro de la app | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 
-- **Wikipedia sin conexión dentro de la app (amplía la decisión 0005).** Investigada (investigación 15);
-  propuesta en la decisión 0022, pendiente de aprobación.
+Ninguna por ahora.

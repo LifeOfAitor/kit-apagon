@@ -1,6 +1,6 @@
 # 0022. Wikipedia sin conexión dentro de la app
 
-Fecha: 2026-12-02. Estado: Propuesta.
+Fecha: 2026-12-02. Estado: Aceptada.
 
 ## Contexto
 
@@ -12,6 +12,9 @@ La decisión 0005 dejó la Wikipedia para después de la guía propia. El 2026-1
 
 El 2026-12-02 añadió que todo el mundo tenga sí o sí un mínimo de la Wikipedia, y que el resto sean paquetes
 opcionales.
+
+El propietario aprobó esta decisión el 2026-12-02, también el uso del correo del proyecto como contacto ante la
+Wikipedia.
 
 La investigación 15 revisó lo que publica Kiwix en español, cómo leer sus archivos ZIM y cuánto pesa cada forma
 de hacerlo. Los datos que deciden:

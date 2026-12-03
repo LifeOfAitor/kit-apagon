@@ -109,6 +109,18 @@ class KitApagonNavigationTest {
     }
 
     @Test
+    fun opensTheWikipediaFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_WIKIPEDIA_TEXT).performClick()
+        composeRule.onNodeWithText(WIKIPEDIA_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
+    }
+
+    @Test
     fun opensMessagesNearbyFromTheHomeScreenAndBackReturnsHome() {
         showNavigation()
         composeRule.onNodeWithText(OPEN_MESH_TEXT).performClick()
@@ -132,6 +144,7 @@ class KitApagonNavigationTest {
                     OPEN_MAP_TEXT to navigation.onOpenMap,
                     OPEN_GUIDE_TEXT to navigation.onOpenGuide,
                     OPEN_MESH_TEXT to navigation.onOpenMesh,
+                    OPEN_WIKIPEDIA_TEXT to navigation.onOpenWikipedia,
                     OPEN_ABOUT_TEXT to navigation.onOpenAbout,
                 )
             },
@@ -143,7 +156,7 @@ class KitApagonNavigationTest {
                 )
             },
             municipalities = fakeMunicipalityScreens(),
-            guide = { FakeScreen(GUIDE_TEXT) },
+            reading = ReadingScreens(guide = { FakeScreen(GUIDE_TEXT) }, wikipedia = { FakeScreen(WIKIPEDIA_TEXT) }),
             mesh = { FakeScreen(MESH_TEXT) },
             about = { FakeScreen(ABOUT_TEXT) },
         )
@@ -180,6 +193,8 @@ class KitApagonNavigationTest {
         const val GUIDE_TEXT = "fake guide"
         const val OPEN_MESH_TEXT = "open mesh"
         const val MESH_TEXT = "fake mesh"
+        const val OPEN_WIKIPEDIA_TEXT = "open wikipedia"
+        const val WIKIPEDIA_TEXT = "fake wikipedia"
         const val OPEN_MAP_TEXT = "open map"
         const val MAP_TEXT = "fake map"
         const val CHOOSE_TEXT = "choose municipality"

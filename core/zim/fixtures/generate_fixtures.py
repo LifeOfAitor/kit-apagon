@@ -17,7 +17,7 @@ from pathlib import Path
 
 from libzim.writer import Creator, Hint, Item, StringProvider
 
-OUTPUT = Path(__file__).resolve().parents[1] / "src" / "test" / "resources" / "prueba.zim"
+OUTPUT = Path(__file__).resolve().parents[1] / "src" / "testFixtures" / "resources" / "prueba.zim"
 
 STYLE = "body { font-family: sans-serif; }"
 

@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,10 +9,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -74,7 +78,7 @@ private fun WikipediaBody(
         }
 
         archive is ArchiveState.Ready -> {
-            Search(archive, state, onSearch = viewModel::search, onOpen = viewModel::open)
+            Search(archive, state, viewModel)
         }
 
         archive is ArchiveState.Unavailable -> {
@@ -118,12 +122,13 @@ private fun NotOfficialNotice() {
 private fun Search(
     archive: ArchiveState.Ready,
     state: WikipediaState,
-    onSearch: (String) -> Unit,
-    onOpen: (String) -> Unit,
+    viewModel: WikipediaViewModel,
 ) {
+    val page = state.indexPage
+    BackHandler(enabled = page != null) { viewModel.closeIndexPage() }
     OutlinedTextField(
         value = state.query,
-        onValueChange = onSearch,
+        onValueChange = viewModel::search,
         label = { Text(stringResource(R.string.wikipedia_search_label)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -131,55 +136,9 @@ private fun Search(
     )
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         when {
-            state.query.isBlank() -> {
-                item { StartingPoint(archive, onOpen) }
-            }
-
-            state.results.isEmpty() -> {
-                item { Text(stringResource(R.string.wikipedia_no_results)) }
-            }
-
-            else -> {
-                items(
-                    state.results,
-                    key = { it.path },
-                ) { article -> ArticleButton(article.title) { onOpen(article.path) } }
-            }
+            state.query.isNotBlank() -> results(state.results, viewModel::open)
+            page != null -> indexPage(archive.index, page, viewModel)
+            else -> start(archive, viewModel)
         }
     }
-}
-
-@Composable
-private fun StartingPoint(
-    archive: ArchiveState.Ready,
-    onOpen: (String) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
-        Text(
-            stringResource(R.string.wikipedia_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(stringResource(R.string.wikipedia_explanation))
-        archive.generatedOn?.let(::spanishLongDateOf)?.let { date ->
-            Text(stringResource(R.string.wikipedia_generated_on, date))
-        }
-        archive.mainPage?.let { main ->
-            ArticleButton(stringResource(R.string.wikipedia_open_main_page, main.title)) { onOpen(main.path) }
-        }
-    }
-}
-
-@Composable
-private fun ArticleButton(
-    label: String,
-    onClick: () -> Unit,
-) {
-    TextButton(
-        onClick = onClick,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTargets.minimum),
-    ) { Text(label, modifier = Modifier.fillMaxWidth()) }
 }

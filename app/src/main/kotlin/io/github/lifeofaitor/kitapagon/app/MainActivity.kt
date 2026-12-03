@@ -178,6 +178,6 @@ private fun MeshScreenRoute(
 @Composable
 private fun WikipediaRoute(assets: AssetManager) {
     WikipediaScreen(
-        viewModel = viewModel { WikipediaViewModel({ BundledEssentialWikipedia.open(assets) }, Dispatchers.IO) },
+        viewModel = viewModel { WikipediaViewModel(BundledEssentialWikipedia(assets), Dispatchers.IO) },
     )
 }

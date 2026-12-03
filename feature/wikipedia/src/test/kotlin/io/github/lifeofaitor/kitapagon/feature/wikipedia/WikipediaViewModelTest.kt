@@ -1,8 +1,5 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
-import io.github.lifeofaitor.kitapagon.core.zim.FileZimSource
-import io.github.lifeofaitor.kitapagon.core.zim.TestArchives
-import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
 import io.github.lifeofaitor.kitapagon.core.zim.ZimFormatException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +21,6 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class WikipediaViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val testArchive = WikipediaOpener { ZimArchive.open(FileZimSource(TestArchives.file), ZstdJniDecompressor) }
 
     @Before
     fun useTestDispatcherAsMain() {
@@ -39,22 +35,22 @@ class WikipediaViewModelTest {
     @Test
     fun opensTheArchiveWithItsDateAndItsMainPage() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel(testArchive, testDispatcher)
+            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher)
             assertEquals(ArchiveState.Opening, viewModel.state.value.archive)
 
             advanceUntilIdle()
 
-            assertEquals(
-                ArchiveState.Ready(generatedOn = "2026-12-02", mainPage = ArticleTitle("Portada", "Portada")),
-                viewModel.state.value.archive,
-            )
+            val ready = viewModel.state.value.archive as ArchiveState.Ready
+            assertEquals("2026-12-02", ready.generatedOn)
+            assertEquals(ArticleTitle("Portada", "Portada"), ready.mainPage)
+            assertEquals(listOf("Frío y calor", "Agua", "Química"), ready.index.topics.map { it.name })
             assertNotNull(viewModel.content)
         }
 
     @Test
     fun searchesTheTitlesAsTheyAreTyped() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel(testArchive, testDispatcher).also { advanceUntilIdle() }
+            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher).also { advanceUntilIdle() }
 
             viewModel.search("hipo")
             advanceUntilIdle()
@@ -76,7 +72,7 @@ class WikipediaViewModelTest {
     @Test
     fun opensAnArticleAndGoesBackToTheSearch() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel(testArchive, testDispatcher).also { advanceUntilIdle() }
+            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher).also { advanceUntilIdle() }
 
             viewModel.open("Hipotermia")
             assertEquals("Hipotermia", viewModel.state.value.openArticle)
@@ -86,12 +82,43 @@ class WikipediaViewModelTest {
         }
 
     @Test
+    fun showsAPageOfTheIndexAndGoesBackToTheStart() =
+        runTest(testDispatcher) {
+            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher).also { advanceUntilIdle() }
+
+            viewModel.showIndexPage(IndexPage.Topic(1))
+            assertEquals(IndexPage.Topic(1), viewModel.state.value.indexPage)
+            viewModel.open("Agua_potable")
+            viewModel.closeArticle()
+            assertEquals(IndexPage.Topic(1), viewModel.state.value.indexPage)
+
+            viewModel.closeIndexPage()
+            assertNull(viewModel.state.value.indexPage)
+        }
+
+    @Test
+    fun withoutItsListTheWikipediaIsStillSearchedByTitle() =
+        runTest(testDispatcher) {
+            val lists = listOf<() -> String>({ throw IOException("no list") }, { "## Artículos\n\n- Sin tema" })
+
+            lists.forEach { list ->
+                val viewModel = WikipediaViewModel(TestWikipedia(list = list), testDispatcher)
+                advanceUntilIdle()
+
+                assertEquals(ArticleIndex.EMPTY, (viewModel.state.value.archive as ArchiveState.Ready).index)
+                viewModel.search("hipot")
+                advanceUntilIdle()
+                assertEquals(listOf(ArticleTitle("Hipotermia", "Hipotermia")), viewModel.state.value.results)
+            }
+        }
+
+    @Test
     fun saysWhenThereIsNoWikipediaOrItIsDamaged() =
         runTest(testDispatcher) {
             val failures = listOf(IOException("no file"), ZimFormatException("damaged"))
 
             failures.forEach { failure ->
-                val viewModel = WikipediaViewModel({ throw failure }, testDispatcher)
+                val viewModel = WikipediaViewModel(TestWikipedia(failure = failure), testDispatcher)
                 advanceUntilIdle()
 
                 assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)

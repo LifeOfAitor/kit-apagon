@@ -2,8 +2,9 @@ package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.lifeofaitor.kitapagon.core.documents.EssentialTopic
+import io.github.lifeofaitor.kitapagon.core.documents.EssentialWikipediaList
 import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
-import io.github.lifeofaitor.kitapagon.core.zim.ZimEntry
 import io.github.lifeofaitor.kitapagon.core.zim.ZimFormatException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -15,17 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-/** Opens the Wikipedia the screen reads; the app gives the essential one it carries. */
-fun interface WikipediaOpener {
-    /** Throws IOException or ZimFormatException when there is none or it cannot be read. */
-    fun open(): ZimArchive
-}
-
-data class ArticleTitle(
-    val title: String,
-    val path: String,
-)
-
 sealed interface ArchiveState {
     data object Opening : ArchiveState
 
@@ -35,20 +25,35 @@ sealed interface ArchiveState {
         /** The day the articles were taken from the Wikipedia, such as 2026-12-03, when the file says it. */
         val generatedOn: String?,
         val mainPage: ArticleTitle?,
+        val index: ArticleIndex,
     ) : ArchiveState
+}
+
+/** A page of the index the screen shows instead of its start. */
+sealed interface IndexPage {
+    data class Topic(
+        val position: Int,
+    ) : IndexPage
+
+    data object AllArticles : IndexPage
 }
 
 data class WikipediaState(
     val archive: ArchiveState = ArchiveState.Opening,
     val query: String = "",
     val results: List<ArticleTitle> = emptyList(),
+    /** The page of the index being looked at, or null for the start. */
+    val indexPage: IndexPage? = null,
     /** The path of the article being read, or null while searching. */
     val openArticle: String? = null,
 )
 
-/** Searches the Wikipedia by title and keeps which article is open. The file stays open while the screen lives. */
+/**
+ * Searches the Wikipedia by title, gives its index and keeps which page and article are open. The file stays open
+ * while the screen lives.
+ */
 class WikipediaViewModel(
-    private val opener: WikipediaOpener,
+    private val source: WikipediaSource,
     private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(WikipediaState())
@@ -74,13 +79,15 @@ class WikipediaViewModel(
                     if (query.isBlank()) {
                         emptyList()
                     } else {
-                        withContext(
-                            ioDispatcher,
-                        ) { titlesFor(opened, query) }
+                        withContext(ioDispatcher) { opened.titlesStartingWith(query, MAX_RESULTS) }
                     }
                 mutableState.update { it.copy(results = results) }
             }
     }
+
+    fun showIndexPage(page: IndexPage) = mutableState.update { it.copy(indexPage = page) }
+
+    fun closeIndexPage() = mutableState.update { it.copy(indexPage = null) }
 
     fun open(path: String) = mutableState.update { it.copy(openArticle = path) }
 
@@ -104,7 +111,7 @@ class WikipediaViewModel(
 
     private fun openedOrNull(): ZimArchive? =
         try {
-            opener.open()
+            source.open()
         } catch (expectedWithoutAFile: IOException) {
             null
         } catch (expectedForADamagedFile: ZimFormatException) {
@@ -113,23 +120,24 @@ class WikipediaViewModel(
 
     private fun readyStateOf(opened: ZimArchive): ArchiveState =
         try {
-            ArchiveState.Ready(opened.metadata(DATE_METADATA), opened.mainPage()?.let(::titleOf))
+            ArchiveState.Ready(
+                generatedOn = opened.metadata(DATE_METADATA),
+                mainPage = opened.mainPage()?.let(::articleTitleOf),
+                index = ArticleIndex.of(opened, topicsOrNone()),
+            )
         } catch (expectedForADamagedFile: ZimFormatException) {
             ArchiveState.Unavailable
         }
 
-    // A damaged title list gives no results instead of closing the screen.
-    private fun titlesFor(
-        opened: ZimArchive,
-        query: String,
-    ): List<ArticleTitle> =
+    // Without its list, the Wikipedia is still searched by title.
+    private fun topicsOrNone(): List<EssentialTopic> =
         try {
-            opened.searchTitles(query, MAX_RESULTS).map(::titleOf)
-        } catch (expectedForADamagedFile: ZimFormatException) {
+            EssentialWikipediaList.topicsOf(source.list())
+        } catch (expectedWithoutAList: IOException) {
+            emptyList()
+        } catch (expectedForABrokenList: IllegalArgumentException) {
             emptyList()
         }
-
-    private fun titleOf(entry: ZimEntry.Content) = ArticleTitle(entry.title.ifBlank { entry.path }, entry.path)
 
     private companion object {
         const val DATE_METADATA = "Date"

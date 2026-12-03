@@ -1,17 +1,19 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.lifeofaitor.kitapagon.core.zim.FileZimSource
-import io.github.lifeofaitor.kitapagon.core.zim.TestArchives
-import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
 import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
 import org.junit.Test
@@ -23,11 +25,9 @@ class WikipediaScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val testArchive = WikipediaOpener { ZimArchive.open(FileZimSource(TestArchives.file), ZstdJniDecompressor) }
-
     @Test
     fun startsWithTheNoticeTheDateOfTheArticlesAndTheMainPage() {
-        show(testArchive)
+        show(TestWikipedia())
         waitForText("Empezar por: Portada")
 
         composeRule.onNodeWithText("no es una fuente oficial", substring = true).assertIsDisplayed()
@@ -38,7 +38,7 @@ class WikipediaScreenTest {
 
     @Test
     fun findsTheArticlesByTheirTitleAndSaysWhenNoneHasIt() {
-        show(testArchive)
+        show(TestWikipedia())
         waitForText("Empezar por: Portada")
 
         composeRule.onNodeWithText("Buscar un artículo por su título").performTextInput("agua")
@@ -49,7 +49,7 @@ class WikipediaScreenTest {
 
     @Test
     fun anArticleOpensUnderTheNoticeAndGoesBackToTheSearch() {
-        show(testArchive)
+        show(TestWikipedia())
         waitForText("Empezar por: Portada")
         composeRule.onNodeWithText("Buscar un artículo por su título").performTextInput("hipot")
         waitForText("Hipotermia")
@@ -63,16 +63,62 @@ class WikipediaScreenTest {
     }
 
     @Test
+    fun theStartListsTheTopicsWithHowManyArticlesEachHas() {
+        show(TestWikipedia())
+        waitForText("Temas")
+
+        scrollToText("Frío y calor (2)").assertIsDisplayed()
+        scrollToText("Agua (2)").assertIsDisplayed()
+        scrollToText("Química (1)").assertIsDisplayed()
+        scrollToText("Todos los artículos, de la A a la Z (5)").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Electricidad", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun aTopicListsItsArticlesAndGoesBackToTheTopics() {
+        show(TestWikipedia())
+        waitForText("Temas")
+
+        scrollToText("Agua (2)").performClick()
+        waitForText("Deshidratación")
+        composeRule.onNodeWithText("Agua potable").assertIsDisplayed()
+        composeRule.onNodeWithText("Volver a los temas").performClick()
+
+        scrollToText("Frío y calor (2)").assertIsDisplayed()
+    }
+
+    @Test
+    fun anArticleOpenedFromTheIndexGoesBackToItsPage() {
+        show(TestWikipedia())
+        waitForText("Temas")
+
+        scrollToText("Todos los artículos, de la A a la Z (5)").performClick()
+        waitForText("Ácido")
+        scrollToText("Quemadura").performClick()
+        waitForText("Volver a la búsqueda")
+        composeRule.onNodeWithText("Volver a la búsqueda").performClick()
+
+        waitForText("Todos los artículos, de la A a la Z")
+        scrollToText("Ácido").assertIsDisplayed()
+    }
+
+    @Test
     fun saysWhenTheWikipediaCannotBeOpened() {
-        show { throw IOException("no file") }
+        show(TestWikipedia(failure = IOException("no file")))
 
         waitForText("No se puede abrir la Wikipedia esencial de la app.")
         composeRule.onNodeWithText("no es una fuente oficial", substring = true).assertIsDisplayed()
     }
 
-    private fun show(opener: WikipediaOpener) {
-        val viewModel = WikipediaViewModel(opener, Dispatchers.IO)
+    private fun show(source: WikipediaSource) {
+        val viewModel = WikipediaViewModel(source, Dispatchers.IO)
         composeRule.setContent { WikipediaScreen(viewModel) }
+    }
+
+    // The start is a list that builds its lines as it scrolls.
+    private fun scrollToText(text: String): SemanticsNodeInteraction {
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+        return composeRule.onNodeWithText(text)
     }
 
     private fun waitForText(text: String) {

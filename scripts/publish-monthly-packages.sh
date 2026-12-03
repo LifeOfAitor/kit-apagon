@@ -14,8 +14,8 @@
 #   6. Signs the index, checking it with the public key of the app.
 #   7. Publishes the index: a commit in the data repository, a draft release with the signed list of
 #      municipalities, its signature, the details of each province (decision 0017) and the essential
-#      Wikipedia, and only at the end the switch that makes it the latest release. Then deletes the
-#      releases older than the last two versions.
+#      Wikipedia, and only at the end the switch that makes it the latest release. Then keeps a new
+#      essential Wikipedia in a release of its own and deletes the releases older than the last two versions.
 #
 # A failure at any step but the Wikipedia ends the script before the index is published, so phones keep
 # the version they had. With PUBLISH_INDEX=false the index stays in a draft release, which is how a trial
@@ -321,10 +321,29 @@ publish_index() {
     create_index_draft "Datos del ${data_version}" --target "$version_commit"
     step "Publishing ${data_version} as the latest version"
     gh release edit "$data_version" --repo "$DATA_REPOSITORY" --draft=false --latest
+    keep_essential_wikipedia
     list_releases "${work_directory}/releases-after.json"
     "$generator" obsolete-releases --releases "${work_directory}/releases-after.json" --keep "$KEPT_VERSIONS" \
         > "${work_directory}/obsolete.txt"
     delete_releases < "${work_directory}/obsolete.txt"
+}
+
+# The app carries an essential Wikipedia whose address is fixed in its repository, and the monthly releases are
+# deleted after two versions, so each new one is also kept in a release that is never deleted (decision 0022).
+# It is a prerelease, so that the app never takes it for the latest version. A failure is only reported: the
+# version is already published, and its release holds the essential for two months.
+keep_essential_wikipedia() {
+    [[ -n "$essential_file" && "$essential_date" == "$data_version" ]] || return 0
+    local tag="wikipedia-esencial-${data_version}"
+    step "Keeping the essential Wikipedia in ${tag}"
+    if gh release create "$tag" --repo "$DATA_REPOSITORY" --prerelease --title "Wikipedia esencial del ${data_version}" \
+        --notes "${essential_articles} artículos de la Wikipedia en español para una emergencia, sin imágenes, de sus autores y con licencia CC BY-SA 4.0. Es la copia que puede llevar dentro la app y se conserva siempre. Se marca como preliminar a propósito: la versión vigente de los datos es la publicación que contiene municipios.json.gz." \
+        && with_retries gh release upload "$tag" "$essential_file" --repo "$DATA_REPOSITORY" --clobber; then
+        note "- La Wikipedia esencial queda guardada para siempre en la publicación ${tag}."
+    else
+        echo "The essential Wikipedia could not be kept in ${tag}." >&2
+        note "- No se pudo guardar la Wikipedia esencial en ${tag}: hay que guardarla a mano antes de dos meses."
+    fi
 }
 
 value_of() {

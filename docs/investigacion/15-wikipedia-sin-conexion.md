@@ -228,6 +228,15 @@ Comprobado el 2026-12-03, antes de escribir la pantalla (paso 5 de la decisión 
 
   Robolectric también lo permite, así que se prueba en los tests de la app.
 
+**Los paquetes de Kiwix, con el JavaScript apagado (2026-12-03):**
+
+- sus artículos se leen bien, como los de la esencial;
+- su portada no: la que genera mwoffliner tiene 100 enlaces a artículos, pero los coloca con JavaScript
+  (`masonry.min.js`, `page_list_home.js`) y sin él sale en blanco. Comprobado con Cambio climático en el A51.
+
+El propietario decidió mantener el JavaScript apagado, también en los paquetes, por seguridad. Los paquetes se
+buscan por título y la pantalla no ofrece su portada. Un índice de la A a la Z para ellos queda pendiente.
+
 **Prueba en el A51 (Android 16, 2026-12-03)**, con la versión de depuración:
 
 - la librería nativa de zstd carga y la esencial abre, con su fecha y su portada;

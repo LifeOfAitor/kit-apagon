@@ -123,7 +123,9 @@ private fun StartingPoint(
         archive.generatedOn?.let(::spanishLongDateOf)?.let { date ->
             Text(stringResource(R.string.wikipedia_generated_on, date))
         }
-        archive.mainPage?.let { main ->
+        // The main page Kiwix makes for its packages needs JavaScript, which the view keeps off: they are searched by
+        // title (decision of the owner, 2026-12-03).
+        archive.mainPage?.takeIf { archive.kind == WikipediaKind.Essential }?.let { main ->
             ArticleButton(stringResource(R.string.wikipedia_open_main_page, main.title)) { onOpen(main.path) }
         }
     }

@@ -126,7 +126,12 @@ class WikipediaScreenTest {
 
     @Test
     fun withADownloadedPackageTheStartSaysWhatIsReadAndReadsAnother() {
-        val medicine = TestWikipedia(kind = WikipediaKind.Package(MEDICINE, WikipediaPackageVolumes.PHONE))
+        // Like a real package, it has no list of topics.
+        val medicine =
+            TestWikipedia(
+                list = { throw IOException("no list") },
+                kind = WikipediaKind.Package(MEDICINE, WikipediaPackageVolumes.PHONE),
+            )
         show(shelfOf(TestWikipedia(), medicine))
         waitForText("Estás leyendo: Wikipedia esencial.")
 
@@ -137,6 +142,7 @@ class WikipediaScreenTest {
         waitForText("Estás leyendo: Medicina, sin imágenes.")
         composeRule.onNodeWithText("Un paquete de Kiwix descargado en el móvil", substring = true).assertIsDisplayed()
         composeRule.onAllNodesWithText("Temas").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Empezar por", substring = true).assertCountEquals(0)
     }
 
     @Test

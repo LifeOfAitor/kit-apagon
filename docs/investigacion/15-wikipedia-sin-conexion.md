@@ -210,8 +210,8 @@ Comprobado el 2026-12-03, antes de escribir la pantalla (paso 5 de la decisión 
 - **Android 16 tiene su propia `com.github.luben.zstd.ZstdInputStream`.** Viene de la copia de commons-compress de
   AOSP, que la incluye como sustituta para no depender de zstd-jni: su constructor solo lanza
   `UnsupportedOperationException`. Robolectric la carga en lugar de la de la librería con Android 16, y no con
-  Android 8. No se ha comprobado si un móvil real con Android 16 hace lo mismo. Para no depender de eso, la app
-  usa `ZstdInputStreamNoFinalizer`, que hace lo mismo y no tiene copia en Android.
+  Android 8. No se ha comprobado si un móvil real con Android 16 hace lo mismo con `ZstdInputStream`. Para no
+  depender de eso, la app usa `ZstdInputStreamNoFinalizer`, que hace lo mismo y no tiene copia en Android.
 - **Los artículos de mwoffliner 2.1.1 funcionan sin JavaScript:**
   - la página empieza con la clase `client-nojs` y trae estilos para ese caso;
   - tiene `viewport` para el móvil y no pliega las secciones;
@@ -227,6 +227,16 @@ Comprobado el 2026-12-03, antes de escribir la pantalla (paso 5 de la decisión 
   - el lector la lee ahí mismo, sin copiarla al móvil.
 
   Robolectric también lo permite, así que se prueba en los tests de la app.
+
+**Prueba en el A51 (Android 16, 2026-12-03)**, con la versión de depuración:
+
+- la librería nativa de zstd carga y la esencial abre, con su fecha y su portada;
+- la búsqueda, los artículos y los enlaces entre ellos funcionan. El botón atrás vuelve al artículo anterior y
+  después a la búsqueda, que conserva lo escrito;
+- un enlace a otra web no se abre y la pantalla lo dice;
+- los contadores de red de Android (`dumpsys netstats`, actualizados a la fuerza antes y después) no cambian
+  mientras se leen varios artículos: la lectura no usa la red;
+- mwoffliner deja recuadros vacíos donde iban las imágenes. Ocupan sitio y quedan para la revisión del diseño.
 
 ## Fuentes
 

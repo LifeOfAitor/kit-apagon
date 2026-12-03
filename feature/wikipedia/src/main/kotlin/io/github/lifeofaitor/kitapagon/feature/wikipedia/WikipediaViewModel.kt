@@ -77,8 +77,34 @@ class WikipediaViewModel(
 
     /** Reads another Wikipedia of the shelf, from its start; the one being read is closed. */
     fun read(position: Int) {
-        val source = sources.getOrNull(position) ?: return
         if (position == state.value.reading && state.value.archive !is ArchiveState.Unavailable) return
+        switchTo(position)
+    }
+
+    /**
+     * Reads again which Wikipedias the phone has, as on coming back from a download or a deletion. A package that is
+     * gone stops being read, and the essential one is opened instead.
+     */
+    fun refreshShelf() {
+        // Before the first reading of the shelf there is nothing to compare with.
+        if (state.value.shelf.isEmpty()) return
+        viewModelScope.launch {
+            val found = withContext(ioDispatcher) { shelf.sources() }
+            val readingKind = state.value.shelf.getOrNull(state.value.reading)
+            val position = found.indexOfFirst { it.kind == readingKind }
+            sources = found
+            mutableState.update {
+                it.copy(
+                    shelf = found.map(WikipediaSource::kind),
+                    reading = position.coerceAtLeast(0),
+                )
+            }
+            if (position < 0) switchTo(0)
+        }
+    }
+
+    private fun switchTo(position: Int) {
+        val source = sources.getOrNull(position) ?: return
         search?.cancel()
         archive?.close()
         archive = null

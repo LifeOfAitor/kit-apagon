@@ -152,6 +152,42 @@ class WikipediaViewModelTest {
         }
 
     @Test
+    fun aPackageDownloadedMeanwhileJoinsTheShelfWithoutChangingWhatIsRead() =
+        runTest(testDispatcher) {
+            val essential = TestWikipedia()
+            val medicine = TestWikipedia(kind = WikipediaKind.Package(MEDICINE, WikipediaPackageVolumes.PHONE))
+            val sources = mutableListOf<WikipediaSource>(essential)
+            val viewModel = WikipediaViewModel({ sources.toList() }, testDispatcher).also { advanceUntilIdle() }
+
+            sources += medicine
+            viewModel.refreshShelf()
+            advanceUntilIdle()
+
+            assertEquals(listOf(WikipediaKind.Essential, medicine.kind), viewModel.state.value.shelf)
+            assertEquals(0, viewModel.state.value.reading)
+            assertEquals(0, essential.closings)
+        }
+
+    @Test
+    fun aPackageDeletedWhileItWasReadGivesWayToTheEssentialOne() =
+        runTest(testDispatcher) {
+            val essential = TestWikipedia()
+            val medicine = TestWikipedia(kind = WikipediaKind.Package(MEDICINE, WikipediaPackageVolumes.PHONE))
+            val sources = mutableListOf<WikipediaSource>(essential, medicine)
+            val viewModel = WikipediaViewModel({ sources.toList() }, testDispatcher).also { advanceUntilIdle() }
+            viewModel.read(1)
+            advanceUntilIdle()
+
+            sources -= medicine
+            viewModel.refreshShelf()
+            advanceUntilIdle()
+
+            assertEquals(listOf(WikipediaKind.Essential), viewModel.state.value.shelf)
+            assertEquals(WikipediaKind.Essential, (viewModel.state.value.archive as ArchiveState.Ready).kind)
+            assertEquals(1, medicine.closings)
+        }
+
+    @Test
     fun anEmptyShelfHasNothingToRead() =
         runTest(testDispatcher) {
             val viewModel = WikipediaViewModel(shelfOf(), testDispatcher).also { advanceUntilIdle() }

@@ -148,7 +148,7 @@ private fun Search(
             when {
                 state.query.isNotBlank() -> results(state.results, viewModel::open)
                 page != null -> indexPage(archive.index, page, viewModel)
-                else -> start(archive, viewModel, onOpenPackages)
+                else -> start(archive, state, viewModel, onOpenPackages)
             }
         }
     }

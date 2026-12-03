@@ -35,7 +35,7 @@ class WikipediaViewModelTest {
     @Test
     fun opensTheArchiveWithItsDateAndItsMainPage() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher)
+            val viewModel = WikipediaViewModel(shelfOf(TestWikipedia()), testDispatcher)
             assertEquals(ArchiveState.Opening, viewModel.state.value.archive)
 
             advanceUntilIdle()
@@ -50,7 +50,7 @@ class WikipediaViewModelTest {
     @Test
     fun searchesTheTitlesAsTheyAreTyped() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher).also { advanceUntilIdle() }
+            val viewModel = WikipediaViewModel(shelfOf(TestWikipedia()), testDispatcher).also { advanceUntilIdle() }
 
             viewModel.search("hipo")
             advanceUntilIdle()
@@ -72,7 +72,7 @@ class WikipediaViewModelTest {
     @Test
     fun opensAnArticleAndGoesBackToTheSearch() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher).also { advanceUntilIdle() }
+            val viewModel = WikipediaViewModel(shelfOf(TestWikipedia()), testDispatcher).also { advanceUntilIdle() }
 
             viewModel.open("Hipotermia")
             assertEquals("Hipotermia", viewModel.state.value.openArticle)
@@ -84,7 +84,7 @@ class WikipediaViewModelTest {
     @Test
     fun showsAPageOfTheIndexAndGoesBackToTheStart() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel(TestWikipedia(), testDispatcher).also { advanceUntilIdle() }
+            val viewModel = WikipediaViewModel(shelfOf(TestWikipedia()), testDispatcher).also { advanceUntilIdle() }
 
             viewModel.showIndexPage(IndexPage.Topic(1))
             assertEquals(IndexPage.Topic(1), viewModel.state.value.indexPage)
@@ -102,7 +102,7 @@ class WikipediaViewModelTest {
             val lists = listOf<() -> String>({ throw IOException("no list") }, { "## Artículos\n\n- Sin tema" })
 
             lists.forEach { list ->
-                val viewModel = WikipediaViewModel(TestWikipedia(list = list), testDispatcher)
+                val viewModel = WikipediaViewModel(shelfOf(TestWikipedia(list = list)), testDispatcher)
                 advanceUntilIdle()
 
                 assertEquals(ArticleIndex.EMPTY, (viewModel.state.value.archive as ArchiveState.Ready).index)
@@ -113,12 +113,59 @@ class WikipediaViewModelTest {
         }
 
     @Test
+    fun readsAnotherWikipediaOfTheShelfAndClosesTheOneItWasReading() =
+        runTest(testDispatcher) {
+            val essential = TestWikipedia()
+            val medicine = TestWikipedia(kind = WikipediaKind.Package(MEDICINE, WikipediaPackageVolumes.PHONE))
+            val viewModel = WikipediaViewModel(shelfOf(essential, medicine), testDispatcher).also { advanceUntilIdle() }
+            assertEquals(listOf(WikipediaKind.Essential, medicine.kind), viewModel.state.value.shelf)
+            viewModel.search("hipot")
+            viewModel.showIndexPage(IndexPage.AllArticles)
+            advanceUntilIdle()
+
+            viewModel.read(1)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertEquals(1, state.reading)
+            assertEquals(medicine.kind, (state.archive as ArchiveState.Ready).kind)
+            assertEquals("", state.query)
+            assertNull(state.indexPage)
+            assertEquals(1, essential.closings)
+            assertEquals(0, medicine.closings)
+        }
+
+    @Test
+    fun readingTheSameWikipediaAgainChangesNothing() =
+        runTest(testDispatcher) {
+            val essential = TestWikipedia()
+            val viewModel = WikipediaViewModel(shelfOf(essential), testDispatcher).also { advanceUntilIdle() }
+            viewModel.search("hipot")
+            advanceUntilIdle()
+
+            viewModel.read(0)
+            viewModel.read(5)
+            advanceUntilIdle()
+
+            assertEquals("hipot", viewModel.state.value.query)
+            assertEquals(0, essential.closings)
+        }
+
+    @Test
+    fun anEmptyShelfHasNothingToRead() =
+        runTest(testDispatcher) {
+            val viewModel = WikipediaViewModel(shelfOf(), testDispatcher).also { advanceUntilIdle() }
+
+            assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)
+        }
+
+    @Test
     fun saysWhenThereIsNoWikipediaOrItIsDamaged() =
         runTest(testDispatcher) {
             val failures = listOf(IOException("no file"), ZimFormatException("damaged"))
 
             failures.forEach { failure ->
-                val viewModel = WikipediaViewModel(TestWikipedia(failure = failure), testDispatcher)
+                val viewModel = WikipediaViewModel(shelfOf(TestWikipedia(failure = failure)), testDispatcher)
                 advanceUntilIdle()
 
                 assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)

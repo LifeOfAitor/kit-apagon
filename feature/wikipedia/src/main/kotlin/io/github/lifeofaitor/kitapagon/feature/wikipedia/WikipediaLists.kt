@@ -38,10 +38,12 @@ internal fun LazyListScope.results(
 // The start lists the topics, so that what the Wikipedia has is seen without guessing a title.
 internal fun LazyListScope.start(
     archive: ArchiveState.Ready,
+    state: WikipediaState,
     viewModel: WikipediaViewModel,
     onOpenPackages: () -> Unit,
 ) {
     item { StartingPoint(archive, viewModel::open) }
+    item { ShelfChoice(state.shelf, state.reading, viewModel::read) }
     val index = archive.index
     if (index.topics.isNotEmpty()) {
         item { Heading(stringResource(R.string.wikipedia_topics)) }
@@ -106,8 +108,18 @@ private fun StartingPoint(
     onOpen: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
-        Heading(stringResource(R.string.wikipedia_title))
-        Text(stringResource(R.string.wikipedia_explanation))
+        Heading(nameOf(archive.kind))
+        Text(
+            stringResource(
+                if (archive.kind ==
+                    WikipediaKind.Essential
+                ) {
+                    R.string.wikipedia_explanation
+                } else {
+                    R.string.wikipedia_package_explanation
+                },
+            ),
+        )
         archive.generatedOn?.let(::spanishLongDateOf)?.let { date ->
             Text(stringResource(R.string.wikipedia_generated_on, date))
         }

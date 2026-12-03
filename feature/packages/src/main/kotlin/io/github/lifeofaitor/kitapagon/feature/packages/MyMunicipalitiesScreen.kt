@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -140,7 +141,7 @@ private fun MunicipalityRow(
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.small)) {
         Text(municipality.name, style = MaterialTheme.typography.titleMedium)
         Text(
-            listOfNotNull(municipality.provinceName, megabytes(municipality.sizeBytes)).joinToString(" · "),
+            listOfNotNull(municipality.provinceName, spanishSizeOf(municipality.sizeBytes)).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -198,7 +199,7 @@ private fun DeletionDialog(
     AlertDialog(
         onDismissRequest = actions.onCancelDeletion,
         title = { Text(stringResource(R.string.my_municipalities_delete_title, municipality.name)) },
-        text = { Text(stringResource(warning, megabytes(municipality.sizeBytes))) },
+        text = { Text(stringResource(warning, spanishSizeOf(municipality.sizeBytes))) },
         confirmButton = {
             TextButton(onClick = actions.onConfirmDeletion) {
                 Text(stringResource(R.string.my_municipalities_delete), color = MaterialTheme.colorScheme.error)

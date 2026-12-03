@@ -11,6 +11,8 @@ import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstaller
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageStorage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsSource
 import io.github.lifeofaitor.kitapagon.core.packagedownload.VerifiedDownloader
+import io.github.lifeofaitor.kitapagon.core.packagedownload.WikipediaPackageInstaller
+import io.github.lifeofaitor.kitapagon.core.packagedownload.WikipediaPackageStorage
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import io.github.lifeofaitor.kitapagon.feature.mesh.MeshSession
 import io.github.lifeofaitor.kitapagon.feature.packages.IndexPublicKey
@@ -22,6 +24,11 @@ import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloads
 import io.github.lifeofaitor.kitapagon.feature.packages.ProvinceDetailsLoader
 import io.github.lifeofaitor.kitapagon.feature.packages.UpdateSources
 import io.github.lifeofaitor.kitapagon.feature.packages.WorkManagerPackageDownloads
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.StorageWikipediaPackageInstallation
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackageDownloads
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackageVolumes
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackageWorkerFactory
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WorkManagerWikipediaPackageDownloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,6 +66,22 @@ class AppContainer(
 
     val packageDownloads: PackageDownloads by lazy {
         WorkManagerPackageDownloads(WorkManager.getInstance(applicationContext), Dispatchers.IO)
+    }
+
+    // The places are read each time, because an SD card can be put in or taken out (decision 0022).
+    val wikipediaPackageStorage: () -> WikipediaPackageStorage = {
+        WikipediaPackageStorage(WikipediaPackageVolumes.of(applicationContext))
+    }
+
+    val wikipediaPackageWorkerFactory =
+        WikipediaPackageWorkerFactory(
+            StorageWikipediaPackageInstallation(wikipediaPackageStorage) { storage ->
+                WikipediaPackageInstaller(storage, VerifiedDownloader(httpDownloads))
+            },
+        )
+
+    val wikipediaPackageDownloads: WikipediaPackageDownloads by lazy {
+        WorkManagerWikipediaPackageDownloads(WorkManager.getInstance(applicationContext), Dispatchers.IO)
     }
 
     // Lives as long as the process: what is saved in it is never cut by leaving a screen.

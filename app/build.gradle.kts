@@ -134,4 +134,5 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     // The zstd of the computer, so that the tests can read the essential Wikipedia of the app.
     testImplementation(libs.zstd.jni)
+    testImplementation(libs.androidx.work.testing)
 }

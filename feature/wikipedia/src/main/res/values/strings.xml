@@ -17,4 +17,7 @@
     <string name="wikipedia_back_to_search">Volver a la búsqueda</string>
     <string name="wikipedia_article_missing">Este artículo no está en la Wikipedia esencial.</string>
     <string name="wikipedia_external_link">Ese enlace lleva a internet y no se abre desde aquí.</string>
+    <string name="wikipedia_download_notification_channel">Descargas de la Wikipedia</string>
+    <string name="wikipedia_download_notification_title">Descargando la Wikipedia: %1$s</string>
+    <string name="wikipedia_download_notification_cancel">Cancelar</string>
 </resources>

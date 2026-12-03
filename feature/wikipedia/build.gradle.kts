@@ -47,6 +47,9 @@ dependencies {
     api(project(":core:zim"))
     // Reads the approved list whose topics make the index.
     implementation(project(":core:documents"))
+    // Downloads the optional packages of Kiwix in the background (decision 0022).
+    implementation(project(":core:package-download"))
+    implementation(libs.androidx.work.runtime)
     implementation(project(":core:ui"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -57,4 +60,6 @@ dependencies {
     testImplementation(testFixtures(project(":core:zim")))
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.okhttp.mockwebserver3)
 }

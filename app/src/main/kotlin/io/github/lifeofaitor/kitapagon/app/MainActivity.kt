@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.app
 
+import android.content.res.AssetManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ import io.github.lifeofaitor.kitapagon.app.navigation.KitApagonNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MapNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MunicipalityScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
+import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideTexts
@@ -31,6 +33,9 @@ import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityViewModel
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewModel
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.BundledEssentialWikipedia
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaScreen
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaViewModel
 import kotlinx.coroutines.Dispatchers
 
 class MainActivity : ComponentActivity() {
@@ -50,7 +55,11 @@ class MainActivity : ComponentActivity() {
                                 choose = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
                                 mine = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
                             ),
-                        guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
+                        reading =
+                            ReadingScreens(
+                                guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
+                                wikipedia = { WikipediaRoute(assets) },
+                            ),
                         mesh = { MeshScreenRoute(appContainer, phoneDialer) },
                         about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
                     ),
@@ -162,5 +171,13 @@ private fun MeshScreenRoute(
         session = appContainer.meshSession,
         isDialerUnavailable = isDialerUnavailable,
         onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
+    )
+}
+
+// The essential Wikipedia the app carries, opened while the screen lives (decision 0022).
+@Composable
+private fun WikipediaRoute(assets: AssetManager) {
+    WikipediaScreen(
+        viewModel = viewModel { WikipediaViewModel(BundledEssentialWikipedia(assets), Dispatchers.IO) },
     )
 }

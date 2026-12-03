@@ -51,6 +51,7 @@ fun HomeScreen(
             HomeButton(stringResource(R.string.home_open_guide), onClick = navigation.onOpenGuide)
             HomeButton(stringResource(R.string.home_open_map), onClick = navigation.onOpenMap)
             HomeButton(stringResource(R.string.home_open_mesh), onClick = navigation.onOpenMesh)
+            HomeButton(stringResource(R.string.home_open_wikipedia), onClick = navigation.onOpenWikipedia)
         }
     }
 }

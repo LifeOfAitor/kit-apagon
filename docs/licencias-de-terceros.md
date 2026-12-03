@@ -31,6 +31,7 @@ una licencia permitida y genera la lista completa que muestra la app en Acerca d
 | kotlinx.coroutines, incluida por AndroidX | 1.10.2 | Apache-2.0 | Tareas en segundo plano |
 | kotlinx-serialization-json | 1.13.0 | Apache-2.0 | Leer el archivo de lugares de cada paquete |
 | Biblioteca estándar de Kotlin | 2.4.21 | Apache-2.0 | Lenguaje |
+| zstd-jni (`com.github.luben:zstd-jni`, su AAR para Android) | 1.5.7-28 | BSD-2-Clause | Descomprimir los artículos de la Wikipedia (`feature:wikipedia`, decisión 0022). Lleva una librería nativa de unos 0,5 MB por arquitectura, alineada a páginas de 16 KB (comprobado el 2026-12-03), que incluye la librería Zstandard de Meta (BSD-3-Clause); su aviso está aparte en Acerca de |
 | Bouncy Castle (`bcprov-jdk18on`), solo su API ligera | 1.87 | MIT (Bouncy Castle Licence, que es el texto MIT con el titular "The Legion of the Bouncy Castle Inc.") | Firmas Ed25519 y claves X25519 de la malla (`core:mesh`, decisión 0021). Llegará al APK cuando la malla entre en la app; entonces se permitirá su dirección de licencia en Licensee y se corregirá a MIT en `avisos-de-terceros.json` |
 
 ## Recursos distribuidos con la app
@@ -58,7 +59,7 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | kotlinx-coroutines-test | 1.10.2 | Apache-2.0 | Tests de corrutinas |
 | Turbine | 1.2.1 | Apache-2.0 | Tests de flujos de datos |
 | Kotest (solo `kotest-property`) | 6.2.7 | Apache-2.0 | Pruebas basadas en propiedades del formato de los paquetes, de su descarga y del generador |
-| zstd-jni (`com.github.luben:zstd-jni`) | 1.5.7-28 | BSD-2-Clause | Descomprimir los bloques de los archivos ZIM en los tests de `core:zim` y en `tools:package-generator`, que comprueba con el lector de la app la Wikipedia esencial de cada mes (decisión 0022). Su versión para Android llegará al APK con la pantalla de lectura de la Wikipedia, y entonces pasará a la primera tabla |
+| zstd-jni (`com.github.luben:zstd-jni`), su versión para ordenador | 1.5.7-28 | BSD-2-Clause | Descomprimir los archivos ZIM en los tests y en `tools:package-generator`, que comprueba con el lector de la app la Wikipedia esencial de cada mes (decisión 0022). La versión para Android está en la primera tabla |
 | python-libzim | 4.1.0 | GPL-3.0-or-later | Generar el archivo ZIM de prueba de `core:zim` (`core/zim/fixtures/generate_fixtures.py`), con contenido propio bajo CC0-1.0 |
 | MockWebServer 3 | 5.5.1 | Apache-2.0 | Servidor de prueba para la descarga de los paquetes (`core:package-download`) |
 | AndroidX WorkManager Testing | 2.12.0 | Apache-2.0 | Tests del trabajo de descarga en segundo plano |

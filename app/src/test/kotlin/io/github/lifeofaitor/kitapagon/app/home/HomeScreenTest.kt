@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import org.junit.Assert.assertEquals
@@ -54,7 +55,7 @@ class HomeScreenTest {
     @Test
     fun theMapButtonOpensTheMap() {
         var mapRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenMap = { mapRequests++ })
+        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenMap = { mapRequests++ }))
 
         composeRule.onNodeWithText("Ver el mapa").assertHasClickAction().performClick()
 
@@ -64,7 +65,7 @@ class HomeScreenTest {
     @Test
     fun theLegalNoticesAndThePrivacyPolicyAreOneTouchAway() {
         var aboutRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenAbout = { aboutRequests++ })
+        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenAbout = { aboutRequests++ }))
 
         composeRule.onNodeWithText("Acerca de").assertHasClickAction().performClick()
 
@@ -74,7 +75,7 @@ class HomeScreenTest {
     @Test
     fun theGuideButtonOpensTheGuide() {
         var guideRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenGuide = { guideRequests++ })
+        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenGuide = { guideRequests++ }))
 
         composeRule.onNodeWithText("Guía: qué hacer en un apagón").assertHasClickAction().performClick()
 
@@ -84,28 +85,47 @@ class HomeScreenTest {
     @Test
     fun theMeshButtonOpensMessagesNearby() {
         var meshRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenMesh = { meshRequests++ })
+        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenMesh = { meshRequests++ }))
 
         composeRule.onNodeWithText("Mensajes cerca").assertHasClickAction().performClick()
 
         assertEquals(1, meshRequests)
     }
 
+    @Test
+    fun theWikipediaButtonOpensTheEssentialWikipedia() {
+        var wikipediaRequests = 0
+        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenWikipedia = { wikipediaRequests++ }))
+
+        composeRule
+            .onNodeWithText("Wikipedia esencial")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
+
+        assertEquals(1, wikipediaRequests)
+    }
+
     private fun showHomeScreen(
         isDialerUnavailable: Boolean,
-        onOpenMap: () -> Unit = {},
-        onOpenGuide: () -> Unit = {},
-        onOpenMesh: () -> Unit = {},
-        onOpenAbout: () -> Unit = {},
+        navigation: HomeNavigation = navigation(),
     ) {
         composeRule.setContent {
             HomeScreen(
                 isDialerUnavailable = isDialerUnavailable,
                 onCallEmergencyNumber = {},
-                navigation = HomeNavigation(onOpenMap, onOpenGuide, onOpenMesh, onOpenAbout),
+                navigation = navigation,
             )
         }
     }
+
+    private fun navigation(
+        onOpenMap: () -> Unit = {},
+        onOpenGuide: () -> Unit = {},
+        onOpenMesh: () -> Unit = {},
+        onOpenWikipedia: () -> Unit = {},
+        onOpenAbout: () -> Unit = {},
+    ) = HomeNavigation(onOpenMap, onOpenGuide, onOpenMesh, onOpenWikipedia, onOpenAbout)
 
     private companion object {
         const val DIALER_UNAVAILABLE_MESSAGE = "no puede abrir el teléfono"

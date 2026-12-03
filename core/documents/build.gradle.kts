@@ -13,6 +13,10 @@ tasks.test {
     val sourcesRegister = rootProject.layout.projectDirectory.file("docs/FUENTES.md")
     inputs.dir(guide).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(sourcesRegister).withPathSensitivity(PathSensitivity.NONE)
+    // A test reads the approved list of the essential Wikipedia too (decision 0022).
+    inputs
+        .file(rootProject.layout.projectDirectory.file("docs/wikipedia-esencial.md"))
+        .withPathSensitivity(PathSensitivity.NONE)
     systemProperty("kitapagon.guide", guide.asFile.absolutePath)
     systemProperty("kitapagon.sourcesRegister", sourcesRegister.asFile.absolutePath)
 }

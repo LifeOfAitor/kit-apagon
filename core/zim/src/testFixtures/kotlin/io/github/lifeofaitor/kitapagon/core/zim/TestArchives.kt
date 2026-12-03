@@ -21,26 +21,20 @@ object ComputerZstd : ZstdDecompressor {
         }
 }
 
-/** A ZIM file kept in memory, to try damaged copies of the test file. */
-class BytesZimSource(
-    private val bytes: ByteArray,
-) : ZimSource {
-    override val size: Long = bytes.size.toLong()
-
-    override fun read(
-        position: Long,
-        length: Int,
-    ): ByteArray {
-        checkRange(position, length, size)
-        return bytes.copyOfRange(position.toInt(), position.toInt() + length)
-    }
-
-    override fun close() = Unit
-}
-
 /** The file written by `core/zim/fixtures/generate_fixtures.py` with python-libzim. */
 object TestArchives {
-    val file: File = File(checkNotNull(javaClass.getResource("/prueba.zim")).toURI())
+    val bytes: ByteArray =
+        checkNotNull(
+            javaClass.getResourceAsStream("/prueba.zim"),
+        ) { "The test file is missing." }.use { it.readBytes() }
+
+    // Other modules receive the file inside a jar, so it is written out once to be read in place.
+    val file: File by lazy {
+        File.createTempFile("prueba", ".zim").apply {
+            deleteOnExit()
+            writeBytes(bytes)
+        }
+    }
 
     fun open(limits: ZimLimits = ZimLimits()): ZimArchive = ZimArchive.open(FileZimSource(file), ComputerZstd, limits)
 }

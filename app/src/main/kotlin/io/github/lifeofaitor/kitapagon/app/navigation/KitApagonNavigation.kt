@@ -17,9 +17,15 @@ class AppScreens(
     val home: @Composable (HomeNavigation) -> Unit,
     val map: @Composable (MapNavigation) -> Unit,
     val municipalities: MunicipalityScreens,
-    val guide: @Composable () -> Unit,
+    val reading: ReadingScreens,
     val mesh: @Composable () -> Unit,
     val about: @Composable () -> Unit,
+)
+
+/** The texts to read without a connection: the guide, with its official sources, and the Wikipedia. */
+class ReadingScreens(
+    val guide: @Composable () -> Unit,
+    val wikipedia: @Composable () -> Unit,
 )
 
 /**
@@ -60,9 +66,11 @@ private fun SnapshotStateList<AppDestination>.ScreenOf(
 
         AppDestination.MY_MUNICIPALITIES -> screens.municipalities.mine(myMunicipalitiesNavigation())
 
-        AppDestination.GUIDE -> screens.guide()
+        AppDestination.GUIDE -> screens.reading.guide()
 
         AppDestination.MESH -> screens.mesh()
+
+        AppDestination.WIKIPEDIA -> screens.reading.wikipedia()
 
         AppDestination.ABOUT -> screens.about()
     }
@@ -90,6 +98,7 @@ class HomeNavigation(
     val onOpenMap: () -> Unit,
     val onOpenGuide: () -> Unit,
     val onOpenMesh: () -> Unit,
+    val onOpenWikipedia: () -> Unit,
     val onOpenAbout: () -> Unit,
 )
 
@@ -110,6 +119,7 @@ private fun SnapshotStateList<AppDestination>.homeNavigation() =
         onOpenMap = { add(AppDestination.MAP) },
         onOpenGuide = { add(AppDestination.GUIDE) },
         onOpenMesh = { add(AppDestination.MESH) },
+        onOpenWikipedia = { add(AppDestination.WIKIPEDIA) },
         onOpenAbout = { add(AppDestination.ABOUT) },
     )
 

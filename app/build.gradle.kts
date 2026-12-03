@@ -120,6 +120,7 @@ dependencies {
     implementation(project(":feature:packages"))
     implementation(project(":feature:guide"))
     implementation(project(":feature:mesh"))
+    implementation(project(":feature:wikipedia"))
     implementation(project(":core:package-download"))
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.datastore.preferences)
@@ -131,4 +132,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    // The zstd of the computer, so that the tests can read the essential Wikipedia of the app.
+    testImplementation(libs.zstd.jni)
 }

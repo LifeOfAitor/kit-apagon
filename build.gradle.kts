@@ -114,6 +114,8 @@ tasks.register("verifyAll") {
         // Fails if a library of the app has a license that is not allowed (decision 0018).
         ":app:licensee",
         ":app:assembleRelease",
+        // The tasks of the build itself, such as the download of the essential Wikipedia (decision 0022).
+        gradle.includedBuild("build-logic").task(":convention:test"),
     )
     // The tests of every module, found from its plugin instead of a list written by hand, which left out the
     // tests of core:zim and feature:mesh. Those of core:documents also check the guide against the register of

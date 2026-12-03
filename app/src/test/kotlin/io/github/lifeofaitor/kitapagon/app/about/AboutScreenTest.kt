@@ -64,6 +64,7 @@ class AboutScreenTest {
 
         composeRule.onNodeWithText("© colaboradores de OpenStreetMap", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("www.ine.es", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("CC BY-SA 4.0", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     // The sections read their texts away from the main thread, as a person sees "Cargando…" for a moment.

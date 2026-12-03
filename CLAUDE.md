@@ -52,7 +52,8 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
   (`core:zim`) con zstd-jni y búsqueda solo por título. La app trae dentro una Wikipedia esencial de unos
   cientos de artículos (`docs/wikipedia-esencial.md`, 4,3 MB), generada cada mes con mwoffliner y actualizable
   como los mapas; el resto son paquetes opcionales de Kiwix comprobados con el índice firmado. Siempre marcada
-  como fuente no oficial y separada de la guía.
+  como fuente no oficial y separada de la guía. La que va en el APK la fija `app/wikipedia-esencial.properties`
+  (dirección de su publicación permanente, tamaño y SHA-256): la compilación la descarga y rechaza otra.
 - Un paquete por municipio (código INE, margen de 3 km, zoom máximo 14), generado cada mes en GitHub
   Actions, con índice firmado y huellas SHA-256 que permiten usar réplicas (decisión 0006). Límites y
   códigos de OpenStreetMap, firma ECDSA P-256 (Ed25519 no existe de serie en Android 8) y publicación

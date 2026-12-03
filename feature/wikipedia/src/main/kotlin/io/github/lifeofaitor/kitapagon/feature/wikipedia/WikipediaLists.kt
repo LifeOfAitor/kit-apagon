@@ -39,21 +39,25 @@ internal fun LazyListScope.results(
 internal fun LazyListScope.start(
     archive: ArchiveState.Ready,
     viewModel: WikipediaViewModel,
+    onOpenPackages: () -> Unit,
 ) {
     item { StartingPoint(archive, viewModel::open) }
     val index = archive.index
-    if (index.topics.isEmpty()) return
-    item { Heading(stringResource(R.string.wikipedia_topics)) }
-    itemsIndexed(index.topics) { position, topic ->
-        IndexButton(stringResource(R.string.wikipedia_topic, topic.name, topic.articles.size)) {
-            viewModel.showIndexPage(IndexPage.Topic(position))
+    if (index.topics.isNotEmpty()) {
+        item { Heading(stringResource(R.string.wikipedia_topics)) }
+        itemsIndexed(index.topics) { position, topic ->
+            IndexButton(stringResource(R.string.wikipedia_topic, topic.name, topic.articles.size)) {
+                viewModel.showIndexPage(IndexPage.Topic(position))
+            }
+        }
+        item {
+            IndexButton(stringResource(R.string.wikipedia_all_articles, index.allArticles.size)) {
+                viewModel.showIndexPage(IndexPage.AllArticles)
+            }
         }
     }
-    item {
-        IndexButton(stringResource(R.string.wikipedia_all_articles, index.allArticles.size)) {
-            viewModel.showIndexPage(IndexPage.AllArticles)
-        }
-    }
+    // The optional packages of Kiwix, for whoever wants more than the essential Wikipedia (decision 0022).
+    item { IndexButton(stringResource(R.string.wikipedia_open_packages), onOpenPackages) }
 }
 
 internal fun LazyListScope.indexPage(

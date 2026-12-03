@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun WikipediaScreen(
     viewModel: WikipediaViewModel,
+    onOpenPackages: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -59,7 +60,11 @@ fun WikipediaScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             NotOfficialNotice()
-            WikipediaBody(state, viewModel) { scope.launch { snackbars.showSnackbar(externalLinkMessage) } }
+            WikipediaBody(
+                state,
+                viewModel,
+                onOpenPackages,
+            ) { scope.launch { snackbars.showSnackbar(externalLinkMessage) } }
         }
     }
 }
@@ -68,6 +73,7 @@ fun WikipediaScreen(
 private fun WikipediaBody(
     state: WikipediaState,
     viewModel: WikipediaViewModel,
+    onOpenPackages: () -> Unit,
     onExternalLink: () -> Unit,
 ) {
     val archive = state.archive
@@ -79,7 +85,7 @@ private fun WikipediaBody(
         }
 
         archive is ArchiveState.Ready -> {
-            Search(archive, state, viewModel)
+            Search(archive, state, viewModel, onOpenPackages)
         }
 
         archive is ArchiveState.Unavailable -> {
@@ -124,6 +130,7 @@ private fun Search(
     archive: ArchiveState.Ready,
     state: WikipediaState,
     viewModel: WikipediaViewModel,
+    onOpenPackages: () -> Unit,
 ) {
     val page = state.indexPage
     BackHandler(enabled = page != null) { viewModel.closeIndexPage() }
@@ -141,7 +148,7 @@ private fun Search(
             when {
                 state.query.isNotBlank() -> results(state.results, viewModel::open)
                 page != null -> indexPage(archive.index, page, viewModel)
-                else -> start(archive, viewModel)
+                else -> start(archive, viewModel, onOpenPackages)
             }
         }
     }

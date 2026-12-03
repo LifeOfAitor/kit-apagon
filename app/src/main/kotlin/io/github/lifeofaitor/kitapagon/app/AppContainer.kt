@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
 import io.github.lifeofaitor.kitapagon.core.packagedownload.HttpDownloads
+import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListFetch
 import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListSource
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstaller
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageStorage
@@ -25,6 +26,7 @@ import io.github.lifeofaitor.kitapagon.feature.packages.ProvinceDetailsLoader
 import io.github.lifeofaitor.kitapagon.feature.packages.UpdateSources
 import io.github.lifeofaitor.kitapagon.feature.packages.WorkManagerPackageDownloads
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.StorageWikipediaPackageInstallation
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaCatalogue
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackageDownloads
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackageVolumes
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackageWorkerFactory
@@ -79,6 +81,12 @@ class AppContainer(
                 WikipediaPackageInstaller(storage, VerifiedDownloader(httpDownloads))
             },
         )
+
+    // The packages come with the signed list of municipalities, so only a list signed by the project offers any.
+    val wikipediaCatalogue =
+        WikipediaCatalogue {
+            (municipalityListSource.fetch() as? MunicipalityListFetch.Valid)?.list?.wikipedia?.collections
+        }
 
     val wikipediaPackageDownloads: WikipediaPackageDownloads by lazy {
         WorkManagerWikipediaPackageDownloads(WorkManager.getInstance(applicationContext), Dispatchers.IO)

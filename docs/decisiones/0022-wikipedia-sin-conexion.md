@@ -99,6 +99,11 @@ Para saber qué ofrecer y comprobar las descargas:
    réplicas, porque GitHub no admite archivos de más de 2 GB, y se comprueban con esa huella.
 6. **Descarga** como los mapas (decisión 0017): WorkManager, en segundo plano, reanudable y cancelable. Se
    guardan en el almacenamiento propio de la app, también en la tarjeta SD si la hay, y se borran desde la app.
+   El 2026-12-03 el propietario decidió:
+   - se descargan solo con Wi-Fi, salvo que se marque "Usar también datos móviles" antes de empezar;
+   - si hay tarjeta SD, se elige al descargar entre la memoria del móvil y la tarjeta, con el espacio libre de
+     cada una, y por defecto la que tenga más;
+   - la descarga no empieza si, al terminar, no quedarían 200 MB libres para que el móvil siga funcionando.
 7. **Lectura** en un WebView sin acceso a la red, a los archivos del móvil ni a la app: solo recibe lo que la app
    le sirve desde el ZIM.
 8. **Avisos y licencia:**

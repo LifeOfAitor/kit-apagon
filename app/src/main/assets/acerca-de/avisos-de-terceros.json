@@ -49,6 +49,11 @@
       "group": "org.bouncycastle",
       "artifact": "bcprov-jdk18on",
       "notice": "Copyright (c) 2000 - 2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)"
+    },
+    {
+      "group": "com.github.luben",
+      "artifact": "zstd-jni",
+      "notice": "Copyright (c) 2015-present, Luben Karavelov/ All rights reserved."
     }
   ],
   "resources": [
@@ -81,6 +86,11 @@
       "name": "Iconos de los lugares, de Maki (Mapbox)",
       "license": "CC0-1.0",
       "notice": null
+    },
+    {
+      "name": "Librería Zstandard de Meta, dentro de la parte nativa de zstd-jni",
+      "license": "BSD-3-Clause",
+      "notice": "Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved."
     }
   ]
 }

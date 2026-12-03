@@ -199,6 +199,35 @@ y los 199 artículos de `docs/wikipedia-esencial.md`. Después se borraron la im
 Con 4,3 MB, la esencial cabe dentro de la app. El propietario decidió ese mismo día que venga en el APK y se
 actualice cada mes (decisión 0022).
 
+## 9. La pantalla de lectura
+
+Comprobado el 2026-12-03, antes de escribir la pantalla (paso 5 de la decisión 0022):
+
+- **zstd-jni para Android (1.5.7-28):**
+  - su AAR lleva la librería nativa para cada arquitectura: 487 KB en arm64-v8a y 370 KB en armeabi-v7a;
+  - sus segmentos están alineados a 16 KB, como exige Android 15 a las librerías nativas;
+  - no trae reglas para R8, y su código nativo busca sus clases por nombre: la app las conserva todas.
+- **Android 16 tiene su propia `com.github.luben.zstd.ZstdInputStream`.** Viene de la copia de commons-compress de
+  AOSP, que la incluye como sustituta para no depender de zstd-jni: su constructor solo lanza
+  `UnsupportedOperationException`. Robolectric la carga en lugar de la de la librería con Android 16, y no con
+  Android 8. No se ha comprobado si un móvil real con Android 16 hace lo mismo. Para no depender de eso, la app
+  usa `ZstdInputStreamNoFinalizer`, que hace lo mismo y no tiene copia en Android.
+- **Los artículos de mwoffliner 2.1.1 funcionan sin JavaScript:**
+  - la página empieza con la clase `client-nojs` y trae estilos para ese caso;
+  - tiene `viewport` para el móvil y no pliega las secciones;
+  - su único JavaScript propio pagina las categorías.
+
+  La vista los muestra con el JavaScript apagado.
+- **La vista no sale del archivo:** cada petición pasa por la app, que solo sirve lo que hay en el ZIM. Las
+  direcciones usan el dominio `wikipedia.invalid`, que ningún servidor puede tener. La vista tampoco tiene acceso a
+  archivos, almacenamiento ni ubicación, y lleva desactivado Safe Browsing, que consultaría a Google cada dirección.
+- **La esencial se lee dentro del APK:**
+  - el APK la guarda sin comprimir;
+  - `AssetManager.openFd` da el archivo del APK, la posición y el tamaño;
+  - el lector la lee ahí mismo, sin copiarla al móvil.
+
+  Robolectric también lo permite, así que se prueba en los tests de la app.
+
 ## Fuentes
 
 - https://download.kiwix.org/zim/wikipedia/ (lista de archivos, revisada el 2026-12-02), y los archivos `.sha256`
@@ -213,6 +242,10 @@ actualice cada mes (decisión 0022).
 - https://github.com/openzim/zim-testing-suite (sin licencia, revisado el 2026-12-02).
 - https://github.com/openzim/mwoffliner (licencia, `README.md`, `docker/Dockerfile`, `res/templates/footer.html`
   y `translation/es.json`, revisados el 2026-12-02).
+- https://repo1.maven.org/maven2/com/github/luben/zstd-jni/1.5.7-28/ (AAR, código fuente y licencia, revisados el
+  2026-12-03) y https://github.com/facebook/zstd (licencia de Zstandard).
+- https://android.googlesource.com/platform/external/apache-commons-compress/ (la `ZstdInputStream` sustituta,
+  revisada el 2026-12-03).
 - https://library.kiwix.org/catalog/v2/entries?lang=spa (número de artículos del paquete de Medicina).
 - https://foundation.wikimedia.org/wiki/Policy:User-Agent_policy (identificación de los clientes con un contacto,
   revisada el 2026-12-02).

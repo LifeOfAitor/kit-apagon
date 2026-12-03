@@ -38,10 +38,12 @@ internal fun LazyListScope.results(
 // The start lists the topics, so that what the Wikipedia has is seen without guessing a title.
 internal fun LazyListScope.start(
     archive: ArchiveState.Ready,
+    state: WikipediaState,
     viewModel: WikipediaViewModel,
     onOpenPackages: () -> Unit,
 ) {
     item { StartingPoint(archive, viewModel::open) }
+    item { ShelfChoice(state.shelf, state.reading, viewModel::read) }
     val index = archive.index
     if (index.topics.isNotEmpty()) {
         item { Heading(stringResource(R.string.wikipedia_topics)) }
@@ -106,12 +108,24 @@ private fun StartingPoint(
     onOpen: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
-        Heading(stringResource(R.string.wikipedia_title))
-        Text(stringResource(R.string.wikipedia_explanation))
+        Heading(nameOf(archive.kind))
+        Text(
+            stringResource(
+                if (archive.kind ==
+                    WikipediaKind.Essential
+                ) {
+                    R.string.wikipedia_explanation
+                } else {
+                    R.string.wikipedia_package_explanation
+                },
+            ),
+        )
         archive.generatedOn?.let(::spanishLongDateOf)?.let { date ->
             Text(stringResource(R.string.wikipedia_generated_on, date))
         }
-        archive.mainPage?.let { main ->
+        // The main page Kiwix makes for its packages needs JavaScript, which the view keeps off: they are searched by
+        // title (decision of the owner, 2026-12-03).
+        archive.mainPage?.takeIf { archive.kind == WikipediaKind.Essential }?.let { main ->
             ArticleButton(stringResource(R.string.wikipedia_open_main_page, main.title)) { onOpen(main.path) }
         }
     }

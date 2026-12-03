@@ -34,6 +34,7 @@ import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityViewMo
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewModel
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.BundledEssentialWikipedia
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.PackageWikipediaSource
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesScreen
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesViewModel
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaScreen
@@ -60,7 +61,7 @@ class MainActivity : ComponentActivity() {
                         reading =
                             ReadingScreens(
                                 guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
-                                wikipedia = { onOpenPackages -> WikipediaRoute(assets, onOpenPackages) },
+                                wikipedia = { onOpenPackages -> WikipediaRoute(appContainer, assets, onOpenPackages) },
                                 wikipediaPackages = { WikipediaPackagesRoute(appContainer) },
                             ),
                         mesh = { MeshScreenRoute(appContainer, phoneDialer) },
@@ -177,14 +178,24 @@ private fun MeshScreenRoute(
     )
 }
 
-// The essential Wikipedia the app carries, opened while the screen lives (decision 0022).
+// The essential Wikipedia the app carries, then the packages downloaded from Kiwix (decision 0022).
 @Composable
 private fun WikipediaRoute(
+    appContainer: AppContainer,
     assets: AssetManager,
     onOpenPackages: () -> Unit,
 ) {
     WikipediaScreen(
-        viewModel = viewModel { WikipediaViewModel(BundledEssentialWikipedia(assets), Dispatchers.IO) },
+        viewModel =
+            viewModel {
+                WikipediaViewModel(
+                    {
+                        listOf(BundledEssentialWikipedia(assets)) +
+                            appContainer.wikipediaPackageStorage().installed().map(::PackageWikipediaSource)
+                    },
+                    Dispatchers.IO,
+                )
+            },
         onOpenPackages = onOpenPackages,
     )
 }

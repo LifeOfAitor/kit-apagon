@@ -25,6 +25,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -51,6 +52,8 @@ fun WikipediaScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Each time the screen comes back, as from downloading or deleting a package.
+    LaunchedEffect(viewModel) { viewModel.refreshShelf() }
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val externalLinkMessage = stringResource(R.string.wikipedia_external_link)
@@ -148,7 +151,7 @@ private fun Search(
             when {
                 state.query.isNotBlank() -> results(state.results, viewModel::open)
                 page != null -> indexPage(archive.index, page, viewModel)
-                else -> start(archive, viewModel, onOpenPackages)
+                else -> start(archive, state, viewModel, onOpenPackages)
             }
         }
     }

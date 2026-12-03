@@ -6,15 +6,6 @@ import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
 import java.io.Closeable
 import java.io.IOException
 
-/** Where the screen reads the Wikipedia and the approved list whose topics make its index. */
-interface WikipediaSource {
-    /** Throws IOException or ZimFormatException when there is none or it cannot be read. */
-    fun open(): ZimArchive
-
-    /** The text of the approved list (docs/wikipedia-esencial.md). Throws IOException when there is none. */
-    fun list(): String
-}
-
 /**
  * The essential Wikipedia the app carries (decision 0022), opened in place inside the APK: the build stores it
  * without compression, so it is a plain region of the APK file and nothing is copied to the phone.
@@ -22,6 +13,8 @@ interface WikipediaSource {
 class BundledEssentialWikipedia(
     private val assets: AssetManager,
 ) : WikipediaSource {
+    override val kind = WikipediaKind.Essential
+
     override fun open(): ZimArchive {
         val descriptor = assets.openFd(ASSET_PATH)
         val input =

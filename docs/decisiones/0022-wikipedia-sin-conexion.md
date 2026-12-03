@@ -15,7 +15,8 @@ opcionales.
 
 El propietario aprobó esta decisión el 2026-12-02, también el uso del correo del proyecto como contacto ante la
 Wikipedia. Ese mismo día, después de medir la Wikipedia esencial (4,3 MB, investigación 15), decidió que venga
-dentro de la app en vez de descargarse con el municipio (punto 3).
+dentro de la app en vez de descargarse con el municipio (punto 3). El 2026-12-03 aprobó guardar cada esencial
+en una publicación permanente (punto 3), porque las versiones mensuales se borran a los dos meses.
 
 La investigación 15 revisó lo que publica Kiwix en español, cómo leer sus archivos ZIM y cuánto pesa cada forma
 de hacerlo. Los datos que deciden:
@@ -76,6 +77,11 @@ Para saber qué ofrecer y comprobar las descargas:
    - **viene dentro de la app:** al compilar una versión se descarga la esencial publicada, se comprueba con la
      huella SHA-256 fijada en el repositorio y se incluye en el APK; el archivo no se guarda en Git. Así funciona
      desde que se instala la app, también si se pasa de un móvil a otro sin internet;
+   - cada esencial nueva se guarda además en una publicación permanente del repositorio de datos,
+     `wikipedia-esencial-AAAA-MM-DD`, marcada como preliminar para que la app nunca la tome por la versión
+     vigente. La app fija la dirección de una de ellas: las publicaciones mensuales se borran a los dos meses
+     (decisión 0014), y sin esta copia una versión de la app ya no se podría volver a compilar. Ocupa unos 4 MB
+     al mes;
    - la publicación mensual genera una nueva y la pone en el índice firmado. La app propone actualizarla junto
      con el municipio y nunca se actualiza sola (decisión 0017); usa siempre la más reciente que tenga, la
      descargada o la que trae dentro;

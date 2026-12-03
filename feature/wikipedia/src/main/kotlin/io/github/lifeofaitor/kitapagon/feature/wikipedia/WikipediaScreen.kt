@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -134,11 +135,14 @@ private fun Search(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         modifier = Modifier.fillMaxWidth(),
     )
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        when {
-            state.query.isNotBlank() -> results(state.results, viewModel::open)
-            page != null -> indexPage(archive.index, page, viewModel)
-            else -> start(archive, viewModel)
+    // Each page of the index opens at its beginning, not where the previous one was scrolled to.
+    key(page) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+            when {
+                state.query.isNotBlank() -> results(state.results, viewModel::open)
+                page != null -> indexPage(archive.index, page, viewModel)
+                else -> start(archive, viewModel)
+            }
         }
     }
 }

@@ -88,6 +88,17 @@ class WikipediaScreenTest {
     }
 
     @Test
+    fun aPageOfTheIndexOpensAtItsBeginningAfterScrollingTheStart() {
+        show(TestWikipedia())
+        waitForText("Temas")
+
+        scrollToText("Todos los artículos, de la A a la Z (5)").performClick()
+
+        waitForText("Volver a los temas")
+        composeRule.onNodeWithText("Volver a los temas").assertIsDisplayed()
+    }
+
+    @Test
     fun anArticleOpenedFromTheIndexGoesBackToItsPage() {
         show(TestWikipedia())
         waitForText("Temas")

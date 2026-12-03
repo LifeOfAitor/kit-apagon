@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /** The button that looks for newer data, and what it found. */
@@ -98,7 +99,7 @@ private fun UpdateDownload(
 @Composable
 private fun runningText(running: DownloadState.Running): String =
     running.progress?.let {
-        stringResource(R.string.choose_downloading, megabytes(it.downloadedBytes), megabytes(it.totalBytes))
+        stringResource(R.string.choose_downloading, spanishSizeOf(it.downloadedBytes), spanishSizeOf(it.totalBytes))
     }
         ?: stringResource(R.string.choose_downloading_starting)
 

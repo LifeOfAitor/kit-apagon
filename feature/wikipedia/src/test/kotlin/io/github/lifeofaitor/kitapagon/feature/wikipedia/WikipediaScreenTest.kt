@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,6 +115,16 @@ class WikipediaScreenTest {
     }
 
     @Test
+    fun theStartLeadsToTheOptionalPackages() {
+        show(TestWikipedia())
+        waitForText("Temas")
+
+        scrollToText("Descargar más Wikipedia").performClick()
+
+        assertEquals(1, openedPackages)
+    }
+
+    @Test
     fun saysWhenTheWikipediaCannotBeOpened() {
         show(TestWikipedia(failure = IOException("no file")))
 
@@ -121,9 +132,11 @@ class WikipediaScreenTest {
         composeRule.onNodeWithText("no es una fuente oficial", substring = true).assertIsDisplayed()
     }
 
+    private var openedPackages = 0
+
     private fun show(source: WikipediaSource) {
         val viewModel = WikipediaViewModel(source, Dispatchers.IO)
-        composeRule.setContent { WikipediaScreen(viewModel) }
+        composeRule.setContent { WikipediaScreen(viewModel, onOpenPackages = { openedPackages++ }) }
     }
 
     // The start is a list that builds its lines as it scrolls.

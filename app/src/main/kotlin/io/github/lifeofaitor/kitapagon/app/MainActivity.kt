@@ -34,6 +34,8 @@ import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityViewMo
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewModel
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.BundledEssentialWikipedia
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesScreen
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesViewModel
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaScreen
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaViewModel
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +60,8 @@ class MainActivity : ComponentActivity() {
                         reading =
                             ReadingScreens(
                                 guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
-                                wikipedia = { WikipediaRoute(assets) },
+                                wikipedia = { onOpenPackages -> WikipediaRoute(assets, onOpenPackages) },
+                                wikipediaPackages = { WikipediaPackagesRoute(appContainer) },
                             ),
                         mesh = { MeshScreenRoute(appContainer, phoneDialer) },
                         about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
@@ -176,8 +179,28 @@ private fun MeshScreenRoute(
 
 // The essential Wikipedia the app carries, opened while the screen lives (decision 0022).
 @Composable
-private fun WikipediaRoute(assets: AssetManager) {
+private fun WikipediaRoute(
+    assets: AssetManager,
+    onOpenPackages: () -> Unit,
+) {
     WikipediaScreen(
         viewModel = viewModel { WikipediaViewModel(BundledEssentialWikipedia(assets), Dispatchers.IO) },
+        onOpenPackages = onOpenPackages,
+    )
+}
+
+// The optional packages of the Wikipedia, offered by the signed index (decision 0022).
+@Composable
+private fun WikipediaPackagesRoute(appContainer: AppContainer) {
+    WikipediaPackagesScreen(
+        viewModel =
+            viewModel {
+                WikipediaPackagesViewModel(
+                    appContainer.wikipediaCatalogue,
+                    appContainer.wikipediaPackageStorage,
+                    appContainer.wikipediaPackageDownloads,
+                    Dispatchers.IO,
+                )
+            },
     )
 }

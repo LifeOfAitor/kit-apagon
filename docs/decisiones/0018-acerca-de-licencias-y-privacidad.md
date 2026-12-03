@@ -28,7 +28,8 @@ día.
    más:
    - **Privacidad**, de modo que la política queda a dos toques del inicio, como recomienda la AEPD;
    - **Licencia de la app**, con el texto completo de la GPL-3.0;
-   - **Fuentes de los datos**: OpenStreetMap y Protomaps (ODbL 1.0) y el INE (CC BY 4.0);
+   - **Fuentes de los datos**: OpenStreetMap y Protomaps (ODbL 1.0), el INE (CC BY 4.0) y, desde la decisión 0022,
+     la Wikipedia (CC BY-SA 4.0);
    - **Licencias de terceros**.
 2. **Lista de terceros generada al compilar con Licensee 1.14.1**, solo como herramienta de compilación:
    - la compilación falla si aparece una licencia que no sea Apache-2.0, MIT, BSD-2-Clause o

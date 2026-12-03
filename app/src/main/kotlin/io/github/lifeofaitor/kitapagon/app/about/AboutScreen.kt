@@ -109,5 +109,6 @@ private fun DataSources() {
         Text(stringResource(R.string.about_data_openstreetmap))
         Text(stringResource(R.string.about_data_protomaps))
         Text(stringResource(R.string.about_data_ine))
+        Text(stringResource(R.string.about_data_wikipedia))
     }
 }

@@ -66,9 +66,7 @@ class WikipediaPackageStorage(
         val file = File(volume.directory, fileNameOf(collection))
         val written =
             try {
-                descriptionOf(
-                    file,
-                ).writeText(WikipediaIndexJson.write(WikipediaIndex(null, listOf(collection))).toString())
+                descriptionOf(file).writeText(describe(collection))
                 partFile.renameTo(file)
             } catch (expectedWhenTheStorageFails: IOException) {
                 false
@@ -98,14 +96,9 @@ class WikipediaPackageStorage(
     // A package whose description is missing or does not match its file is not listed.
     private fun collectionOf(file: File): KiwixCollection? =
         try {
-            WikipediaIndexJson
-                .parseOrNull(Json.parseToJsonElement(descriptionOf(file).readText()))
-                ?.collections
-                ?.singleOrNull()
+            collectionOf(descriptionOf(file).readText())
                 ?.takeIf { fileNameOf(it) == file.name && it.file.sizeBytes == file.length() }
         } catch (expectedWithoutADescription: IOException) {
-            null
-        } catch (expectedForABrokenDescription: SerializationException) {
             null
         } catch (expectedForAnotherName: IllegalArgumentException) {
             null
@@ -119,6 +112,18 @@ class WikipediaPackageStorage(
         private const val ZIM_SUFFIX = ".zim"
         private const val PART_SUFFIX = ".part"
         private const val DESCRIPTION_SUFFIX = ".json"
+
+        /** What a package is, as written next to its file; the download job carries it too. */
+        fun describe(collection: KiwixCollection): String =
+            WikipediaIndexJson.write(WikipediaIndex(null, listOf(collection))).toString()
+
+        /** The package a description is about, or null for a broken one. */
+        fun collectionOf(description: String): KiwixCollection? =
+            try {
+                WikipediaIndexJson.parseOrNull(Json.parseToJsonElement(description))?.collections?.singleOrNull()
+            } catch (expectedForABrokenDescription: SerializationException) {
+                null
+            }
 
         /**
          * The name of the file at Kiwix, such as wikipedia_es_medicine_nopic_2026-10.zim. Throws

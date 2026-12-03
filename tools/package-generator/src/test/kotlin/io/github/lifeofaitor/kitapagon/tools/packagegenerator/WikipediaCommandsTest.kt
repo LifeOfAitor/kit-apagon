@@ -27,69 +27,12 @@ class WikipediaCommandsTest {
     private val testZim = TestArchives.file
 
     @Test
-    fun readsTheTitlesOfTheArticlesSectionOnly() {
-        val list =
-            """
-            # Wikipedia esencial
-
-            ## Criterio
-
-            - Not a title: part of the criteria.
-
-            ## Artículos (3)
-
-            ### Primeros auxilios (2)
-
-            - Primeros auxilios
-            - Agua potable
-
-            ### Frío (1)
-
-            - Hipotermia
-
-            ## Notas
-
-            - Not a title either.
-            """.trimIndent()
-
-        assertEquals(listOf("Primeros auxilios", "Agua potable", "Hipotermia"), EssentialList.titlesOf(list))
-    }
-
-    @Test
-    fun refusesABrokenList() {
-        assertFailsWith<IllegalArgumentException> { EssentialList.titlesOf("# Sin artículos\n\n- Hipotermia") }
-        assertFailsWith<IllegalArgumentException> { EssentialList.titlesOf("## Artículos\n\nNada.") }
-        assertFailsWith<IllegalArgumentException> { EssentialList.titlesOf("## Artículos\n\n- Hipotermia\n- ") }
-        assertFailsWith<IllegalArgumentException> {
-            EssentialList.titlesOf("## Artículos\n\n- Hipotermia\n- Hipotermia")
-        }
-        assertFailsWith<IllegalArgumentException> { EssentialList.titlesOf("## Artículos (3)\n\n- Hipotermia") }
-    }
-
-    @Test
-    fun theApprovedListHasAsManyTitlesAsItsHeadingSays() {
-        val list = File("../../docs/wikipedia-esencial.md").readText()
-
-        val declared =
-            Regex("""## Artículos \((\d+)\)""")
-                .find(list)
-                ?.groupValues
-                ?.get(1)
-                ?.toInt()
-
-        val titles = EssentialList.titlesOf(list)
-
-        assertEquals(declared, titles.size)
-        assertTrue(titles.none { it.contains('_') }, "Titles are written with spaces, as in the Wikipedia")
-    }
-
-    @Test
     fun writesTheTitlesOneByLine() {
         val list =
             File(
                 temporaryDirectory,
                 "lista.md",
-            ).apply { writeText("## Artículos\n\n- Hipotermia\n- Agua potable\n") }
+            ).apply { writeText("## Artículos\n\n### Frío y agua\n\n- Hipotermia\n- Agua potable\n") }
         val output = File(temporaryDirectory, "titulos.txt")
 
         commands.essentialTitles(GeneratorCommand.EssentialTitles(list, output))
@@ -130,7 +73,7 @@ class WikipediaCommandsTest {
     @Test
     fun refusesAFileLargerThanTheLimitOfTheDecision() {
         val large = File(temporaryDirectory, "grande.zim")
-        RandomAccessFile(large, "rw").use { it.setLength(EssentialList.MAX_BYTES + 1) }
+        RandomAccessFile(large, "rw").use { it.setLength(EssentialLimits.MAX_BYTES + 1) }
 
         assertFailsWith<IllegalStateException> {
             commands.checkEssential(GeneratorCommand.CheckEssential(large, titlesFile("Hipotermia")))

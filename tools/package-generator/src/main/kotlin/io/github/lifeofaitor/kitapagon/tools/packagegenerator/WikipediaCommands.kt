@@ -2,6 +2,7 @@ package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 
 import com.github.luben.zstd.ZstdException
 import com.github.luben.zstd.ZstdInputStream
+import io.github.lifeofaitor.kitapagon.core.documents.EssentialWikipediaList
 import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.GzipBytes
 import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
@@ -35,7 +36,7 @@ class WikipediaCommands(
         }
 
     fun essentialTitles(command: GeneratorCommand.EssentialTitles) {
-        val titles = EssentialList.titlesOf(command.list.readText())
+        val titles = EssentialWikipediaList.titlesOf(command.list.readText())
         command.output.writeText(titles.joinToString("\n", postfix = "\n"))
         print("titles: ${titles.size}")
     }
@@ -48,8 +49,8 @@ class WikipediaCommands(
                 .map(String::trim)
                 .filter(String::isNotEmpty)
         val size = command.zim.length()
-        check(size <= EssentialList.MAX_BYTES) {
-            "The essential Wikipedia has $size bytes, more than ${EssentialList.MAX_BYTES}: review its list."
+        check(size <= EssentialLimits.MAX_BYTES) {
+            "The essential Wikipedia has $size bytes, more than ${EssentialLimits.MAX_BYTES}: review its list."
         }
         val missing =
             ZimArchive.open(FileZimSource(command.zim), JvmZstd).use { archive ->
@@ -151,39 +152,10 @@ class WikipediaCommands(
     }
 }
 
-/** The approved list of the essential Wikipedia (docs/wikipedia-esencial.md, decision 0022). */
-object EssentialList {
-    /** The limit of decision 0022: a larger file means the list has to be reviewed. */
+/** The size of the essential Wikipedia (decision 0022). */
+object EssentialLimits {
+    /** A larger file means the list has to be reviewed. */
     const val MAX_BYTES = 20L * 1024 * 1024
-    private const val SECTION = "## Artículos"
-    private const val NEXT_SECTION = "## "
-    private const val ITEM = "- "
-    private val DECLARED_COUNT = Regex("""\((\d+)\)""")
-
-    /**
-     * The titles under the section of the articles, in order. Throws IllegalArgumentException for a broken list,
-     * including one whose heading declares another number of articles than it lists.
-     */
-    fun titlesOf(markdown: String): List<String> {
-        val lines = markdown.lines()
-        val start = lines.indexOfFirst { it.startsWith(SECTION) }
-        require(start >= 0) { "The list has no \"$SECTION\" section." }
-        val titles =
-            lines
-                .drop(start + 1)
-                .takeWhile { !it.startsWith(NEXT_SECTION) }
-                .filter { it.startsWith(ITEM) }
-                .map { it.removePrefix(ITEM).trim() }
-        require(titles.isNotEmpty() && titles.none(String::isEmpty)) { "The list has no titles, or an empty one." }
-        val repeated = titles.groupBy { it }.filterValues { it.size > 1 }.keys
-        require(repeated.isEmpty()) { "These titles appear more than once: $repeated" }
-        DECLARED_COUNT.find(lines[start])?.let { declared ->
-            require(declared.groupValues[1].toInt() == titles.size) {
-                "The heading declares ${declared.groupValues[1]} articles but the list has ${titles.size}."
-            }
-        }
-        return titles
-    }
 }
 
 /** The zstd of the computer that runs the publication, read with the same bound as the app. */

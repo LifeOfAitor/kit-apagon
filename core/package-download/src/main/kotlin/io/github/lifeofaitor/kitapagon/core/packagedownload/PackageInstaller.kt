@@ -76,7 +76,7 @@ sealed interface PackageInstallResult {
  */
 class PackageInstaller(
     private val storage: PackageStorage,
-    private val downloader: PackageFileDownloader,
+    private val downloader: VerifiedDownloader,
     private val usableBytesOf: (File) -> Long = File::getUsableSpace,
 ) {
     fun install(
@@ -126,7 +126,7 @@ class PackageInstaller(
         val progress = ProgressCounter(parts.values.sumOf { it.length() }, totalBytes, observer).also { it.report() }
         var outcome: RangeFetch = RangeFetch.Complete
         for ((file, part) in parts) {
-            outcome = downloader.download(file, part, progress)
+            outcome = downloader.download(DownloadSource.of(file), part, progress)
             if (outcome != RangeFetch.Complete) break
         }
         return outcome

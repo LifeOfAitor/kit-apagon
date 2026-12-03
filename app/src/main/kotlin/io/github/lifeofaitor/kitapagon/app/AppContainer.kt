@@ -7,10 +7,10 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
 import io.github.lifeofaitor.kitapagon.core.packagedownload.HttpDownloads
 import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListSource
-import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageFileDownloader
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstaller
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageStorage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsSource
+import io.github.lifeofaitor.kitapagon.core.packagedownload.VerifiedDownloader
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import io.github.lifeofaitor.kitapagon.feature.mesh.MeshSession
 import io.github.lifeofaitor.kitapagon.feature.packages.IndexPublicKey
@@ -41,7 +41,7 @@ class AppContainer(
     private val packagesDirectory = File(applicationContext.filesDir, MUNICIPAL_PACKAGES_DIRECTORY)
     private val httpDownloads by lazy { HttpDownloads() }
     private val packageStorage = PackageStorage(packagesDirectory)
-    private val packageInstaller by lazy { PackageInstaller(packageStorage, PackageFileDownloader(httpDownloads)) }
+    private val packageInstaller by lazy { PackageInstaller(packageStorage, VerifiedDownloader(httpDownloads)) }
     private val municipalityListSource by lazy { MunicipalityListSource(httpDownloads, IndexPublicKey.load()) }
     private val provinceDetailsSource by lazy { ProvinceDetailsSource(httpDownloads) }
 

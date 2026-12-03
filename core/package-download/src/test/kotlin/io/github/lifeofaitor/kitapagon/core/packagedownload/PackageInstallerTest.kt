@@ -125,7 +125,7 @@ class PackageInstallerTest {
     @Test
     fun aPhoneThatCannotWriteFailsOnItsStorage() {
         val notADirectory = File(rootDirectory, "packages").apply { writeText("a file") }
-        val installer = PackageInstaller(PackageStorage(notADirectory), PackageFileDownloader(HttpDownloads()))
+        val installer = PackageInstaller(PackageStorage(notADirectory), VerifiedDownloader(HttpDownloads()))
 
         assertEquals(
             PackageInstallResult.Failed(DownloadFailure.STORAGE),
@@ -134,7 +134,7 @@ class PackageInstallerTest {
     }
 
     private fun installer(usableBytes: Long = Long.MAX_VALUE): PackageInstaller =
-        PackageInstaller(PackageStorage(rootDirectory), PackageFileDownloader(HttpDownloads())) { usableBytes }
+        PackageInstaller(PackageStorage(rootDirectory), VerifiedDownloader(HttpDownloads())) { usableBytes }
 
     private fun installOldVersion() {
         installedDirectory.mkdirs()

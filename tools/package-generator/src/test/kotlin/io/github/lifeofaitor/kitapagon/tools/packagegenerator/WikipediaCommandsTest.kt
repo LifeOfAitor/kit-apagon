@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixFlavour
 import io.github.lifeofaitor.kitapagon.core.packageformat.RemoteFile
 import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
+import io.github.lifeofaitor.kitapagon.core.zim.TestArchives
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -22,8 +23,8 @@ class WikipediaCommandsTest {
     private val kiwix = FakeKiwixDownloads()
     private val commands = WikipediaCommands(print = { printed += it }, kiwix = kiwix)
 
-    // Tests run from the folder of the module; this is the ZIM file written with the official writer of openzim.
-    private val testZim = File("../../core/zim/src/test/resources/prueba.zim")
+    // The ZIM file written with the official writer of openzim, shared by core:zim.
+    private val testZim = TestArchives.file
 
     @Test
     fun readsTheTitlesOfTheArticlesSectionOnly() {

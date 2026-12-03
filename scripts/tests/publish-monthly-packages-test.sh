@@ -20,7 +20,8 @@ write_fakes() {
     # gh: records its arguments; lists the releases in FAKE_RELEASES; fails the first FAKE_FAILED_UPLOADS
     # uploads; like GitHub, has no tag for the drafts in FAKE_DRAFTS and refuses to delete a missing tag.
     # The last version is 2026-11-02, with an essential Wikipedia unless FAKE_LAST_ESSENTIAL is false, and
-    # cannot be read when FAKE_LAST_VERSION_FAILS is true.
+    # cannot be read when FAKE_LAST_VERSION_FAILS is true. The release that keeps the essential cannot be
+    # created when FAKE_KEEP_ESSENTIAL_FAILS is true.
     cat > "${fakes}/gh" <<'EOF'
 #!/usr/bin/env bash
 echo "gh $*" >> "${FAKE_LOG}"
@@ -35,6 +36,8 @@ elif [[ "$1 $2" == "release delete" && " $* " == *" --cleanup-tag "* ]]; then
     tag_exists "$3" || { echo "HTTP 422: Reference does not exist" >&2; exit 1; }
 elif [[ "$1 $2" == "release list" ]]; then
     echo "${FAKE_RELEASES:-[]}"
+elif [[ "$1 $2" == "release create" && "$3" == wikipedia-esencial-* ]]; then
+    [[ "${FAKE_KEEP_ESSENTIAL_FAILS:-false}" != "true" ]] || { echo "HTTP 502: Bad Gateway" >&2; exit 1; }
 elif [[ "$1 $2" == "release view" ]]; then
     [[ "${FAKE_LAST_VERSION_FAILS:-false}" == "true" ]] && { echo "HTTP 502: Bad Gateway" >&2; exit 1; }
     echo "2026-11-02"
@@ -327,6 +330,13 @@ check "the index release carries the essential Wikipedia" grep -q -- "/wikipedia
 check "the summary says what the Wikipedia has and credits its authors" \
     bash -c "grep -q 'generada el ${VERSION}, con 199 artículos' '${full}/summary.md' && grep -q 'Paquetes de Kiwix: 2 colecciones' '${full}/summary.md' && grep -q 'CC BY-SA 4.0' '${full}/summary.md'"
 check "a month that prepares its own Wikipedia does not download the last version" bash -c "! grep -q 'gh release view' '$log'"
+check "a new essential Wikipedia is kept in a prerelease of its own once the version is published" \
+    test "$(line_of "$log" "gh release create wikipedia-esencial-${VERSION} --repo LifeOfAitor/kit-apagon-datos --prerelease")" \
+    -gt "$(line_of "$log" "gh release edit ${VERSION} --repo LifeOfAitor/kit-apagon-datos --draft=false --latest")"
+check "the release that keeps it carries the file" \
+    grep -q -- "gh release upload wikipedia-esencial-${VERSION} .*/wikipedia-esencial-${VERSION}.zim" "$log"
+check "the summary says where the essential Wikipedia is kept" \
+    grep -q "guardada para siempre en la publicación wikipedia-esencial-${VERSION}" "${full}/summary.md"
 
 # A trial run of one province.
 trial="${working_directory}/trial"
@@ -344,6 +354,7 @@ check "a trial run does not delete old versions" \
     bash -c "! grep -q 'obsolete-releases' '$log'"
 check "a trial run also generates the essential Wikipedia, in its draft" \
     bash -c "grep -q 'docker start' '$log' && grep -q 'gh release create ${VERSION} .*/wikipedia-esencial-${VERSION}.zim' '$log'"
+check "a trial run keeps no essential Wikipedia" bash -c "! grep -q 'gh release create wikipedia-esencial-' '$log'"
 
 # The Wikipedia never stops the maps: what a month cannot prepare comes from the last version.
 expect_last_essential() {
@@ -365,6 +376,13 @@ check "it reads the last version only after checking its signature with the key 
 check "the essential Wikipedia of the last version is published again with the new one" \
     grep -q -- "gh release create ${VERSION} .*/anterior/wikipedia-esencial-2026-11-02.zim" "$log"
 check "a failed generation also removes the container" grep -q -F "docker rm --force kit-apagon-esencial-${VERSION}" "$log"
+check "an essential Wikipedia used again is not kept a second time" bash -c "! grep -q 'gh release create wikipedia-esencial-' '$log'"
+
+not_kept="${working_directory}/not-kept"
+exit_code="$(run_script "$not_kept" PUBLISH_INDEX=true FAKE_KEEP_ESSENTIAL_FAILS=true)"
+check "a failure to keep the essential Wikipedia does not undo the publication" \
+    bash -c "[[ $exit_code -eq 0 ]] && grep -q 'gh release edit ${VERSION} ' '${not_kept}/calls.log'"
+check "the summary asks to keep it by hand" grep -q "hay que guardarla a mano" "${not_kept}/summary.md"
 
 incomplete="${working_directory}/incomplete"
 exit_code="$(run_script "$incomplete" PUBLISH_INDEX=true FAKE_ESSENTIAL_INCOMPLETE=true)"

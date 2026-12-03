@@ -38,6 +38,9 @@ anterior, que sigue siendo válida.
   propósito, para que GitHub nunca las tome por la versión vigente.
 - Se conservan las dos últimas versiones, para que un móvil que leyó el índice anterior pueda terminar
   su descarga.
+- Cada Wikipedia esencial nueva se guarda además en una publicación propia que nunca se borra (por ejemplo,
+  `wikipedia-esencial-2026-12-03`), también preliminar. La app lleva dentro una de ellas y fija su
+  dirección y su huella, así que tiene que seguir existiendo cuando la versión mensual se borre.
 
 Quien quiera los datos sin la app puede descargar el tar de su provincia y extraerlo con `tar -xf`.
 

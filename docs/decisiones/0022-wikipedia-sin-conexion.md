@@ -85,9 +85,9 @@ Para saber qué ofrecer y comprobar las descargas:
    - la publicación mensual genera una nueva y la pone en el índice firmado. La app propone actualizarla junto
      con el municipio y nunca se actualiza sola (decisión 0017); usa siempre la más reciente que tenga, la
      descargada o la que trae dentro. Cómo lo hace (2026-12-04):
-     - al pulsar "Buscar actualizaciones" en "Mis municipios", compara la fecha de la esencial del índice con la
-       que dice el archivo que lee el móvil (el dato `Date` del ZIM); si la del índice es posterior, la ofrece con
-       su fecha y su tamaño;
+     - al pulsar "Buscar actualizaciones" en la pantalla "Actualizaciones" (decisión 0017), compara la fecha de la
+       esencial del índice con la que dice el archivo que lee el móvil (el dato `Date` del ZIM); si la del índice
+       es posterior, la ofrece con su fecha y su tamaño, y si no, dice que está al día;
      - se descarga como la actualización de un mapa: WorkManager, con cualquier conexión y reanudable, de las
        direcciones de los detalles del índice, comprobada con su huella SHA-256;
      - se guarda en el almacenamiento propio de la app, una sola a la vez; la que trae la app no se puede borrar;

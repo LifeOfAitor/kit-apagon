@@ -188,6 +188,24 @@ class WikipediaViewModelTest {
         }
 
     @Test
+    fun aNewerEssentialOneIsReadAsSoonAsItArrives() =
+        runTest(testDispatcher) {
+            val carried = TestWikipedia()
+            val downloaded = TestWikipedia()
+            val sources = mutableListOf<WikipediaSource>(carried)
+            val viewModel = WikipediaViewModel({ sources.toList() }, testDispatcher).also { advanceUntilIdle() }
+            viewModel.open("Hipotermia")
+
+            sources[0] = downloaded
+            viewModel.refreshShelf()
+            advanceUntilIdle()
+
+            assertEquals(1, carried.closings)
+            assertNull(viewModel.state.value.openArticle)
+            assertEquals(WikipediaKind.Essential, (viewModel.state.value.archive as ArchiveState.Ready).kind)
+        }
+
+    @Test
     fun anEmptyShelfHasNothingToRead() =
         runTest(testDispatcher) {
             val viewModel = WikipediaViewModel(shelfOf(), testDispatcher).also { advanceUntilIdle() }

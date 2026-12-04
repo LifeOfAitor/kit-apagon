@@ -107,12 +107,11 @@ class PackageGeneratorTest {
             (
                 "sign-index --parts parts --public-key key.txt --output published " +
                     "--details-address https://e.org/{file} --bundle-address https://e.org/{province}/{file} " +
-                    "--essential esencial.zim --essential-date 2026-12-02 --essential-articles 199 " +
-                    "--collections colecciones.json"
+                    "--essential esencial.zim --essential-date 2026-12-02 --essential-articles 199"
             ).split(" ")
 
         assertEquals(
-            GeneratorCommand.WikipediaInputs(File("esencial.zim"), "2026-12-02", 199, File("colecciones.json")),
+            GeneratorCommand.WikipediaInputs(File("esencial.zim"), "2026-12-02", 199),
             (GeneratorCommand.parseOrNull(arguments) as GeneratorCommand.SignIndex).wikipedia,
         )
     }
@@ -128,14 +127,11 @@ class PackageGeneratorTest {
             parse("check-essential --zim esencial.zim --titles titulos.txt"),
         )
         assertEquals(
-            GeneratorCommand.KiwixCollections(File("colecciones.json")),
-            parse("kiwix-collections --output colecciones.json"),
-        )
-        assertEquals(
-            GeneratorCommand.PreviousWikipedia(File("anterior"), File("clave.txt"), File("colecciones.json")),
-            parse("previous-wikipedia --release anterior --public-key clave.txt --collections colecciones.json"),
+            GeneratorCommand.PreviousWikipedia(File("anterior"), File("clave.txt")),
+            parse("previous-wikipedia --release anterior --public-key clave.txt"),
         )
         assertNull(parse("check-essential --zim esencial.zim"))
+        assertNull(parse("kiwix-collections --output colecciones.json"))
     }
 
     @Test

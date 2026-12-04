@@ -42,7 +42,7 @@ object DownloadableEssentialJson {
 
     fun write(target: DownloadableEssential): String =
         buildJsonObject {
-            put(WIKIPEDIA, WikipediaIndexJson.write(WikipediaIndex(target.essential, emptyList())))
+            put(WIKIPEDIA, WikipediaIndexJson.write(WikipediaIndex(target.essential)))
             put(URLS, buildJsonArray { target.urls.forEach { add(JsonPrimitive(it)) } })
         }.toString()
 

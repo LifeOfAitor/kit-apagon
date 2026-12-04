@@ -1,10 +1,6 @@
 package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 
-import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixFlavour
-import io.github.lifeofaitor.kitapagon.core.packageformat.RemoteFile
-import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
 import io.github.lifeofaitor.kitapagon.core.zim.TestArchives
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.io.RandomAccessFile
@@ -12,16 +8,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class WikipediaCommandsTest {
     @TempDir
     lateinit var temporaryDirectory: File
 
     private val printed = mutableListOf<String>()
-    private val kiwix = FakeKiwixDownloads()
-    private val commands = WikipediaCommands(print = { printed += it }, kiwix = kiwix)
+    private val commands = WikipediaCommands(print = { printed += it })
 
     // The ZIM file written with the official writer of openzim, shared by core:zim.
     private val testZim = TestArchives.file
@@ -87,80 +80,6 @@ class WikipediaCommandsTest {
         assertFails { commands.checkEssential(GeneratorCommand.CheckEssential(broken, titlesFile("Hipotermia"))) }
     }
 
-    @Test
-    fun writesTheCollectionsOfKiwixWithTheirSizeAndHash() {
-        kiwix.answerFor(KIWIX_LISTING)
-        val output = File(temporaryDirectory, "colecciones.json")
-
-        commands.kiwixCollections(GeneratorCommand.KiwixCollections(output))
-
-        val written = WikipediaIndexJson.parseOrNull(Json.parseToJsonElement(output.readText()))
-        assertNull(written?.essential)
-        assertEquals(5, written?.collections?.size)
-        val medicine = written?.collections?.first()
-        assertEquals(KiwixFlavour.NOPIC, medicine?.flavour)
-        assertEquals(
-            RemoteFile(
-                "https://download.kiwix.org/zim/wikipedia/wikipedia_es_medicine_nopic_2026-10.zim",
-                kiwix.sizeOf("wikipedia_es_medicine_nopic_2026-10.zim"),
-                kiwix.hashOf("wikipedia_es_medicine_nopic_2026-10.zim"),
-            ),
-            medicine?.file,
-        )
-        assertEquals(listOf("collections: 5", "unknown topics: [ray-charles]"), printed)
-    }
-
-    @Test
-    fun refusesACollectionWithoutAValidHash() {
-        kiwix.answerFor(KIWIX_LISTING)
-        kiwix.brokenHashes = true
-
-        assertFailsWith<IllegalArgumentException> {
-            commands.kiwixCollections(GeneratorCommand.KiwixCollections(File(temporaryDirectory, "colecciones.json")))
-        }
-    }
-
     private fun titlesFile(vararg titles: String): File =
         File(temporaryDirectory, "titulos.txt").apply { writeText(titles.joinToString("\n")) }
-
-    private class FakeKiwixDownloads : KiwixDownloads {
-        private var listing = ""
-        var brokenHashes = false
-
-        fun answerFor(listing: String) {
-            this.listing = listing
-        }
-
-        fun sizeOf(name: String): Long = 1_000L + name.length
-
-        // Kiwix writes the hash, two spaces and the name, as sha256sum does.
-        fun hashOf(name: String): String =
-            java.security.MessageDigest
-                .getInstance("SHA-256")
-                .digest(name.toByteArray())
-                .toHexString()
-
-        override fun text(url: String): String =
-            when {
-                url == KiwixCatalogue.LISTING_ADDRESS -> {
-                    listing
-                }
-
-                brokenHashes -> {
-                    "<html>Not found</html>"
-                }
-
-                url.endsWith(".sha256") -> {
-                    url.substringAfterLast('/').removeSuffix(".sha256").let {
-                        "${hashOf(it).uppercase()}  $it\n"
-                    }
-                }
-
-                else -> {
-                    error("Unexpected request: $url")
-                }
-            }
-
-        override fun size(url: String): Long = sizeOf(url.substringAfterLast('/'))
-    }
 }

@@ -14,7 +14,7 @@ class DownloadableEssentialTest {
     @Test
     fun isDownloadedFromTheAddressesOfTheDetailsOfTheList() {
         val downloadable =
-            checkNotNull(DownloadableEssential.of(municipalityList(wikipedia = WikipediaIndex(essential, emptyList()))))
+            checkNotNull(DownloadableEssential.of(municipalityList(wikipedia = WikipediaIndex(essential))))
 
         assertEquals(
             DownloadableEssential(
@@ -29,14 +29,14 @@ class DownloadableEssentialTest {
     @Test
     fun aListWithoutAnEssentialWikipediaHasNothingToDownload() {
         assertNull(DownloadableEssential.of(municipalityList()))
-        assertNull(DownloadableEssential.of(municipalityList(wikipedia = WikipediaIndex(null, emptyList()))))
+        assertNull(DownloadableEssential.of(municipalityList(wikipedia = WikipediaIndex(null))))
     }
 
     @Test
     fun onlyAZimFileIsTakenForTheEssentialWikipedia() {
         val notAZimFile = essential.copy(file = PublishedFile("wikipedia-esencial.tar", 10, "d".repeat(64)))
 
-        assertNull(DownloadableEssential.of(municipalityList(wikipedia = WikipediaIndex(notAZimFile, emptyList()))))
+        assertNull(DownloadableEssential.of(municipalityList(wikipedia = WikipediaIndex(notAZimFile))))
     }
 
     @Test

@@ -4,8 +4,6 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicBounds
 import io.github.lifeofaitor.kitapagon.core.packageformat.GzipBytes
 import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
-import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixCollection
-import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixFlavour
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListResult
@@ -15,12 +13,8 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.PlacesFileResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.PublishedFile
-import io.github.lifeofaitor.kitapagon.core.packageformat.RemoteFile
-import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
-import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
 import io.github.lifeofaitor.kitapagon.core.packageformat.indexSigningKeyPair
 import io.github.lifeofaitor.kitapagon.core.packageformat.validHeader
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Files
@@ -221,12 +215,8 @@ class GeneratorCommandRunnerTest {
     fun signsTheWikipediaOfTheAppWithTheIndex() {
         val (privateKey, publicKeyFile) = signingKeys()
         val essential = File(temporaryDirectory, "wikipedia-esencial-2026-12-02.zim").apply { writeText("zim") }
-        val collections =
-            File(temporaryDirectory, "colecciones.json").apply {
-                writeText(WikipediaIndexJson.write(WikipediaIndex(null, listOf(medicineCollection))).toString())
-            }
         val published = File(temporaryDirectory, "published")
-        val wikipedia = GeneratorCommand.WikipediaInputs(essential, "2026-12-02", 199, collections)
+        val wikipedia = GeneratorCommand.WikipediaInputs(essential, "2026-12-02", 199)
 
         runner(signingKey = privateKey).run(
             signCommand(indexPartsOfTwoProvinces(), publicKeyFile, published).copy(wikipedia = wikipedia),
@@ -245,8 +235,7 @@ class GeneratorCommandRunnerTest {
             ),
             list.wikipedia?.essential,
         )
-        assertEquals(listOf(medicineCollection), list.wikipedia?.collections)
-        assertTrue(printed.last().endsWith("essential: wikipedia-esencial-2026-12-02.zim\ncollections: 1"))
+        assertTrue(printed.last().endsWith("essential: wikipedia-esencial-2026-12-02.zim"))
     }
 
     @Test
@@ -257,7 +246,7 @@ class GeneratorCommandRunnerTest {
         runner(signingKey = privateKey).run(signCommand(indexPartsOfTwoProvinces(), publicKeyFile, published))
 
         assertNull(signedListIn(published).wikipedia)
-        assertTrue(printed.last().endsWith("essential: none\ncollections: 0"))
+        assertTrue(printed.last().endsWith("essential: none"))
     }
 
     @Test
@@ -283,34 +272,16 @@ class GeneratorCommandRunnerTest {
     }
 
     @Test
-    fun refusesCollectionsThatKiwixCollectionsDidNotWrite() {
-        val (privateKey, publicKeyFile) = signingKeys()
-        val collections = File(temporaryDirectory, "colecciones.json").apply { writeText("[]") }
-        val command = signCommand(indexPartsOfTwoProvinces(), publicKeyFile, File(temporaryDirectory, "published"))
-
-        assertFailsWith<IllegalArgumentException> {
-            runner(signingKey = privateKey).run(
-                command.copy(wikipedia = GeneratorCommand.WikipediaInputs(collections = collections)),
-            )
-        }
-    }
-
-    @Test
     fun readsTheWikipediaOfTheLastVersionToUseItAgain() {
         val (privateKey, publicKeyFile) = signingKeys()
         val release = publishedWithWikipedia(privateKey, publicKeyFile, keepEssential = true)
-        val collections = File(temporaryDirectory, "colecciones-anteriores.json")
 
-        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile, collections))
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
 
         assertEquals(
-            "collections: 1\nessential: ${File(release, "wikipedia-esencial-2026-11-02.zim").path}\n" +
+            "essential: ${File(release, "wikipedia-esencial-2026-11-02.zim").path}\n" +
                 "essential date: 2026-11-02\nessential articles: 199",
             printed.last(),
-        )
-        assertEquals(
-            listOf(medicineCollection),
-            WikipediaIndexJson.parseOrNull(Json.parseToJsonElement(collections.readText()))?.collections,
         )
     }
 
@@ -318,15 +289,14 @@ class GeneratorCommandRunnerTest {
     fun leavesOutAnEssentialThatIsMissingOrDoesNotMatchTheList() {
         val (privateKey, publicKeyFile) = signingKeys()
         val release = publishedWithWikipedia(privateKey, publicKeyFile, keepEssential = false)
-        val collections = File(temporaryDirectory, "colecciones-anteriores.json")
         val missing = "essential: none\nessential problem: wikipedia-esencial-2026-11-02.zim is missing or does not"
 
-        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile, collections))
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
         File(release, "wikipedia-esencial-2026-11-02.zim").writeText("otro")
-        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile, collections))
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
 
-        assertTrue(printed[printed.size - 2].startsWith("collections: 1\n$missing"))
-        assertTrue(printed.last().startsWith("collections: 1\n$missing"))
+        assertTrue(printed[printed.size - 2].startsWith(missing))
+        assertTrue(printed.last().startsWith(missing))
     }
 
     @Test
@@ -334,15 +304,10 @@ class GeneratorCommandRunnerTest {
         val (privateKey, publicKeyFile) = signingKeys()
         val release = File(temporaryDirectory, "published")
         runner(signingKey = privateKey).run(signCommand(indexPartsOfTwoProvinces(), publicKeyFile, release))
-        val collections = File(temporaryDirectory, "colecciones-anteriores.json")
 
-        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile, collections))
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
 
-        assertEquals("collections: 0\nessential: none", printed.last())
-        assertEquals(
-            emptyList(),
-            WikipediaIndexJson.parseOrNull(Json.parseToJsonElement(collections.readText()))?.collections,
-        )
+        assertEquals("essential: none", printed.last())
     }
 
     @Test
@@ -353,12 +318,10 @@ class GeneratorCommandRunnerTest {
             File(temporaryDirectory, "otra-clave.txt").apply {
                 writeText(Base64.getEncoder().encodeToString(indexSigningKeyPair().public.encoded))
             }
-        val collections = File(temporaryDirectory, "colecciones-anteriores.json")
-
         assertFailsWith<IllegalStateException> {
-            runner().run(GeneratorCommand.PreviousWikipedia(release, anotherKey, collections))
+            runner().run(GeneratorCommand.PreviousWikipedia(release, anotherKey))
         }
-        assertEquals(false, collections.exists())
+        assertTrue(printed.none { it.startsWith("essential") })
     }
 
     @Test
@@ -416,19 +379,6 @@ class GeneratorCommandRunnerTest {
         assertFailsWith<IllegalStateException> { runner().run(GeneratorCommand.NewSigningKey(keys)) }
     }
 
-    private val medicineCollection =
-        KiwixCollection(
-            "medicine",
-            "Medicina",
-            KiwixFlavour.NOPIC,
-            "2026-10",
-            RemoteFile(
-                "https://download.kiwix.org/zim/wikipedia/wikipedia_es_medicine_nopic_2026-10.zim",
-                1,
-                "b".repeat(64),
-            ),
-        )
-
     // A published version as the next month downloads it: the signed list and, if kept, the essential file.
     private fun publishedWithWikipedia(
         privateKey: String,
@@ -436,12 +386,8 @@ class GeneratorCommandRunnerTest {
         keepEssential: Boolean,
     ): File {
         val essential = File(temporaryDirectory, "wikipedia-esencial-2026-11-02.zim").apply { writeText("zim") }
-        val collections =
-            File(temporaryDirectory, "colecciones.json").apply {
-                writeText(WikipediaIndexJson.write(WikipediaIndex(null, listOf(medicineCollection))).toString())
-            }
         val release = File(temporaryDirectory, "published")
-        val wikipedia = GeneratorCommand.WikipediaInputs(essential, "2026-11-02", 199, collections)
+        val wikipedia = GeneratorCommand.WikipediaInputs(essential, "2026-11-02", 199)
         runner(signingKey = privateKey).run(
             signCommand(indexPartsOfTwoProvinces(), publicKeyFile, release).copy(wikipedia = wikipedia),
         )

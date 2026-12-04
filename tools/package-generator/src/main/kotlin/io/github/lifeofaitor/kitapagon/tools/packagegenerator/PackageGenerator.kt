@@ -20,12 +20,11 @@ class GeneratorCommandRunner(
     environment: Map<String, String>,
     print: (String) -> Unit,
     mapExtractorFor: (sourceMap: File) -> MapExtractor = ::PmtilesMapExtractor,
-    kiwix: KiwixDownloads = HttpKiwixDownloads(),
 ) {
     private val packageCommands = PackageCommands(print, mapExtractorFor)
     private val indexCommands = IndexCommands(environment, print)
     private val publicationCommands = PublicationCommands(print)
-    private val wikipediaCommands = WikipediaCommands(print, kiwix)
+    private val wikipediaCommands = WikipediaCommands(print)
 
     fun run(command: GeneratorCommand) =
         when (command) {

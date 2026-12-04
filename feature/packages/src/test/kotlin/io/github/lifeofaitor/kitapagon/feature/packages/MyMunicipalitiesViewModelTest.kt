@@ -1,12 +1,16 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadFailure
+import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadableEssential
 import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListFetch
 import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsFetch
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackageInfoWriter
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
+import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
+import io.github.lifeofaitor.kitapagon.core.packageformat.essentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.installedPackageInfo
+import io.github.lifeofaitor.kitapagon.core.packageformat.municipalityList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +44,7 @@ class MyMunicipalitiesViewModelTest {
     private val shownId = MutableStateFlow<PackageId?>(null)
     private val shownRequests = mutableListOf<PackageId>()
     private var deletionWorks = true
+    private val essentialDownloads = FakeEssentialWikipediaDownloads()
 
     @Before
     fun useTestDispatcherAsMain() {
@@ -153,7 +158,33 @@ class MyMunicipalitiesViewModelTest {
             assertEquals(emptyList<InstalledMunicipality>(), viewModel.state.value.municipalities)
         }
 
-    private fun createViewModel(): MyMunicipalitiesViewModel {
+    @Test
+    fun aSearchForUpdatesAlsoOffersANewerEssentialWikipediaThatIsOnlyDownloadedOnRequest() =
+        runTest(testDispatcher) {
+            install(irun, withInfo = true)
+            val january = essentialWikipedia(generatedOn = "2027-01-02")
+            val list = municipalityList(wikipedia = WikipediaIndex(january, emptyList()))
+            val viewModel = createViewModel(MunicipalityListFetch.Valid(list))
+            advanceUntilIdle()
+
+            viewModel.checkForUpdates()
+            advanceUntilIdle()
+            assertEquals(EssentialWikipediaUpdate(january), viewModel.state.value.essentialWikipediaUpdate)
+            assertEquals(emptyList<Any>(), essentialDownloads.started)
+
+            viewModel.updateEssentialWikipedia()
+            advanceUntilIdle()
+            assertEquals(listOf(DownloadableEssential.of(list)), essentialDownloads.started)
+            assertEquals(
+                DownloadState.Waiting,
+                viewModel.state.value.essentialWikipediaUpdate
+                    ?.download,
+            )
+        }
+
+    private fun createViewModel(
+        listFetch: MunicipalityListFetch = MunicipalityListFetch.Failed(DownloadFailure.NETWORK),
+    ): MyMunicipalitiesViewModel {
         val installedPackages = InstalledPackages(temporaryFolder.root)
         return MyMunicipalitiesViewModel(
             MyMunicipalitiesSources(
@@ -167,9 +198,10 @@ class MyMunicipalitiesViewModelTest {
                 installedPackagesChanges = flowOf(Unit),
             ),
             UpdateSources(
-                listLoader = { MunicipalityListFetch.Failed(DownloadFailure.NETWORK) },
+                listLoader = { listFetch },
                 detailsLoader = { _, _ -> ProvinceDetailsFetch.Failed(DownloadFailure.NETWORK) },
                 downloads = FakePackageDownloads(),
+                essentialWikipedia = essentialWikipediaSources("2026-12-03", essentialDownloads),
             ),
             testDispatcher,
         )

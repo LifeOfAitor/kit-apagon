@@ -1,7 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
 import android.content.Context
-import android.os.Build
 import androidx.work.Data
 import androidx.work.ForegroundInfo
 import androidx.work.ListenableWorker
@@ -12,6 +11,7 @@ import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadFailure
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadProgress
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadablePackage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadablePackageJson
+import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaInstall
 import io.github.lifeofaitor.kitapagon.core.packagedownload.InstallObserver
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstallResult
 
@@ -38,50 +38,24 @@ class PackageDownloadWorker(
 
     override fun doWork(): Result {
         val target = target ?: return Result.failure(outputOf(DownloadProblem.DAMAGED))
-        return resultOf(installation.install(target, ProgressReporter(target)))
+        val installed = installation.install(target, DownloadJobProgress(this, ::notificationOf))
+        return WorkerOutcome.of(installed, runAttemptCount).asResult()
     }
 
-    override fun getForegroundInfo(): ForegroundInfo =
-        DownloadNotifications(
-            applicationContext,
-        ).foregroundInfo(
+    override fun getForegroundInfo(): ForegroundInfo = notificationOf(percent = null)
+
+    private fun notificationOf(percent: Int?): ForegroundInfo {
+        val name =
             target
                 ?.info
                 ?.names
                 ?.official
-                .orEmpty(),
+                .orEmpty()
+        return DownloadNotifications(applicationContext).foregroundInfo(
+            applicationContext.getString(R.string.download_notification_title, name),
             id,
-            percent = null,
+            percent,
         )
-
-    private fun resultOf(installed: PackageInstallResult): Result =
-        when (val outcome = WorkerOutcome.of(installed, runAttemptCount)) {
-            WorkerOutcome.Success -> Result.success()
-            WorkerOutcome.Retry -> Result.retry()
-            is WorkerOutcome.Failure -> Result.failure(outputOf(outcome.problem, outcome.neededBytes))
-        }
-
-    private inner class ProgressReporter(
-        private val target: DownloadablePackage,
-    ) : InstallObserver {
-        private val throttle = PercentThrottle()
-
-        override fun shouldStop(): Boolean = isStopped
-
-        override fun onProgress(progress: DownloadProgress) {
-            val percent = throttle.newPercentOrNull(progress) ?: return
-            setProgressAsync(progressData(progress))
-            updateNotification(percent)
-        }
-
-        // From Android 12 the urgent job is not a foreground service, and its notification does not exist.
-        private fun updateNotification(percent: Int) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && percent % NOTIFICATION_STEP_PERCENT == 0) {
-                setForegroundAsync(
-                    DownloadNotifications(applicationContext).foregroundInfo(target.info.names.official, id, percent),
-                )
-            }
-        }
     }
 
     companion object {
@@ -90,7 +64,6 @@ class PackageDownloadWorker(
         private const val TOTAL_BYTES = "total_bytes"
         private const val PROBLEM = "problem"
         private const val NEEDED_BYTES = "needed_bytes"
-        private const val NOTIFICATION_STEP_PERCENT = 5
 
         internal fun progressData(progress: DownloadProgress): Data =
             Data
@@ -166,6 +139,28 @@ internal sealed interface WorkerOutcome {
                 }
 
                 is PackageInstallResult.Failed -> {
+                    afterFailure(installed.failure, attempt)
+                }
+            }
+
+        fun of(
+            installed: EssentialWikipediaInstall,
+            attempt: Int,
+        ): WorkerOutcome =
+            when (installed) {
+                is EssentialWikipediaInstall.Installed -> {
+                    Success
+                }
+
+                EssentialWikipediaInstall.Stopped -> {
+                    Retry
+                }
+
+                is EssentialWikipediaInstall.NotEnoughSpace -> {
+                    Failure(DownloadProblem.NOT_ENOUGH_SPACE, installed.neededBytes)
+                }
+
+                is EssentialWikipediaInstall.Failed -> {
                     afterFailure(installed.failure, attempt)
                 }
             }

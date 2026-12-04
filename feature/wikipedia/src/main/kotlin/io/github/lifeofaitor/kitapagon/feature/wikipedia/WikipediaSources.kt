@@ -35,8 +35,11 @@ fun interface WikipediaShelf {
     fun sources(): List<WikipediaSource>
 }
 
-/** A package downloaded from Kiwix, read where it was kept. It has no list of topics: it is searched by title. */
-class PackageWikipediaSource(
+/**
+ * A package downloaded from Kiwix, read where it was kept. It has no list of topics: it is searched by title. Two of
+ * them are equal when they are the same file, so the screen knows the one it is reading when it reads the shelf again.
+ */
+data class PackageWikipediaSource(
     private val installed: InstalledWikipediaPackage,
 ) : WikipediaSource {
     override val kind = WikipediaKind.Package(installed.collection, installed.volumeId)
@@ -90,4 +93,5 @@ private fun topicsOrNone(source: WikipediaSource): List<EssentialTopic> =
         emptyList()
     }
 
-private const val DATE_METADATA = "Date"
+/** The metadata of a ZIM file with the day its articles were taken, such as 2026-12-03. */
+internal const val DATE_METADATA = "Date"

@@ -89,3 +89,16 @@ internal class CountingTransfer(
         receivedBytes += byteCount
     }
 }
+
+/** Keeps every progress it is told, and asks to stop once [stopAfterBytes] have arrived. */
+internal class RecordingObserver(
+    private val stopAfterBytes: Long = Long.MAX_VALUE,
+) : InstallObserver {
+    val progress = mutableListOf<DownloadProgress>()
+
+    override fun shouldStop(): Boolean = (progress.lastOrNull()?.downloadedBytes ?: 0) >= stopAfterBytes
+
+    override fun onProgress(progress: DownloadProgress) {
+        this.progress += progress
+    }
+}

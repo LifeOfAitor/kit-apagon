@@ -145,16 +145,4 @@ class PackageInstallerTest {
 
     private fun infoOf(directory: File) =
         InstalledPackageInfoParser.parseOrNull(File(directory, "package.json").readText())
-
-    private class RecordingObserver(
-        private val stopAfterBytes: Long = Long.MAX_VALUE,
-    ) : InstallObserver {
-        val progress = mutableListOf<DownloadProgress>()
-
-        override fun shouldStop(): Boolean = (progress.lastOrNull()?.downloadedBytes ?: 0) >= stopAfterBytes
-
-        override fun onProgress(progress: DownloadProgress) {
-            this.progress += progress
-        }
-    }
 }

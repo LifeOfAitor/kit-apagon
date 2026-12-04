@@ -63,6 +63,7 @@ fun provinceDetails(
 fun municipalityList(
     provinces: List<ProvinceEntry> = listOf(provinceEntry()),
     municipalities: List<MunicipalityEntry> = listOf(municipalityEntry()),
+    wikipedia: WikipediaIndex? = null,
 ): MunicipalityList =
     MunicipalityList(
         MunicipalityList.CURRENT_FORMAT_VERSION,
@@ -70,6 +71,19 @@ fun municipalityList(
         TEST_ADDRESSES,
         provinces,
         municipalities,
+        wikipedia,
+    )
+
+/** An essential Wikipedia as the signed list gives it, generated on [generatedOn]. */
+fun essentialWikipedia(
+    generatedOn: String = TEST_DATA_VERSION,
+    sizeBytes: Long = 4_260_576,
+    sha256: String = "d".repeat(SHA256_HEX_LENGTH),
+): EssentialWikipedia =
+    EssentialWikipedia(
+        PublishedFile("wikipedia-esencial-$generatedOn.zim", sizeBytes, sha256),
+        generatedOn,
+        articleCount = 199,
     )
 
 fun provinceEntry(

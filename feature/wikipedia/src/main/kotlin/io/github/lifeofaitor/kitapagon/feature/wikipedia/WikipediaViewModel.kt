@@ -83,15 +83,14 @@ class WikipediaViewModel(
 
     /**
      * Reads again which Wikipedias the phone has, as on coming back from a download or a deletion. A package that is
-     * gone stops being read, and the essential one is opened instead.
+     * gone stops being read, and so does an essential one replaced by a newer one: the essential one is opened instead.
      */
     fun refreshShelf() {
         // Before the first reading of the shelf there is nothing to compare with.
         if (state.value.shelf.isEmpty()) return
         viewModelScope.launch {
             val found = withContext(ioDispatcher) { shelf.sources() }
-            val readingKind = state.value.shelf.getOrNull(state.value.reading)
-            val position = found.indexOfFirst { it.kind == readingKind }
+            val position = found.indexOf(sources.getOrNull(state.value.reading))
             sources = found
             mutableState.update {
                 it.copy(

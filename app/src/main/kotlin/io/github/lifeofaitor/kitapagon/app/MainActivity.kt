@@ -1,6 +1,5 @@
 package io.github.lifeofaitor.kitapagon.app
 
-import android.content.res.AssetManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -33,7 +32,6 @@ import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityViewModel
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewModel
-import io.github.lifeofaitor.kitapagon.feature.wikipedia.BundledEssentialWikipedia
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.PackageWikipediaSource
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesScreen
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesViewModel
@@ -61,7 +59,7 @@ class MainActivity : ComponentActivity() {
                         reading =
                             ReadingScreens(
                                 guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
-                                wikipedia = { onOpenPackages -> WikipediaRoute(appContainer, assets, onOpenPackages) },
+                                wikipedia = { onOpenPackages -> WikipediaRoute(appContainer, onOpenPackages) },
                                 wikipediaPackages = { WikipediaPackagesRoute(appContainer) },
                             ),
                         mesh = { MeshScreenRoute(appContainer, phoneDialer) },
@@ -178,11 +176,10 @@ private fun MeshScreenRoute(
     )
 }
 
-// The essential Wikipedia the app carries, then the packages downloaded from Kiwix (decision 0022).
+// The newest essential Wikipedia on the phone, then the packages downloaded from Kiwix (decision 0022).
 @Composable
 private fun WikipediaRoute(
     appContainer: AppContainer,
-    assets: AssetManager,
     onOpenPackages: () -> Unit,
 ) {
     WikipediaScreen(
@@ -190,7 +187,7 @@ private fun WikipediaRoute(
             viewModel {
                 WikipediaViewModel(
                     {
-                        listOf(BundledEssentialWikipedia(assets)) +
+                        listOf(appContainer.essentialWikipedias.newest().source) +
                             appContainer.wikipediaPackageStorage().installed().map(::PackageWikipediaSource)
                     },
                     Dispatchers.IO,

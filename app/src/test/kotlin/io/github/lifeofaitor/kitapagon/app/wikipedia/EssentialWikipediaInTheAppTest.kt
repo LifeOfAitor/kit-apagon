@@ -9,6 +9,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.util.Properties
 
 /** The essential Wikipedia the build puts among the assets opens in place, as the screen opens it. */
 @RunWith(AndroidJUnit4::class)
@@ -25,6 +27,15 @@ class EssentialWikipediaInTheAppTest {
             assertTrue(String(archive.content(firstAid), Charsets.UTF_8).contains("Primeros auxilios"))
             assertEquals(listOf("Hipotermia"), archive.searchTitles("hipoterm", 1).map { it.title })
         }
+    }
+
+    // An update is offered only when the signed list has an essential Wikipedia from a later day than this file says.
+    @Test
+    fun theEssentialWikipediaItCarriesSaysTheDayOfItsRelease() {
+        val properties = Properties().apply { File("wikipedia-esencial.properties").inputStream().use(::load) }
+        val release = properties.getProperty("url").substringAfterLast("/wikipedia-esencial-").removeSuffix(".zim")
+
+        BundledEssentialWikipedia(assets).open().use { archive -> assertEquals(release, archive.metadata("Date")) }
     }
 
     @Test

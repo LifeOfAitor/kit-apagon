@@ -8,7 +8,6 @@ import androidx.work.WorkManager
 import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaInstaller
 import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaStorage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.HttpDownloads
-import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListFetch
 import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListSource
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstaller
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageStorage

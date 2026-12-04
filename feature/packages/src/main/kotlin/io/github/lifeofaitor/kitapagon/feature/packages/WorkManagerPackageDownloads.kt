@@ -1,12 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
-import androidx.work.BackoffPolicy
-import androidx.work.Constraints
 import androidx.work.Data
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequest
-import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadProgress
@@ -20,25 +14,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.TimeUnit
 
-/**
- * One urgent job per package that runs only with a connection. Without quota for urgent jobs it runs
- * as a normal one instead of being lost (decision 0017).
- */
+/** One urgent job per package that runs only with a connection (decision 0017). */
 class WorkManagerPackageDownloads(
     private val workManager: WorkManager,
     private val ioDispatcher: CoroutineDispatcher,
 ) : PackageDownloads {
-    // Waits for the database of WorkManager, so it runs away from the main thread.
     override suspend fun start(target: DownloadablePackage): UUID =
         withContext(ioDispatcher) {
             val uniqueName = uniqueNameOf(target.info.id)
-            val running = workManager.getWorkInfosForUniqueWork(uniqueName).get().firstOrNull { !it.state.isFinished }
-            running?.id ?: requestFor(target)
-                .also { request ->
-                    workManager.enqueueUniqueWork(uniqueName, ExistingWorkPolicy.KEEP, request).result.get()
-                }.id
+            workManager.startUnique(uniqueName) {
+                downloadRequestOf(PackageDownloadWorker::class.java, inputOf(target), TAG, uniqueName)
+            }
         }
 
     override fun stateOf(job: UUID): Flow<DownloadState?> =
@@ -68,20 +55,8 @@ class WorkManagerPackageDownloads(
             .map { works -> works.count { it.state == WorkInfo.State.SUCCEEDED } }
             .distinctUntilChanged()
 
-    private fun requestFor(target: DownloadablePackage): OneTimeWorkRequest =
-        OneTimeWorkRequest
-            .Builder(PackageDownloadWorker::class.java)
-            .setInputData(inputOf(target))
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
-            .addTag(TAG)
-            .addTag(uniqueNameOf(target.info.id))
-            .build()
-
     companion object {
         private const val TAG = "package-download"
-        private const val BACKOFF_SECONDS = 30L
 
         internal fun uniqueNameOf(id: PackageId): String = "$TAG-${id.value}"
 

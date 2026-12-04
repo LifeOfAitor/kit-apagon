@@ -52,6 +52,7 @@ fun MyMunicipalitiesScreen(
             onAddMunicipality = onAddMunicipality,
             onCheckForUpdates = viewModel::checkForUpdates,
             onUpdate = viewModel::update,
+            onUpdateEssentialWikipedia = viewModel::updateEssentialWikipedia,
         )
     MyMunicipalitiesContent(state, actions, modifier, updates, isNetworkBlocked)
 }
@@ -65,6 +66,7 @@ internal data class MyMunicipalitiesActions(
     val onAddMunicipality: () -> Unit,
     val onCheckForUpdates: () -> Unit,
     val onUpdate: (InstalledMunicipality) -> Unit,
+    val onUpdateEssentialWikipedia: () -> Unit,
 )
 
 @Composable
@@ -89,7 +91,7 @@ internal fun MyMunicipalitiesContent(
                 onClick = actions.onAddMunicipality,
                 modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
             ) { Text(stringResource(R.string.my_municipalities_add)) }
-            MunicipalitiesBody(state.municipalities, updates, actions)
+            MunicipalitiesBody(state, updates, actions)
         }
     }
     state.pendingDeletion?.let { DeletionDialog(it, isTheOnlyMap = state.municipalities?.size == 1, actions) }
@@ -98,11 +100,11 @@ internal fun MyMunicipalitiesContent(
 // While the list is read, when there is none, and the list with the search for updates.
 @Composable
 private fun MunicipalitiesBody(
-    municipalities: List<InstalledMunicipality>?,
+    state: MyMunicipalitiesState,
     updates: UpdatesState,
     actions: MyMunicipalitiesActions,
 ) {
-    when (municipalities) {
+    when (val municipalities = state.municipalities) {
         null -> {
             Waiting(stringResource(R.string.my_municipalities_loading))
         }
@@ -113,6 +115,7 @@ private fun MunicipalitiesBody(
 
         else -> {
             UpdatesHeader(updates.check, municipalities.any(updates::hasNewerDataFor), actions.onCheckForUpdates)
+            state.essentialWikipediaUpdate?.let { EssentialWikipediaUpdateRow(it, actions.onUpdateEssentialWikipedia) }
             Municipalities(municipalities, updates, actions)
         }
     }

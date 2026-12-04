@@ -56,7 +56,7 @@ class NetworkBlockedWarningTest {
         composeRule.setContent {
             MyMunicipalitiesContent(
                 MyMunicipalitiesState(municipalities = emptyList()),
-                MyMunicipalitiesActions({}, {}, {}, {}, {}, {}, {}),
+                MyMunicipalitiesActions({}, {}, {}, {}, {}, {}, {}, {}),
                 isNetworkBlocked = true,
             )
         }

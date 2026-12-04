@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
+import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadableEssential
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadablePackage
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityMatch
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
@@ -47,3 +48,30 @@ internal class FakePackageDownloads : PackageDownloads {
         states.getValue(checkNotNull(lastJob)).value = state
     }
 }
+
+/** The essential Wikipedia downloads, which only change state when a test says so. */
+internal class FakeEssentialWikipediaDownloads : EssentialWikipediaDownloads {
+    val started = mutableListOf<DownloadableEssential>()
+    private val states = mutableMapOf<UUID, MutableStateFlow<DownloadState?>>()
+    private var lastJob: UUID? = null
+
+    override suspend fun start(target: DownloadableEssential): UUID {
+        started += target
+        return UUID.randomUUID().also { job ->
+            states[job] = MutableStateFlow(DownloadState.Waiting)
+            lastJob = job
+        }
+    }
+
+    override fun stateOf(job: UUID): Flow<DownloadState?> = states.getValue(job)
+
+    fun moveLastJobTo(state: DownloadState) {
+        states.getValue(checkNotNull(lastJob)).value = state
+    }
+}
+
+/** A phone whose essential Wikipedia is from [generatedOnThePhone], and nothing downloaded from the list. */
+internal fun essentialWikipediaSources(
+    generatedOnThePhone: String? = "2026-12-03",
+    downloads: EssentialWikipediaDownloads = FakeEssentialWikipediaDownloads(),
+) = EssentialWikipediaUpdateSources({ generatedOnThePhone }, downloads)

@@ -12,22 +12,24 @@ import java.util.UUID
 
 /**
  * The notification of a download while it runs as a foreground service, up to Android 11
- * (decision 0017). It shows the progress and lets the person cancel it.
+ * (decision 0017). It shows the progress and lets the person cancel it. Each kind of download has its own
+ * [notificationId], so a map and the essential Wikipedia downloaded at once do not share one.
  */
 internal class DownloadNotifications(
     private val context: Context,
 ) {
     fun foregroundInfo(
-        municipalityName: String,
+        title: String,
         workId: UUID,
         percent: Int?,
+        notificationId: Int = MAP_NOTIFICATION_ID,
     ): ForegroundInfo {
         createChannel()
         val notification =
             NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_package_download)
-                .setContentTitle(context.getString(R.string.download_notification_title, municipalityName))
+                .setContentTitle(title)
                 .setProgress(FULL_PERCENT, percent ?: 0, percent == null)
                 .setOngoing(true)
                 .setSilent(true)
@@ -38,9 +40,9 @@ internal class DownloadNotifications(
                 ).build()
         // The type of the service exists from Android 10; before it, the service has no type.
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            ForegroundInfo(notificationId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
-            ForegroundInfo(NOTIFICATION_ID, notification)
+            ForegroundInfo(notificationId, notification)
         }
     }
 
@@ -53,9 +55,10 @@ internal class DownloadNotifications(
         )
     }
 
-    private companion object {
-        const val CHANNEL_ID = "package-downloads"
-        const val NOTIFICATION_ID = 17
-        const val FULL_PERCENT = 100
+    companion object {
+        const val MAP_NOTIFICATION_ID = 17
+        const val ESSENTIAL_WIKIPEDIA_NOTIFICATION_ID = 18
+        private const val CHANNEL_ID = "package-downloads"
+        private const val FULL_PERCENT = 100
     }
 }

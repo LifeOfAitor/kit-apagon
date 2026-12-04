@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadProgress
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
+import io.github.lifeofaitor.kitapagon.core.packageformat.essentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.municipalityList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -141,6 +142,42 @@ class MyMunicipalitiesContentTest {
         composeRule.onNodeWithText("Comprueba que tienes conexión", substring = true).assertIsDisplayed()
     }
 
+    @Test
+    fun offersANewerEssentialWikipediaWithItsDateAndSize() {
+        show(MyMunicipalitiesState(municipalities = listOf(irun), essentialWikipediaUpdate = januaryEssential()))
+
+        composeRule
+            .onNodeWithText("Hay una Wikipedia esencial más reciente, del 2 de enero de 2027 (4,3 MB).")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Actualizar").performClick()
+        assertEquals(listOf("update the essential Wikipedia"), requested)
+    }
+
+    @Test
+    fun saysWhenTheNewerEssentialWikipediaIsReadyToRead() {
+        val installed = januaryEssential(DownloadState.Installed)
+
+        show(MyMunicipalitiesState(municipalities = listOf(irun), essentialWikipediaUpdate = installed))
+
+        composeRule
+            .onNodeWithText("Wikipedia esencial actualizada: ya puedes leer la del 2 de enero de 2027.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun aFailedDownloadOfTheEssentialWikipediaSaysWhyAndCanBeTriedAgain() {
+        val damaged = januaryEssential(DownloadState.Failed(DownloadProblem.DAMAGED))
+
+        show(MyMunicipalitiesState(municipalities = listOf(irun), essentialWikipediaUpdate = damaged))
+
+        composeRule.onNodeWithText("La Wikipedia esencial ha llegado dañada", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Actualizar").performClick()
+        assertEquals(listOf("update the essential Wikipedia"), requested)
+    }
+
+    private fun januaryEssential(download: DownloadState? = null) =
+        EssentialWikipediaUpdate(essentialWikipedia(generatedOn = "2027-01-02"), download)
+
     private fun checkedOn(dataVersion: String) = UpdateCheck.Checked(municipalityList().copy(dataVersion = dataVersion))
 
     private fun show(
@@ -158,6 +195,7 @@ class MyMunicipalitiesContentTest {
                     onAddMunicipality = { requested += "add" },
                     onCheckForUpdates = { requested += "check" },
                     onUpdate = { requested += "update ${it.id}" },
+                    onUpdateEssentialWikipedia = { requested += "update the essential Wikipedia" },
                 ),
                 updates = updates,
             )

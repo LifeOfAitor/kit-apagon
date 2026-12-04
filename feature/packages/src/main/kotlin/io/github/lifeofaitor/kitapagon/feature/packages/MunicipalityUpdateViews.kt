@@ -97,14 +97,14 @@ private fun UpdateDownload(
 }
 
 @Composable
-private fun runningText(running: DownloadState.Running): String =
+internal fun runningText(running: DownloadState.Running): String =
     running.progress?.let {
         stringResource(R.string.choose_downloading, spanishSizeOf(it.downloadedBytes), spanishSizeOf(it.totalBytes))
     }
         ?: stringResource(R.string.choose_downloading_starting)
 
 @Composable
-private fun UpdateOffer(
+internal fun UpdateOffer(
     text: String,
     onUpdate: () -> Unit,
 ) {

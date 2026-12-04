@@ -1,6 +1,7 @@
 # 0022. Wikipedia sin conexión dentro de la app
 
-Fecha: 2026-12-02. Estado: Aceptada.
+Fecha: 2026-12-02. Estado: Aceptada. Los paquetes opcionales de Kiwix (puntos 4, 5 y 6, y la parte del punto 9
+sobre Kiwix) quedaron sin efecto el 2026-12-04 por la decisión 0023: la app solo trae la Wikipedia esencial.
 
 ## Contexto
 

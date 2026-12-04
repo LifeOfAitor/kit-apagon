@@ -6,15 +6,11 @@ import io.github.lifeofaitor.kitapagon.core.documents.EssentialWikipediaList
 import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.GzipBytes
 import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
-import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixCollection
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListResult
-import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
-import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
 import io.github.lifeofaitor.kitapagon.core.zim.FileZimSource
 import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
-import io.github.lifeofaitor.kitapagon.core.zim.ZimEntry
 import io.github.lifeofaitor.kitapagon.core.zim.ZimFormatException
 import io.github.lifeofaitor.kitapagon.core.zim.ZstdDecompressor
 import io.github.lifeofaitor.kitapagon.core.zim.readAtMost
@@ -22,16 +18,14 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 
-/** The commands of the Wikipedia of the app in the monthly publication (decision 0022). */
+/** The commands of the essential Wikipedia in the monthly publication (decisions 0022 and 0023). */
 class WikipediaCommands(
     private val print: (String) -> Unit,
-    private val kiwix: KiwixDownloads,
 ) {
     fun run(command: GeneratorCommand.WikipediaCommand) =
         when (command) {
             is GeneratorCommand.EssentialTitles -> essentialTitles(command)
             is GeneratorCommand.CheckEssential -> checkEssential(command)
-            is GeneratorCommand.KiwixCollections -> kiwixCollections(command)
             is GeneratorCommand.PreviousWikipedia -> previousWikipedia(command)
         }
 
@@ -61,25 +55,13 @@ class WikipediaCommands(
         print("articles: ${titles.size}\nsize: $size")
     }
 
-    fun kiwixCollections(command: GeneratorCommand.KiwixCollections) {
-        val listing = kiwix.text(KiwixCatalogue.LISTING_ADDRESS)
-        val files = KiwixCatalogue.latestOf(listing)
-        val collections = files.map { it.toCollection(kiwix) }
-        command.output.writeText(WikipediaIndexJson.write(WikipediaIndex(null, collections)).toString())
-        print("collections: ${collections.size}")
-        KiwixCatalogue.unknownTopicsOf(listing).takeIf { it.isNotEmpty() }?.let { print("unknown topics: $it") }
-    }
-
     /**
      * Throws IllegalStateException when the list is not the one the project signed. An essential file that is
      * missing or does not match the list is left out and said: the maps are published anyway.
      */
     fun previousWikipedia(command: GeneratorCommand.PreviousWikipedia) {
-        val wikipedia = signedListIn(command.release, command.publicKey).wikipedia
-        val collections = wikipedia?.collections.orEmpty()
-        command.collections.writeText(WikipediaIndexJson.write(WikipediaIndex(null, collections)).toString())
-        val lines = listOf("collections: ${collections.size}") + essentialLinesOf(wikipedia?.essential, command.release)
-        print(lines.joinToString("\n"))
+        val essential = signedListIn(command.release, command.publicKey).wikipedia?.essential
+        print(essentialLinesOf(essential, command.release).joinToString("\n"))
     }
 
     private fun signedListIn(
@@ -133,17 +115,6 @@ class WikipediaCommands(
             false
         }
 
-    private fun KiwixFile.toCollection(kiwix: KiwixDownloads): KiwixCollection {
-        val sha256 =
-            kiwix
-                .text("$url.sha256")
-                .trim()
-                .substringBefore(' ')
-                .lowercase()
-        require(Regex("^[0-9a-f]{64}$").matches(sha256)) { "Kiwix gives no valid SHA-256 for $url" }
-        return collection(kiwix.size(url), sha256)
-    }
-
     private companion object {
         const val HTML = "text/html"
 
@@ -171,63 +142,4 @@ object JvmZstd : ZstdDecompressor {
         } catch (expectedForBrokenFrames: ZstdException) {
             null
         }
-}
-
-/** The two things the publication asks Kiwix; the tests give fixed answers. */
-interface KiwixDownloads {
-    fun text(url: String): String
-
-    /** The size of the file at [url], following the redirects to the mirror. */
-    fun size(url: String): Long
-}
-
-/** Reads the answer as text from Kiwix and asks for sizes without downloading. */
-class HttpKiwixDownloads : KiwixDownloads {
-    private val client =
-        java.net.http.HttpClient
-            .newBuilder()
-            .followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
-            .build()
-
-    override fun text(url: String): String =
-        client
-            .send(
-                request(url, "GET"),
-                java.net.http.HttpResponse.BodyHandlers
-                    .ofString(),
-            ).let { response ->
-                check(response.statusCode() == OK) { "Kiwix answered ${response.statusCode()} for $url" }
-                response.body()
-            }
-
-    override fun size(url: String): Long {
-        val response =
-            client.send(
-                request(url, "HEAD"),
-                java.net.http.HttpResponse.BodyHandlers
-                    .discarding(),
-            )
-        check(response.statusCode() == OK) { "Kiwix answered ${response.statusCode()} for $url" }
-        return response.headers().firstValueAsLong("content-length").orElseThrow()
-    }
-
-    private fun request(
-        url: String,
-        method: String,
-    ): java.net.http.HttpRequest =
-        java.net.http.HttpRequest
-            .newBuilder(java.net.URI(url))
-            .method(
-                method,
-                java.net.http.HttpRequest.BodyPublishers
-                    .noBody(),
-            ).header("User-Agent", USER_AGENT)
-            .build()
-
-    private companion object {
-        const val OK = 200
-
-        // No contact details: Kiwix serves files to anyone and asks for nothing more.
-        const val USER_AGENT = "KitApagon-publicacion"
-    }
 }

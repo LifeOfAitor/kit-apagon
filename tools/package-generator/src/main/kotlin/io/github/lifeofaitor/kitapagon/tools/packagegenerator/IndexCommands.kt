@@ -3,12 +3,9 @@ package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 import io.github.lifeofaitor.kitapagon.core.packageformat.AddressTemplates
 import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
-import io.github.lifeofaitor.kitapagon.core.packageformat.KiwixCollection
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.PublishedFile
 import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndex
-import io.github.lifeofaitor.kitapagon.core.packageformat.WikipediaIndexJson
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermission
@@ -53,7 +50,6 @@ class IndexCommands(
                 ?.essential
                 ?.file
                 ?.name ?: "none"}",
-            "collections: ${list.wikipedia?.collections.orEmpty().size}",
         ).joinToString("\n")
 
     private fun partTextsIn(directory: File): List<String> =
@@ -108,11 +104,8 @@ object WikipediaIndexOf {
     private val DATE = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
     /** Throws IllegalArgumentException when the essential file comes without its date or its articles. */
-    fun inputs(inputs: GeneratorCommand.WikipediaInputs): WikipediaIndex? {
-        val essential = inputs.essential?.let { essentialOf(it, inputs.essentialDate, inputs.essentialArticles) }
-        val collections = inputs.collections?.let(::collectionsOf)
-        return if (essential == null && collections == null) null else WikipediaIndex(essential, collections.orEmpty())
-    }
+    fun inputs(inputs: GeneratorCommand.WikipediaInputs): WikipediaIndex? =
+        inputs.essential?.let { WikipediaIndex(essentialOf(it, inputs.essentialDate, inputs.essentialArticles)) }
 
     private fun essentialOf(
         file: File,
@@ -124,9 +117,4 @@ object WikipediaIndexOf {
         require(PublishedFile.isValidName(file.name)) { "Not a name for a published file: ${file.name}" }
         return EssentialWikipedia(PublishedFile(file.name, file.length(), file.sha256()), date, articles)
     }
-
-    private fun collectionsOf(file: File): List<KiwixCollection> =
-        requireNotNull(WikipediaIndexJson.parseOrNull(Json.parseToJsonElement(file.readText()))) {
-            "$file is not a list of collections written by kiwix-collections."
-        }.collections
 }

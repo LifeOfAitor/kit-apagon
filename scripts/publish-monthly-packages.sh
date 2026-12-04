@@ -8,9 +8,9 @@
 #      and compares the municipalities with the official list of the INE.
 #   4. Province by province: cuts the map from the Protomaps build of the day, builds the tar and
 #      publishes it as a prerelease, then deletes it from the disk.
-#   5. Prepares the Wikipedia of the index (decision 0022): generates the essential Wikipedia with
-#      mwoffliner and checks it with the reader of the app, and lists the optional packages of Kiwix.
-#      What cannot be prepared is taken from the last published version.
+#   5. Prepares the Wikipedia of the index (decisions 0022 and 0023): generates the essential Wikipedia
+#      with mwoffliner and checks it with the reader of the app. If it cannot be generated, the one of the
+#      last published version is used.
 #   6. Signs the index, checking it with the public key of the app.
 #   7. Publishes the index: a commit in the data repository, a draft release with the signed list of
 #      municipalities, its signature, the details of each province (decision 0017) and the essential
@@ -192,12 +192,11 @@ publish_province() {
     rm -rf "$output_directory" "${work_directory}/source.pmtiles"
 }
 
-# The Wikipedia of the index never stops the maps (decision 0022). Sets essential_file, essential_date,
-# essential_articles and collections_file, empty for what there is none of, and writes the lines of the
-# notes to wikipedia.md.
+# The Wikipedia of the index never stops the maps (decision 0022). Sets essential_file, essential_date and
+# essential_articles, empty when there is none, and writes the lines of the notes to wikipedia.md.
 prepare_wikipedia() {
     local directory="${work_directory}/wikipedia"
-    local check_output kiwix_output
+    local check_output
     mkdir -p "$directory"
     if check_output="$(generate_essential_wikipedia "$generator" "$essential_list" "$data_version" "$directory")"; then
         essential_file="${directory}/wikipedia-esencial-${data_version}.zim"
@@ -207,14 +206,6 @@ prepare_wikipedia() {
     else
         echo "The essential Wikipedia could not be generated: using the one of the last version." >&2
         use_last_essential
-    fi
-    if kiwix_output="$("$generator" kiwix-collections --output "${directory}/colecciones.json")"; then
-        echo "$kiwix_output"
-        collections_file="${directory}/colecciones.json"
-        note "- Paquetes de Kiwix: $(value_of collections "$kiwix_output") colecciones, revisadas el ${data_version}."
-    else
-        echo "The catalogue of Kiwix could not be read: using the packages of the last version." >&2
-        use_last_collections
     fi
     [[ -z "$essential_file" ]] \
         || note "- Los artículos son de la Wikipedia en español y de sus autores, con licencia CC BY-SA 4.0."
@@ -230,7 +221,7 @@ last_wikipedia() {
     if [[ ! -f "${directory}.txt" ]]; then
         download_last_version "$DATA_REPOSITORY" "$directory" > /dev/null \
             && "$generator" previous-wikipedia --release "$directory" --public-key "$public_key_file" \
-                --collections "${directory}-colecciones.json" > "${directory}.txt" \
+                > "${directory}.txt" \
             || { rm -f "${directory}.txt"; return 1; }
     fi
     cat "${directory}.txt"
@@ -248,15 +239,6 @@ use_last_essential() {
     fi
 }
 
-use_last_collections() {
-    if last_wikipedia > /dev/null; then
-        collections_file="${work_directory}/wikipedia/anterior-colecciones.json"
-        note "- Paquetes de Kiwix: no se pudo leer su catálogo; se mantienen los de la versión anterior."
-    else
-        note "- Paquetes de Kiwix: no se pudo leer su catálogo ni recuperar los anteriores; este mes no hay."
-    fi
-}
-
 sign_index() {
     "$generator" sign-index --parts "${work_directory}/parts" --public-key "$public_key_file" \
         --output "${work_directory}/published" \
@@ -264,8 +246,7 @@ sign_index() {
         --bundle-address "https://github.com/${DATA_REPOSITORY}/releases/download/{data_version}-ES-{province}/{file}" \
         ${essential_file:+--essential "$essential_file"} \
         ${essential_file:+--essential-date "$essential_date"} \
-        ${essential_file:+--essential-articles "$essential_articles"} \
-        ${collections_file:+--collections "$collections_file"}
+        ${essential_file:+--essential-articles "$essential_articles"}
 }
 
 # The commit gives the release its own date, so that GitHub orders the versions, and keeps the
@@ -369,7 +350,6 @@ main() {
     essential_file=""
     essential_date=""
     essential_articles=""
-    collections_file=""
     mkdir -p "${work_directory}/parts" "${work_directory}/published"
     step "Version ${data_version} of ${DATA_REPOSITORY}"
     clean_leftovers

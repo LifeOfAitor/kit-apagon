@@ -191,18 +191,13 @@ case "$command" in
     check-essential)
         [[ "${FAKE_ESSENTIAL_INCOMPLETE:-false}" == "true" ]] && { echo "The essential misses 1 articles" >&2; exit 1; }
         printf 'articles: 199\nsize: 4256998\n' ;;
-    kiwix-collections)
-        [[ "${FAKE_KIWIX_FAILS:-false}" == "true" ]] && { echo "Kiwix answered 503" >&2; exit 1; }
-        echo '{"collections":[{},{}]}' > "$(option output "${arguments[@]}")"
-        echo "collections: 2" ;;
     previous-wikipedia)
         release="$(option release "${arguments[@]}")"
-        echo '{"collections":[{}]}' > "$(option collections "${arguments[@]}")"
         if [[ -f "${release}/wikipedia-esencial-2026-11-02.zim" ]]; then
-            printf 'collections: 1\nessential: %s\nessential date: 2026-11-02\nessential articles: 198\n' \
+            printf 'essential: %s\nessential date: 2026-11-02\nessential articles: 198\n' \
                 "${release}/wikipedia-esencial-2026-11-02.zim"
         else
-            printf 'collections: 1\nessential: none\n'
+            printf 'essential: none\n'
         fi ;;
 esac
 EOF
@@ -324,11 +319,12 @@ check "it checks the file with the reader of the app before signing the index" \
 check "it removes the container after the generation" \
     test "$(grep -n -F "docker rm --force kit-apagon-esencial-${VERSION}" "$log" | tail -n 1 | cut -d: -f1)" \
     -gt "$(line_of "$log" "docker start --attach kit-apagon-esencial-${VERSION}")"
-check "the index carries the essential Wikipedia of the day and the packages of Kiwix" \
-    grep -q -- "generator sign-index .* --essential .*/wikipedia-esencial-${VERSION}.zim --essential-date ${VERSION} --essential-articles 199 --collections .*/wikipedia/colecciones.json" "$log"
+check "the index carries the essential Wikipedia of the day" \
+    grep -q -- "generator sign-index .* --essential .*/wikipedia-esencial-${VERSION}.zim --essential-date ${VERSION} --essential-articles 199" "$log"
+check "the index no longer lists the packages of Kiwix" bash -c "! grep -q -E -- 'kiwix-collections|--collections ' '$log'"
 check "the index release carries the essential Wikipedia" grep -q -- "/wikipedia-esencial-${VERSION}.zim" <<< "$index_release"
 check "the summary says what the Wikipedia has and credits its authors" \
-    bash -c "grep -q 'generada el ${VERSION}, con 199 artículos' '${full}/summary.md' && grep -q 'Paquetes de Kiwix: 2 colecciones' '${full}/summary.md' && grep -q 'CC BY-SA 4.0' '${full}/summary.md'"
+    bash -c "grep -q 'generada el ${VERSION}, con 199 artículos' '${full}/summary.md' && grep -q 'CC BY-SA 4.0' '${full}/summary.md'"
 check "a month that prepares its own Wikipedia does not download the last version" bash -c "! grep -q 'gh release view' '$log'"
 check "a new essential Wikipedia is kept in a prerelease of its own once the version is published" \
     test "$(line_of "$log" "gh release create wikipedia-esencial-${VERSION} --repo LifeOfAitor/kit-apagon-datos --prerelease")" \
@@ -407,15 +403,10 @@ check "without a last essential Wikipedia the index goes without one" \
     bash -c "[[ $exit_code -eq 0 ]] && ! grep -q -- '--essential ' '${first}/calls.log' && grep -q 'gh release edit ${VERSION} ' '${first}/calls.log'"
 check "the summary says that the app uses the one it carries" grep -q "la app usa la que trae dentro" "${first}/summary.md"
 
-kiwix_down="${working_directory}/kiwix-down"
-exit_code="$(run_script "$kiwix_down" PUBLISH_INDEX=true FAKE_KIWIX_FAILS=true)"
-check "when Kiwix does not answer, the packages of the last version are kept" \
-    bash -c "[[ $exit_code -eq 0 ]] && grep -q -- '--essential .*/wikipedia-esencial-${VERSION}.zim .* --collections .*/anterior-colecciones.json' '${kiwix_down}/calls.log'"
-
 all_down="${working_directory}/all-down"
-exit_code="$(run_script "$all_down" PUBLISH_INDEX=true FAKE_DOCKER_FAILS=true FAKE_KIWIX_FAILS=true FAKE_LAST_VERSION_FAILS=true)"
+exit_code="$(run_script "$all_down" PUBLISH_INDEX=true FAKE_DOCKER_FAILS=true FAKE_LAST_VERSION_FAILS=true)"
 check "with no Wikipedia at all the maps are still published" \
-    bash -c "[[ $exit_code -eq 0 ]] && ! grep -q -E -- '--essential |--collections ' '${all_down}/calls.log' && grep -q 'gh release edit ${VERSION} ' '${all_down}/calls.log'"
+    bash -c "[[ $exit_code -eq 0 ]] && ! grep -q -- '--essential ' '${all_down}/calls.log' && grep -q 'gh release edit ${VERSION} ' '${all_down}/calls.log'"
 
 # Overpass is a help, not a requirement.
 busy="${working_directory}/busy"

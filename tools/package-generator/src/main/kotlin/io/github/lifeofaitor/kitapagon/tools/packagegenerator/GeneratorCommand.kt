@@ -54,14 +54,13 @@ sealed interface GeneratorCommand {
     }
 
     /**
-     * The Wikipedia of the index (decision 0022): the essential file, published with the index, with the day it
-     * was generated and its number of articles, and the optional packages written by kiwix-collections.
+     * The Wikipedia of the index (decisions 0022 and 0023): the essential file, published with the index, with the
+     * day it was generated and its number of articles.
      */
     data class WikipediaInputs(
         val essential: File? = null,
         val essentialDate: String? = null,
         val essentialArticles: Int? = null,
-        val collections: File? = null,
     )
 
     /** The commands of the Wikipedia of the app (decision 0022), run by WikipediaCommands. */
@@ -79,19 +78,13 @@ sealed interface GeneratorCommand {
         val titles: File,
     ) : WikipediaCommand
 
-    /** Writes the optional packages of Kiwix with their size and SHA-256, asking Kiwix. */
-    data class KiwixCollections(
-        val output: File,
-    ) : WikipediaCommand
-
     /**
      * Reads the Wikipedia of the last published version, for a month that cannot prepare its own: [release]
-     * holds its signed list and, if it had one, its essential file. Writes its collections to [collections].
+     * holds its signed list and, if it had one, its essential file.
      */
     data class PreviousWikipedia(
         val release: File,
         val publicKey: File,
-        val collections: File,
     ) : WikipediaCommand
 
     /** Creates the key pair of the index, once, in two files of [output]. */
@@ -153,12 +146,10 @@ sealed interface GeneratorCommand {
               sign-index --parts DIRECTORY --public-key FILE --output DIRECTORY
                          --details-address URL --bundle-address URL
                          [--essential FILE --essential-date YYYY-MM-DD --essential-articles N]
-                         [--collections FILE]
                          (private key in the variable ${SignIndex.SIGNING_KEY_VARIABLE})
               essential-titles --list docs/wikipedia-esencial.md --output FILE
               check-essential --zim FILE --titles FILE
-              kiwix-collections --output FILE
-              previous-wikipedia --release DIRECTORY --public-key FILE --collections FILE
+              previous-wikipedia --release DIRECTORY --public-key FILE
               new-signing-key --output DIRECTORY
               official-municipalities --spreadsheet 26codmun.xlsx --output FILE
               check-municipalities --boundaries FILE --official FILE --report FILE [--provinces 01,20,48]
@@ -202,7 +193,6 @@ sealed interface GeneratorCommand {
                 essential = options.optional("essential")?.let(::File),
                 essentialDate = options.optional("essential-date"),
                 essentialArticles = options.optional("essential-articles")?.toIntOrNull(),
-                collections = options.optional("collections")?.let(::File),
             )
 
         // The only command with positional arguments, kept as scripts/install-test-package.sh calls it.
@@ -243,7 +233,7 @@ sealed interface GeneratorCommand {
                 "sign-index" to
                     Specification(
                         setOf("parts", "public-key", "output", "details-address", "bundle-address"),
-                        setOf("essential", "essential-date", "essential-articles", "collections"),
+                        setOf("essential", "essential-date", "essential-articles"),
                     ) {
                         SignIndex(
                             parts = it.file("parts"),
@@ -258,10 +248,9 @@ sealed interface GeneratorCommand {
                     Specification(setOf("list", "output")) { EssentialTitles(it.file("list"), it.file("output")) },
                 "check-essential" to
                     Specification(setOf("zim", "titles")) { CheckEssential(it.file("zim"), it.file("titles")) },
-                "kiwix-collections" to Specification(setOf("output")) { KiwixCollections(it.file("output")) },
                 "previous-wikipedia" to
-                    Specification(setOf("release", "public-key", "collections")) {
-                        PreviousWikipedia(it.file("release"), it.file("public-key"), it.file("collections"))
+                    Specification(setOf("release", "public-key")) {
+                        PreviousWikipedia(it.file("release"), it.file("public-key"))
                     },
                 "new-signing-key" to Specification(setOf("output")) { NewSigningKey(it.file("output")) },
                 "official-municipalities" to

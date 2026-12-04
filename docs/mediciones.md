@@ -139,3 +139,36 @@ Mensajes cerca, su servicio y Bouncy Castle.
 
 El archivo de Bouncy Castle ocupa 7,3 MB, pero R8 solo deja en la app las clases de Ed25519 y X25519 que se
 usan, como preveía la decisión 0021.
+
+## 2026-12-04: Wikipedia esencial y Medicina (decisiones 0022 y 0023)
+
+Versión de publicación (R8 activado), APK de arm64-v8a firmado solo para la prueba con la clave de depuración
+local. Para los tiempos se compiló una copia con registros temporales (abrir el archivo, cada búsqueda, cada
+recurso que pide la vista de lectura y la carga completa de la página), que no está en el repositorio. Tres
+pasadas por Wikipedia, cerrando la app antes de cada una: abrirla, buscar "Hipot" letra a letra y abrir
+"Hipotermia". La memoria se midió con `adb shell dumpsys meminfo` después de cada paso. Durante las pasadas se
+descargaba en segundo plano otro paquete, así que los tiempos son, si acaso, algo peores de lo normal.
+
+| Medida | Wikipedia esencial (4,3 MB, 199 artículos) | Medicina sin imágenes de Kiwix (171 MB) |
+|---|---|---|
+| Abrir el archivo y preparar el índice | 63-84 ms | 39-49 ms |
+| Buscar por título, la búsqueda más lenta | 6 ms | 35 ms (la primera, que carga la lista de títulos) |
+| Abrir un artículo hasta que la página termina de cargar | 119-133 ms | 117-133 ms |
+| Memoria con la pantalla abierta | 104-119 MB (PSS), 66 MB gráficos | 72-103 MB |
+| Memoria leyendo un artículo | 152-156 MB, 18 MB nativa | 121-140 MB |
+
+| APK de publicación | Tamaño | El 2026-12-01 |
+|---|---|---|
+| arm64-v8a | 20 652 299 bytes | 15 714 108 bytes |
+| armeabi-v7a | 17 127 779 bytes | 12 296 730 bytes |
+
+Conclusiones:
+
+- La Wikipedia se lee con soltura: todo responde en menos de un séptimo de segundo, también con un archivo 40 veces
+  mayor que la esencial.
+- Leer un artículo añade unos 35-50 MB, casi todo del WebView. Queda por debajo de los 230 MB del mapa, que sigue
+  siendo el riesgo de memoria de la app.
+- El APK crece unos 4,9 MB desde el 2026-12-01: 4,3 MB son la propia Wikipedia esencial, y el resto el lector, el
+  descompresor zstd y lo añadido desde entonces.
+- No se llegó a medir toda la Wikipedia en español (13,3 GB): durante su descarga el propietario decidió quedarse
+  solo con la esencial (decisión 0023).

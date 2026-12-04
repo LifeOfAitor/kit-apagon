@@ -56,7 +56,25 @@ class NetworkBlockedWarningTest {
         composeRule.setContent {
             MyMunicipalitiesContent(
                 MyMunicipalitiesState(municipalities = emptyList()),
-                MyMunicipalitiesActions({}, {}, {}, {}, {}, {}, {}, {}),
+                MyMunicipalitiesActions({}, {}, {}, {}, {}),
+                isNetworkBlocked = true,
+            )
+        }
+
+        composeRule
+            .onNodeWithText(
+                "El móvil tiene bloqueada la red para Kit Apagón",
+                substring = true,
+            ).assertIsDisplayed()
+    }
+
+    @Test
+    fun theUpdatesAlsoSayIt() {
+        composeRule.setContent {
+            UpdatesContent(
+                UpdatesScreenState(municipalities = emptyList()),
+                UpdatesState(),
+                UpdatesActions({}, {}, {}),
                 isNetworkBlocked = true,
             )
         }

@@ -21,6 +21,18 @@ class HomeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    // The screens the home screen asked to open, in order.
+    private val opened = mutableListOf<String>()
+    private val navigation =
+        HomeNavigation(
+            onOpenMap = { opened += "map" },
+            onOpenGuide = { opened += "guide" },
+            onOpenMesh = { opened += "mesh" },
+            onOpenWikipedia = { opened += "wikipedia" },
+            onOpenUpdates = { opened += "updates" },
+            onOpenAbout = { opened += "about" },
+        )
+
     @Test
     fun showsTheAppNameAsAHeading() {
         showHomeScreen(isDialerUnavailable = false)
@@ -54,48 +66,43 @@ class HomeScreenTest {
 
     @Test
     fun theMapButtonOpensTheMap() {
-        var mapRequests = 0
-        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenMap = { mapRequests++ }))
+        showHomeScreen(isDialerUnavailable = false)
 
         composeRule.onNodeWithText("Ver el mapa").assertHasClickAction().performClick()
 
-        assertEquals(1, mapRequests)
+        assertEquals(listOf("map"), opened)
     }
 
     @Test
     fun theLegalNoticesAndThePrivacyPolicyAreOneTouchAway() {
-        var aboutRequests = 0
-        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenAbout = { aboutRequests++ }))
+        showHomeScreen(isDialerUnavailable = false)
 
         composeRule.onNodeWithText("Acerca de").assertHasClickAction().performClick()
 
-        assertEquals(1, aboutRequests)
+        assertEquals(listOf("about"), opened)
     }
 
     @Test
     fun theGuideButtonOpensTheGuide() {
-        var guideRequests = 0
-        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenGuide = { guideRequests++ }))
+        showHomeScreen(isDialerUnavailable = false)
 
         composeRule.onNodeWithText("Guía: qué hacer en un apagón").assertHasClickAction().performClick()
 
-        assertEquals(1, guideRequests)
+        assertEquals(listOf("guide"), opened)
     }
 
     @Test
     fun theMeshButtonOpensMessagesNearby() {
-        var meshRequests = 0
-        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenMesh = { meshRequests++ }))
+        showHomeScreen(isDialerUnavailable = false)
 
         composeRule.onNodeWithText("Mensajes cerca").assertHasClickAction().performClick()
 
-        assertEquals(1, meshRequests)
+        assertEquals(listOf("mesh"), opened)
     }
 
     @Test
     fun theWikipediaButtonOpensTheEssentialWikipedia() {
-        var wikipediaRequests = 0
-        showHomeScreen(isDialerUnavailable = false, navigation = navigation(onOpenWikipedia = { wikipediaRequests++ }))
+        showHomeScreen(isDialerUnavailable = false)
 
         composeRule
             .onNodeWithText("Wikipedia esencial")
@@ -103,13 +110,23 @@ class HomeScreenTest {
             .assertHasClickAction()
             .performClick()
 
-        assertEquals(1, wikipediaRequests)
+        assertEquals(listOf("wikipedia"), opened)
     }
 
-    private fun showHomeScreen(
-        isDialerUnavailable: Boolean,
-        navigation: HomeNavigation = navigation(),
-    ) {
+    @Test
+    fun theUpdatesComeAfterEverythingThatWorksWithoutAConnection() {
+        showHomeScreen(isDialerUnavailable = false)
+
+        composeRule
+            .onNodeWithText("Actualizar mapas y Wikipedia")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
+
+        assertEquals(listOf("updates"), opened)
+    }
+
+    private fun showHomeScreen(isDialerUnavailable: Boolean) {
         composeRule.setContent {
             HomeScreen(
                 isDialerUnavailable = isDialerUnavailable,
@@ -118,14 +135,6 @@ class HomeScreenTest {
             )
         }
     }
-
-    private fun navigation(
-        onOpenMap: () -> Unit = {},
-        onOpenGuide: () -> Unit = {},
-        onOpenMesh: () -> Unit = {},
-        onOpenWikipedia: () -> Unit = {},
-        onOpenAbout: () -> Unit = {},
-    ) = HomeNavigation(onOpenMap, onOpenGuide, onOpenMesh, onOpenWikipedia, onOpenAbout)
 
     private companion object {
         const val DIALER_UNAVAILABLE_MESSAGE = "no puede abrir el teléfono"

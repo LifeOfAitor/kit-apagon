@@ -22,6 +22,7 @@ import io.github.lifeofaitor.kitapagon.app.navigation.MapNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MunicipalityScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
+import io.github.lifeofaitor.kitapagon.app.navigation.SupportScreens
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideTexts
@@ -32,6 +33,8 @@ import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityViewModel
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewModel
+import io.github.lifeofaitor.kitapagon.feature.packages.UpdatesScreen
+import io.github.lifeofaitor.kitapagon.feature.packages.UpdatesViewModel
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.PackageWikipediaSource
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesScreen
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesViewModel
@@ -45,30 +48,33 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val appContainer = (application as KitApagonApplication).container
         val phoneDialer = PhoneDialer(activityContext = this)
-        setContent {
-            KitApagonTheme {
-                KitApagonNavigation(
-                    AppScreens(
-                        home = { navigation -> HomeRoute(phoneDialer, navigation) },
-                        map = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
-                        municipalities =
-                            MunicipalityScreens(
-                                choose = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
-                                mine = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
-                            ),
-                        reading =
-                            ReadingScreens(
-                                guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
-                                wikipedia = { onOpenPackages -> WikipediaRoute(appContainer, onOpenPackages) },
-                                wikipediaPackages = { WikipediaPackagesRoute(appContainer) },
-                            ),
-                        mesh = { MeshScreenRoute(appContainer, phoneDialer) },
-                        about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
-                    ),
-                )
-            }
-        }
+        setContent { KitApagonTheme { KitApagonNavigation(appScreens(appContainer, phoneDialer)) } }
     }
+
+    private fun appScreens(
+        appContainer: AppContainer,
+        phoneDialer: PhoneDialer,
+    ) = AppScreens(
+        home = { navigation -> HomeRoute(phoneDialer, navigation) },
+        map = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
+        municipalities =
+            MunicipalityScreens(
+                choose = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
+                mine = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
+            ),
+        reading =
+            ReadingScreens(
+                guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
+                wikipedia = { onOpenPackages -> WikipediaRoute(appContainer, onOpenPackages) },
+                wikipediaPackages = { WikipediaPackagesRoute(appContainer) },
+            ),
+        mesh = { MeshScreenRoute(appContainer, phoneDialer) },
+        support =
+            SupportScreens(
+                updates = { UpdatesRoute(appContainer) },
+                about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
+            ),
+    )
 }
 
 @Composable
@@ -125,14 +131,27 @@ private fun MyMunicipalitiesRoute(
     MyMunicipalitiesScreen(
         viewModel =
             viewModel {
-                MyMunicipalitiesViewModel(
-                    appContainer.myMunicipalitiesSources,
+                MyMunicipalitiesViewModel(appContainer.myMunicipalitiesSources, Dispatchers.IO)
+            },
+        onShown = navigation.onShown,
+        onAddMunicipality = navigation.onAddMunicipality,
+        networkAccess = appContainer.networkAccess,
+    )
+}
+
+// The municipalities and the essential Wikipedia, updated only when the person asks (decisions 0017 and 0022).
+@Composable
+private fun UpdatesRoute(appContainer: AppContainer) {
+    UpdatesScreen(
+        viewModel =
+            viewModel {
+                UpdatesViewModel(
+                    appContainer.installedPackages::list,
+                    appContainer.installedPackagesChanges,
                     appContainer.updateSources,
                     Dispatchers.IO,
                 )
             },
-        onShown = navigation.onShown,
-        onAddMunicipality = navigation.onAddMunicipality,
         networkAccess = appContainer.networkAccess,
     )
 }

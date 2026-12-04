@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 // Advancing the test scheduler is still marked experimental, but it is the documented way to run
@@ -33,22 +32,23 @@ class EssentialWikipediaUpdatesTest {
             updates.offerFrom(listWith(january))
             advanceUntilIdle()
 
-            assertEquals(EssentialWikipediaUpdate(january), updates.state.value)
+            assertEquals(EssentialWikipediaStatus.Newer(january), updates.state.value)
             assertEquals(emptyList<Any>(), downloads.started)
         }
 
     @Test
-    fun offersNothingWhenThePhoneAlreadyHasItOrTheListHasNone() =
+    fun saysItIsUpToDateWhenThePhoneAlreadyHasItOrTheListHasNone() =
         runTest {
             val updates = essentialUpdates(onThePhone = "2027-01-02")
+            assertEquals(EssentialWikipediaStatus.NotCompared, updates.state.value)
 
             updates.offerFrom(listWith(january))
             advanceUntilIdle()
-            assertNull(updates.state.value)
+            assertEquals(EssentialWikipediaStatus.UpToDate("2027-01-02"), updates.state.value)
 
             updates.offerFrom(municipalityList())
             advanceUntilIdle()
-            assertNull(updates.state.value)
+            assertEquals(EssentialWikipediaStatus.UpToDate("2027-01-02"), updates.state.value)
         }
 
     @Test
@@ -59,7 +59,7 @@ class EssentialWikipediaUpdatesTest {
             updates.offerFrom(listWith(january))
             advanceUntilIdle()
 
-            assertEquals(EssentialWikipediaUpdate(january), updates.state.value)
+            assertEquals(EssentialWikipediaStatus.Newer(january), updates.state.value)
         }
 
     @Test
@@ -72,15 +72,16 @@ class EssentialWikipediaUpdatesTest {
             updates.update()
             advanceUntilIdle()
             assertEquals(listOf(DownloadableEssential.of(list)), downloads.started)
-            assertEquals(DownloadState.Waiting, updates.state.value?.download)
+            assertEquals(EssentialWikipediaStatus.Newer(january, DownloadState.Waiting), updates.state.value)
 
             downloads.moveLastJobTo(DownloadState.Running(DownloadProgress(1_000, 4_000)))
             advanceUntilIdle()
-            assertEquals(DownloadState.Running(DownloadProgress(1_000, 4_000)), updates.state.value?.download)
+            val running = DownloadState.Running(DownloadProgress(1_000, 4_000))
+            assertEquals(EssentialWikipediaStatus.Newer(january, running), updates.state.value)
 
             downloads.moveLastJobTo(DownloadState.Installed)
             advanceUntilIdle()
-            assertEquals(EssentialWikipediaUpdate(january, DownloadState.Installed), updates.state.value)
+            assertEquals(EssentialWikipediaStatus.Newer(january, DownloadState.Installed), updates.state.value)
         }
 
     @Test
@@ -94,7 +95,7 @@ class EssentialWikipediaUpdatesTest {
             updates.offerFrom(listWith(january))
             advanceUntilIdle()
 
-            assertEquals(EssentialWikipediaUpdate(january, DownloadState.Waiting), updates.state.value)
+            assertEquals(EssentialWikipediaStatus.Newer(january, DownloadState.Waiting), updates.state.value)
         }
 
     @Test
@@ -106,7 +107,7 @@ class EssentialWikipediaUpdatesTest {
             advanceUntilIdle()
 
             assertEquals(emptyList<Any>(), downloads.started)
-            assertNull(updates.state.value)
+            assertEquals(EssentialWikipediaStatus.NotCompared, updates.state.value)
         }
 
     private fun listWith(essential: EssentialWikipedia) =

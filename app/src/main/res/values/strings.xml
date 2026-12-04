@@ -6,6 +6,7 @@
     <string name="home_open_map">Ver el mapa</string>
     <string name="home_open_mesh">Mensajes cerca</string>
     <string name="home_open_wikipedia">Wikipedia esencial</string>
+    <string name="home_open_updates">Actualizar mapas y Wikipedia</string>
     <string name="home_open_about">Acerca de</string>
 
     <string name="about_title">Acerca de</string>

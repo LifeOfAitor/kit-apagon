@@ -52,6 +52,7 @@ fun HomeScreen(
             HomeButton(stringResource(R.string.home_open_map), onClick = navigation.onOpenMap)
             HomeButton(stringResource(R.string.home_open_mesh), onClick = navigation.onOpenMesh)
             HomeButton(stringResource(R.string.home_open_wikipedia), onClick = navigation.onOpenWikipedia)
+            UpdatesLink(navigation.onOpenUpdates)
         }
     }
 }
@@ -73,6 +74,17 @@ private fun HomeHeader(onOpenAbout: () -> Unit) {
         text = stringResource(R.string.home_description),
         style = MaterialTheme.typography.bodyLarge,
     )
+}
+
+// Updating needs a connection, which a blackout takes away, so it goes after everything that works without one.
+@Composable
+private fun UpdatesLink(onOpenUpdates: () -> Unit) {
+    TextButton(
+        onClick = onOpenUpdates,
+        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+    ) {
+        Text(stringResource(R.string.home_open_updates))
+    }
 }
 
 @Composable

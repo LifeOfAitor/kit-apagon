@@ -9,5 +9,6 @@ enum class AppDestination {
     MESH,
     WIKIPEDIA,
     WIKIPEDIA_PACKAGES,
+    UPDATES,
     ABOUT,
 }

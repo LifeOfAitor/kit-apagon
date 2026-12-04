@@ -12,8 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -36,8 +34,6 @@ data class MyMunicipalitiesState(
     /** The municipality the person asked to delete, until they confirm or cancel. */
     val pendingDeletion: InstalledMunicipality? = null,
     val deletionFailed: Boolean = false,
-    /** A newer essential Wikipedia, found when looking for updates, and how its download is going. */
-    val essentialWikipediaUpdate: EssentialWikipediaUpdate? = null,
 )
 
 /** The things the list needs from the app, wired by hand (decision 0008). */
@@ -50,22 +46,15 @@ class MyMunicipalitiesSources(
 )
 
 /**
- * The municipalities downloaded on the phone: which one the map shows, deleting the ones that are no longer
- * needed and updating them, together with the essential Wikipedia (decisions 0017 and 0022).
+ * The municipalities downloaded on the phone: which one the map shows, and deleting the ones that are
+ * no longer needed (decision 0017). Their updates have a screen of their own.
  */
 class MyMunicipalitiesViewModel(
     private val sources: MyMunicipalitiesSources,
-    updateSources: UpdateSources,
     private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MyMunicipalitiesState())
     val state: StateFlow<MyMunicipalitiesState> = mutableState.asStateFlow()
-
-    private val updates = MunicipalityUpdates(updateSources, viewModelScope, ioDispatcher)
-    val updatesState: StateFlow<UpdatesState> = updates.state
-
-    private val essentialWikipediaUpdates =
-        EssentialWikipediaUpdates(updateSources.essentialWikipedia, viewModelScope, ioDispatcher)
 
     // Changes after each deletion, so the list is read again.
     private val deletions = MutableStateFlow(0)
@@ -74,22 +63,13 @@ class MyMunicipalitiesViewModel(
         viewModelScope.launch {
             combine(sources.installedPackagesChanges, sources.shownPackageId, deletions) { _, shownId, _ -> shownId }
                 .collectLatest { shownId ->
-                    val municipalities =
-                        withContext(ioDispatcher) { municipalitiesOf(sources.listInstalled(), shownId) }
+                    val municipalities = withContext(ioDispatcher) { sources.listInstalled().asMunicipalities(shownId) }
                     mutableState.update { it.copy(municipalities = municipalities) }
                 }
         }
-        offerTheEssentialWikipediaOfEachList()
-        showTheEssentialWikipediaUpdate()
     }
 
     fun show(municipality: InstalledMunicipality) = sources.show(municipality.id)
-
-    fun checkForUpdates() = updates.checkForUpdates()
-
-    fun update(municipality: InstalledMunicipality) = updates.update(municipality.id)
-
-    fun updateEssentialWikipedia() = essentialWikipediaUpdates.update()
 
     fun askToDelete(municipality: InstalledMunicipality) =
         mutableState.update { it.copy(pendingDeletion = municipality, deletionFailed = false) }
@@ -105,39 +85,19 @@ class MyMunicipalitiesViewModel(
             deletions.update { it + 1 }
         }
     }
+}
 
-    // Each search for updates downloads a new list, the only thing compared with the essential Wikipedia.
-    private fun offerTheEssentialWikipediaOfEachList() {
-        viewModelScope.launch {
-            updates.state
-                .mapNotNull { (it.check as? UpdateCheck.Checked)?.list }
-                .distinctUntilChanged { previous, latest -> previous === latest }
-                .collect(essentialWikipediaUpdates::offerFrom)
-        }
-    }
-
-    private fun showTheEssentialWikipediaUpdate() {
-        viewModelScope.launch {
-            essentialWikipediaUpdates.state.collect { update ->
-                mutableState.update { it.copy(essentialWikipediaUpdate = update) }
-            }
-        }
-    }
-
-    private fun municipalitiesOf(
-        installed: List<InstalledPackage>,
-        shownId: PackageId?,
-    ): List<InstalledMunicipality> {
-        val shown = installed.shownPackage(shownId)
-        return installed.map { installedPackage ->
-            InstalledMunicipality(
-                id = installedPackage.id,
-                name = installedPackage.info?.names?.official ?: installedPackage.id.value,
-                provinceName = installedPackage.info?.provinceName,
-                dataVersion = installedPackage.info?.dataVersion,
-                sizeBytes = installedPackage.mapFile.length() + installedPackage.placesFile.length(),
-                isShown = installedPackage == shown,
-            )
-        }
+/** The packages as the lists show them; [shownId] is the one the map shows, or null for the first. */
+internal fun List<InstalledPackage>.asMunicipalities(shownId: PackageId?): List<InstalledMunicipality> {
+    val shown = shownPackage(shownId)
+    return map { installedPackage ->
+        InstalledMunicipality(
+            id = installedPackage.id,
+            name = installedPackage.info?.names?.official ?: installedPackage.id.value,
+            provinceName = installedPackage.info?.provinceName,
+            dataVersion = installedPackage.info?.dataVersion,
+            sizeBytes = installedPackage.mapFile.length() + installedPackage.placesFile.length(),
+            isShown = installedPackage == shown,
+        )
     }
 }

@@ -145,6 +145,18 @@ class KitApagonNavigationTest {
         composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
     }
 
+    @Test
+    fun opensTheUpdatesFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_UPDATES_TEXT).performClick()
+        composeRule.onNodeWithText(UPDATES_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
+    }
+
     private fun showNavigation() {
         composeRule.setContent { KitApagonNavigation(fakeScreens()) }
     }
@@ -158,6 +170,7 @@ class KitApagonNavigationTest {
                     OPEN_GUIDE_TEXT to navigation.onOpenGuide,
                     OPEN_MESH_TEXT to navigation.onOpenMesh,
                     OPEN_WIKIPEDIA_TEXT to navigation.onOpenWikipedia,
+                    OPEN_UPDATES_TEXT to navigation.onOpenUpdates,
                     OPEN_ABOUT_TEXT to navigation.onOpenAbout,
                 )
             },
@@ -176,7 +189,7 @@ class KitApagonNavigationTest {
                     wikipediaPackages = { FakeScreen(PACKAGES_TEXT) },
                 ),
             mesh = { FakeScreen(MESH_TEXT) },
-            about = { FakeScreen(ABOUT_TEXT) },
+            support = SupportScreens(updates = { FakeScreen(UPDATES_TEXT) }, about = { FakeScreen(ABOUT_TEXT) }),
         )
 
     private fun fakeMunicipalityScreens() =
@@ -205,6 +218,8 @@ class KitApagonNavigationTest {
 
     private companion object {
         const val HOME_TEXT = "fake home"
+        const val OPEN_UPDATES_TEXT = "open updates"
+        const val UPDATES_TEXT = "fake updates"
         const val OPEN_ABOUT_TEXT = "open about"
         const val ABOUT_TEXT = "fake about"
         const val OPEN_GUIDE_TEXT = "open guide"

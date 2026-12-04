@@ -38,7 +38,6 @@ fun MyMunicipalitiesScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val updates by viewModel.updatesState.collectAsStateWithLifecycle()
     val isNetworkBlocked by networkAccess.isBlocked.collectAsStateWithLifecycle(initialValue = false)
     val actions =
         MyMunicipalitiesActions(
@@ -50,11 +49,8 @@ fun MyMunicipalitiesScreen(
             onConfirmDeletion = viewModel::confirmDeletion,
             onCancelDeletion = viewModel::cancelDeletion,
             onAddMunicipality = onAddMunicipality,
-            onCheckForUpdates = viewModel::checkForUpdates,
-            onUpdate = viewModel::update,
-            onUpdateEssentialWikipedia = viewModel::updateEssentialWikipedia,
         )
-    MyMunicipalitiesContent(state, actions, modifier, updates, isNetworkBlocked)
+    MyMunicipalitiesContent(state, actions, modifier, isNetworkBlocked)
 }
 
 /** Everything the person can do on the list of municipalities. */
@@ -64,9 +60,6 @@ internal data class MyMunicipalitiesActions(
     val onConfirmDeletion: () -> Unit,
     val onCancelDeletion: () -> Unit,
     val onAddMunicipality: () -> Unit,
-    val onCheckForUpdates: () -> Unit,
-    val onUpdate: (InstalledMunicipality) -> Unit,
-    val onUpdateEssentialWikipedia: () -> Unit,
 )
 
 @Composable
@@ -74,7 +67,6 @@ internal fun MyMunicipalitiesContent(
     state: MyMunicipalitiesState,
     actions: MyMunicipalitiesActions,
     modifier: Modifier = Modifier,
-    updates: UpdatesState = UpdatesState(),
     isNetworkBlocked: Boolean = false,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
@@ -91,20 +83,19 @@ internal fun MyMunicipalitiesContent(
                 onClick = actions.onAddMunicipality,
                 modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
             ) { Text(stringResource(R.string.my_municipalities_add)) }
-            MunicipalitiesBody(state, updates, actions)
+            MunicipalitiesBody(state.municipalities, actions)
         }
     }
     state.pendingDeletion?.let { DeletionDialog(it, isTheOnlyMap = state.municipalities?.size == 1, actions) }
 }
 
-// While the list is read, when there is none, and the list with the search for updates.
+// While the list is read, when there is none, and the list.
 @Composable
 private fun MunicipalitiesBody(
-    state: MyMunicipalitiesState,
-    updates: UpdatesState,
+    municipalities: List<InstalledMunicipality>?,
     actions: MyMunicipalitiesActions,
 ) {
-    when (val municipalities = state.municipalities) {
+    when (municipalities) {
         null -> {
             Waiting(stringResource(R.string.my_municipalities_loading))
         }
@@ -114,9 +105,7 @@ private fun MunicipalitiesBody(
         }
 
         else -> {
-            UpdatesHeader(updates.check, municipalities.any(updates::hasNewerDataFor), actions.onCheckForUpdates)
-            state.essentialWikipediaUpdate?.let { EssentialWikipediaUpdateRow(it, actions.onUpdateEssentialWikipedia) }
-            Municipalities(municipalities, updates, actions)
+            Municipalities(municipalities, actions)
         }
     }
 }
@@ -124,12 +113,11 @@ private fun MunicipalitiesBody(
 @Composable
 private fun Municipalities(
     municipalities: List<InstalledMunicipality>,
-    updates: UpdatesState,
     actions: MyMunicipalitiesActions,
 ) {
     LazyColumn {
         items(municipalities, key = { it.id.value }) { municipality ->
-            MunicipalityRow(municipality, updates, actions)
+            MunicipalityRow(municipality, actions)
             HorizontalDivider()
         }
     }
@@ -138,7 +126,6 @@ private fun Municipalities(
 @Composable
 private fun MunicipalityRow(
     municipality: InstalledMunicipality,
-    updates: UpdatesState,
     actions: MyMunicipalitiesActions,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.small)) {
@@ -155,7 +142,6 @@ private fun MunicipalityRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        MunicipalityUpdateRow(municipality, updates, actions.onUpdate)
         RowActions(municipality, actions)
     }
 }

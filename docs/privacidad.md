@@ -22,7 +22,7 @@ Kit Apagón es una app libre y gratuita para prepararse ante un apagón. La publ
 - Los mapas y los lugares de los municipios que descargas.
 - Qué municipio muestra el mapa.
 - Los paquetes de la Wikipedia que descargas, en la memoria del móvil o en la tarjeta SD que elijas.
-- La Wikipedia esencial más reciente, si la actualizas desde Mis municipios. Se sustituye por la siguiente que descargues, y se borra sola si una versión nueva de la app trae una igual o más reciente.
+- La Wikipedia esencial más reciente, si la actualizas desde Actualizaciones. Se sustituye por la siguiente que descargues, y se borra sola si una versión nueva de la app trae una igual o más reciente.
 
 Todo esto se borra cuando borras un municipio desde Mis municipios o un paquete desde Más Wikipedia para descargar, cuando borras los datos de la app o cuando la desinstalas. La app no hace copias de seguridad en la nube.
 

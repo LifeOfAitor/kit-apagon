@@ -19,6 +19,15 @@ class AppScreens(
     val municipalities: MunicipalityScreens,
     val reading: ReadingScreens,
     val mesh: @Composable () -> Unit,
+    val support: SupportScreens,
+)
+
+/**
+ * The screens that look after the app rather than help in an emergency: the updates of the downloaded data and the
+ * legal notices. Both open from the home screen, after what is needed in an emergency.
+ */
+class SupportScreens(
+    val updates: @Composable () -> Unit,
     val about: @Composable () -> Unit,
 )
 
@@ -78,7 +87,9 @@ private fun SnapshotStateList<AppDestination>.ScreenOf(
 
         AppDestination.WIKIPEDIA_PACKAGES -> screens.reading.wikipediaPackages()
 
-        AppDestination.ABOUT -> screens.about()
+        AppDestination.UPDATES -> screens.support.updates()
+
+        AppDestination.ABOUT -> screens.support.about()
     }
 }
 
@@ -105,6 +116,7 @@ class HomeNavigation(
     val onOpenGuide: () -> Unit,
     val onOpenMesh: () -> Unit,
     val onOpenWikipedia: () -> Unit,
+    val onOpenUpdates: () -> Unit,
     val onOpenAbout: () -> Unit,
 )
 
@@ -126,6 +138,7 @@ private fun SnapshotStateList<AppDestination>.homeNavigation() =
         onOpenGuide = { add(AppDestination.GUIDE) },
         onOpenMesh = { add(AppDestination.MESH) },
         onOpenWikipedia = { add(AppDestination.WIKIPEDIA) },
+        onOpenUpdates = { add(AppDestination.UPDATES) },
         onOpenAbout = { add(AppDestination.ABOUT) },
     )
 

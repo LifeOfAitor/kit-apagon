@@ -21,12 +21,23 @@ class EssentialWikipediaUpdateSources(
     val downloads: EssentialWikipediaDownloads,
 )
 
-/** An essential Wikipedia newer than the one the phone reads, and how its download is going. */
-data class EssentialWikipediaUpdate(
-    val essential: EssentialWikipedia,
-    /** Null until the person asks for it: it is never downloaded by itself (decision 0017). */
-    val download: DownloadState? = null,
-)
+/** The essential Wikipedia of the phone compared with the one of the latest signed list. */
+sealed interface EssentialWikipediaStatus {
+    /** Not compared yet: nobody has looked for updates. */
+    data object NotCompared : EssentialWikipediaStatus
+
+    /** The phone already reads the newest one, from [generatedOn], or the list has none to offer. */
+    data class UpToDate(
+        val generatedOn: String?,
+    ) : EssentialWikipediaStatus
+
+    /** A newer one, and how its download is going. */
+    data class Newer(
+        val essential: EssentialWikipedia,
+        /** Null until the person asks for it: it is never downloaded by itself (decision 0017). */
+        val download: DownloadState? = null,
+    ) : EssentialWikipediaStatus
+}
 
 /**
  * Offers the essential Wikipedia of the latest signed list when it is newer than the one the phone reads, together
@@ -37,8 +48,8 @@ class EssentialWikipediaUpdates(
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher,
 ) {
-    private val mutableState = MutableStateFlow<EssentialWikipediaUpdate?>(null)
-    val state: StateFlow<EssentialWikipediaUpdate?> = mutableState.asStateFlow()
+    private val mutableState = MutableStateFlow<EssentialWikipediaStatus>(EssentialWikipediaStatus.NotCompared)
+    val state: StateFlow<EssentialWikipediaStatus> = mutableState.asStateFlow()
     private var target: DownloadableEssential? = null
     private var following: Job? = null
 
@@ -49,9 +60,11 @@ class EssentialWikipediaUpdates(
             val newer =
                 DownloadableEssential.of(list)?.takeIf { onThePhone == null || it.essential.generatedOn > onThePhone }
             // The same one offered again keeps how its download is going.
-            if (newer == null || newer.essential != state.value?.essential) {
+            if (newer == null || newer.essential != (state.value as? EssentialWikipediaStatus.Newer)?.essential) {
                 target = newer
-                mutableState.value = newer?.let { EssentialWikipediaUpdate(it.essential) }
+                mutableState.value =
+                    newer?.let { EssentialWikipediaStatus.Newer(it.essential) }
+                        ?: EssentialWikipediaStatus.UpToDate(onThePhone)
             }
         }
     }
@@ -70,5 +83,6 @@ class EssentialWikipediaUpdates(
             }
     }
 
-    private fun setDownload(download: DownloadState) = mutableState.update { it?.copy(download = download) }
+    private fun setDownload(download: DownloadState) =
+        mutableState.update { (it as? EssentialWikipediaStatus.Newer)?.copy(download = download) ?: it }
 }

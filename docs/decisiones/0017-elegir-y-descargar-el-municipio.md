@@ -60,7 +60,11 @@ GitHub no lo comprime, y repasó cómo descargar en segundo plano de Android 8 a
    - el mapa y la lista de municipios muestran la fecha de los datos de cada paquete, por ejemplo
      "Datos del 27 de noviembre de 2026";
    - "Buscar actualizaciones" descarga solo la lista de nombres y, si hay una versión más reciente,
-     propone actualizar. Nunca se actualiza solo.
+     propone actualizar. Nunca se actualiza solo;
+   - desde el 2026-12-04 la búsqueda está en su propia pantalla, "Actualizaciones", que se abre con
+     "Actualizar mapas y Wikipedia" al final de la portada, después de todo lo que funciona sin conexión.
+     Busca a la vez los municipios y la Wikipedia esencial (decisión 0022). Lo decidió el propietario:
+     dentro de "Mis municipios" no se entendía que también sirviera para la Wikipedia.
 8. **Clave pública:** la app lleva la clave de `tools/package-generator/data/clave-publica-del-indice.txt`,
    copiada al compilar, para que no haya dos copias que puedan divergir.
 9. **Librerías nuevas:** OkHttp 5.5.1, WorkManager 2.12.0, DataStore 1.3.0 y, solo en tests,

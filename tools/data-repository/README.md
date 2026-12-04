@@ -28,12 +28,11 @@ anterior, que sigue siendo válida.
   la comparación con la relación oficial de municipios del INE.
 - En esa misma publicación, la Wikipedia esencial (`wikipedia-esencial-AAAA-MM-DD.zim`): unos 200 artículos
   de la Wikipedia en español elegidos para una emergencia, sin imágenes. La lista firmada da su tamaño, su
-  huella SHA-256, su fecha y su número de artículos, y también los paquetes opcionales de Kiwix con su
-  dirección, su tamaño y su huella; esos archivos están en Kiwix, no aquí.
+  huella SHA-256, su fecha y su número de artículos. Las listas anteriores al 2026-12-04 también nombran
+  paquetes opcionales de Kiwix, que la app ya no ofrece (decisión 0023 de Kit Apagón).
 - Si un mes no se puede generar la Wikipedia esencial (la Wikipedia no responde, tarda más de 30 minutos o
   le falta algún artículo), se vuelve a publicar la del mes anterior, comprobada con la firma de su índice,
-  y los mapas se publican igual. Lo mismo con los paquetes de Kiwix si su catálogo no responde. Las notas
-  de cada publicación dicen qué pasó.
+  y los mapas se publican igual. Las notas de cada publicación dicen qué pasó.
 - Una por provincia y mes con su tar (por ejemplo, `2026-12-02-ES-20`). Se marcan como preliminares a
   propósito, para que GitHub nunca las tome por la versión vigente.
 - Se conservan las dos últimas versiones, para que un móvil que leyó el índice anterior pueda terminar

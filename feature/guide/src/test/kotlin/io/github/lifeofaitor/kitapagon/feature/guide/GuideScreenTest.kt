@@ -13,7 +13,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +29,7 @@ class GuideScreenTest {
         show()
         waitForText(FIRST_TOPIC)
 
-        composeRule.onNodeWithText("Llamar al 112").assertIsDisplayed()
+        composeRule.onNodeWithText(EMERGENCY_NOTICE, substring = true).assertIsDisplayed()
         scrollTo(LAST_TOPIC).assertIsDisplayed()
         scrollTo("todavía no trata el agua del grifo").assertIsDisplayed()
         scrollTo("Textos comparados con sus fuentes el 29 de noviembre de 2026.").assertIsDisplayed()
@@ -43,8 +42,10 @@ class GuideScreenTest {
         scrollTo(FRIDGE_TOPIC).performClick()
         waitForText("Nunca pruebes un alimento")
 
-        composeRule.onNodeWithText("Llamar al 112").assertIsDisplayed()
-        scrollTo("Fuentes de este tema").assertIsDisplayed()
+        composeRule.onNodeWithText(EMERGENCY_NOTICE, substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Publicada el 29 de abril de 2025", substring = true).assertDoesNotExist()
+        scrollTo("fuentes de este tema").performClick()
+        scrollTo("Ocultar las fuentes").assertIsDisplayed()
         scrollTo("Publicada el 29 de abril de 2025").assertIsDisplayed()
         scrollTo("Información obtenida del Portal de la Junta de Andalucía").assertIsDisplayed()
         scrollTo("Es una fuente de Estados Unidos").assertIsDisplayed()
@@ -63,15 +64,14 @@ class GuideScreenTest {
         composeRule.onNodeWithText(FIRST_TOPIC).assertIsDisplayed()
     }
 
+    // The call is on the home screen; the guide keeps the notice without the button (decision 0024).
     @Test
-    fun theEmergencyNoticeCallsAndSaysHowToCallWhenTheDeviceCannot() {
-        var callRequests = 0
-        show(isDialerUnavailable = true) { callRequests++ }
+    fun theGuideRemindsOfThe112WithoutCallingFromIt() {
+        show()
+        waitForText(FIRST_TOPIC)
 
-        composeRule.onNodeWithText("Llamar al 112").performClick()
-
-        assertEquals(1, callRequests)
-        composeRule.onNodeWithText("no puede abrir el teléfono", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText(EMERGENCY_NOTICE, substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Llamar al 112").assertDoesNotExist()
     }
 
     private fun scrollTo(text: String): SemanticsNodeInteraction {
@@ -86,16 +86,14 @@ class GuideScreenTest {
         }
     }
 
-    private fun show(
-        isDialerUnavailable: Boolean = false,
-        onCallEmergencyNumber: () -> Unit = {},
-    ) {
-        composeRule.setContent { GuideScreen(texts, isDialerUnavailable, onCallEmergencyNumber) }
+    private fun show() {
+        composeRule.setContent { GuideScreen(texts) }
     }
 
     private companion object {
         const val FIRST_TOPIC = "Prepárate antes del apagón"
         const val FRIDGE_TOPIC = "La nevera y el congelador"
         const val LAST_TOPIC = "Cuando vuelve la luz"
+        const val EMERGENCY_NOTICE = "Esta app no sustituye al 112 ni a los avisos oficiales"
     }
 }

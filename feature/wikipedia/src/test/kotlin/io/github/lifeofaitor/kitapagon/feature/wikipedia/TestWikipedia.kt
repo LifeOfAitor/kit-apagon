@@ -37,7 +37,6 @@ val TEST_LIST =
 class TestWikipedia(
     private val list: () -> String = { TEST_LIST },
     private val failure: Exception? = null,
-    override val kind: WikipediaKind = WikipediaKind.Essential,
 ) : WikipediaSource {
     /** How many times the file was closed, to check that switching closes the one being read. */
     var closings = 0
@@ -59,6 +58,3 @@ class TestWikipedia(
 
     override fun list(): String = list.invoke()
 }
-
-/** A shelf with only this Wikipedia, as on a phone without packages. */
-fun shelfOf(vararg sources: WikipediaSource) = WikipediaShelf { sources.toList() }

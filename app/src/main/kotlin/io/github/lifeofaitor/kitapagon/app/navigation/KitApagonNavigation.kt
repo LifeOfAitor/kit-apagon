@@ -31,14 +31,10 @@ class SupportScreens(
     val about: @Composable () -> Unit,
 )
 
-/**
- * The texts to read without a connection: the guide, with its official sources, and the Wikipedia, which can open
- * the screen of its optional packages.
- */
+/** The texts to read without a connection: the guide, with its official sources, and the essential Wikipedia. */
 class ReadingScreens(
     val guide: @Composable () -> Unit,
-    val wikipedia: @Composable (onOpenPackages: () -> Unit) -> Unit,
-    val wikipediaPackages: @Composable () -> Unit,
+    val wikipedia: @Composable () -> Unit,
 )
 
 /**
@@ -83,9 +79,7 @@ private fun SnapshotStateList<AppDestination>.ScreenOf(
 
         AppDestination.MESH -> screens.mesh()
 
-        AppDestination.WIKIPEDIA -> screens.reading.wikipedia { add(AppDestination.WIKIPEDIA_PACKAGES) }
-
-        AppDestination.WIKIPEDIA_PACKAGES -> screens.reading.wikipediaPackages()
+        AppDestination.WIKIPEDIA -> screens.reading.wikipedia()
 
         AppDestination.UPDATES -> screens.support.updates()
 

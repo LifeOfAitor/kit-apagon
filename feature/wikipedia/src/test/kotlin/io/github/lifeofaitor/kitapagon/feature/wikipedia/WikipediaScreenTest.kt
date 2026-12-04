@@ -115,45 +115,6 @@ class WikipediaScreenTest {
     }
 
     @Test
-    fun theStartLeadsToTheOptionalPackages() {
-        show(TestWikipedia())
-        waitForText("Temas")
-
-        scrollToText("Descargar más Wikipedia").performClick()
-
-        assertEquals(1, openedPackages)
-    }
-
-    @Test
-    fun withADownloadedPackageTheStartSaysWhatIsReadAndReadsAnother() {
-        // Like a real package, it has no list of topics.
-        val medicine =
-            TestWikipedia(
-                list = { throw IOException("no list") },
-                kind = WikipediaKind.Package(MEDICINE, WikipediaPackageVolumes.PHONE),
-            )
-        show(shelfOf(TestWikipedia(), medicine))
-        waitForText("Estás leyendo: Wikipedia esencial.")
-
-        scrollToText("Leer otra Wikipedia").performClick()
-        waitForText("¿Qué Wikipedia quieres leer?")
-        composeRule.onNodeWithText("Medicina, sin imágenes").performClick()
-
-        waitForText("Estás leyendo: Medicina, sin imágenes.")
-        composeRule.onNodeWithText("Un paquete de Kiwix descargado en el móvil", substring = true).assertIsDisplayed()
-        composeRule.onAllNodesWithText("Temas").assertCountEquals(0)
-        composeRule.onAllNodesWithText("Empezar por", substring = true).assertCountEquals(0)
-    }
-
-    @Test
-    fun withoutPackagesThereIsNoOtherWikipediaToRead() {
-        show(TestWikipedia())
-        waitForText("Temas")
-
-        composeRule.onAllNodesWithText("Leer otra Wikipedia").assertCountEquals(0)
-    }
-
-    @Test
     fun saysWhenTheWikipediaCannotBeOpened() {
         show(TestWikipedia(failure = IOException("no file")))
 
@@ -161,13 +122,9 @@ class WikipediaScreenTest {
         composeRule.onNodeWithText("no es una fuente oficial", substring = true).assertIsDisplayed()
     }
 
-    private var openedPackages = 0
-
-    private fun show(source: WikipediaSource) = show(shelfOf(source))
-
-    private fun show(shelf: WikipediaShelf) {
-        val viewModel = WikipediaViewModel(shelf, Dispatchers.IO)
-        composeRule.setContent { WikipediaScreen(viewModel, onOpenPackages = { openedPackages++ }) }
+    private fun show(source: WikipediaSource) {
+        val viewModel = WikipediaViewModel({ source }, Dispatchers.IO)
+        composeRule.setContent { WikipediaScreen(viewModel) }
     }
 
     // The start is a list that builds its lines as it scrolls.

@@ -35,9 +35,6 @@ import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewModel
 import io.github.lifeofaitor.kitapagon.feature.packages.UpdatesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.UpdatesViewModel
-import io.github.lifeofaitor.kitapagon.feature.wikipedia.PackageWikipediaSource
-import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesScreen
-import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackagesViewModel
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaScreen
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaViewModel
 import kotlinx.coroutines.Dispatchers
@@ -65,8 +62,7 @@ class MainActivity : ComponentActivity() {
         reading =
             ReadingScreens(
                 guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
-                wikipedia = { onOpenPackages -> WikipediaRoute(appContainer, onOpenPackages) },
-                wikipediaPackages = { WikipediaPackagesRoute(appContainer) },
+                wikipedia = { WikipediaRoute(appContainer) },
             ),
         mesh = { MeshScreenRoute(appContainer, phoneDialer) },
         support =
@@ -195,39 +191,13 @@ private fun MeshScreenRoute(
     )
 }
 
-// The newest essential Wikipedia on the phone, then the packages downloaded from Kiwix (decision 0022).
+// The newest essential Wikipedia on the phone: the one the app carries or the one downloaded (decision 0022).
 @Composable
-private fun WikipediaRoute(
-    appContainer: AppContainer,
-    onOpenPackages: () -> Unit,
-) {
+private fun WikipediaRoute(appContainer: AppContainer) {
     WikipediaScreen(
         viewModel =
             viewModel {
-                WikipediaViewModel(
-                    {
-                        listOf(appContainer.essentialWikipedias.newest().source) +
-                            appContainer.wikipediaPackageStorage().installed().map(::PackageWikipediaSource)
-                    },
-                    Dispatchers.IO,
-                )
-            },
-        onOpenPackages = onOpenPackages,
-    )
-}
-
-// The optional packages of the Wikipedia, offered by the signed index (decision 0022).
-@Composable
-private fun WikipediaPackagesRoute(appContainer: AppContainer) {
-    WikipediaPackagesScreen(
-        viewModel =
-            viewModel {
-                WikipediaPackagesViewModel(
-                    appContainer.wikipediaCatalogue,
-                    appContainer.wikipediaPackageStorage,
-                    appContainer.wikipediaPackageDownloads,
-                    Dispatchers.IO,
-                )
+                WikipediaViewModel({ appContainer.essentialWikipedias.newest().source }, Dispatchers.IO)
             },
     )
 }

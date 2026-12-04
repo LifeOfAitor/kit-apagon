@@ -37,7 +37,7 @@ class UpdatesViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val january = essentialWikipedia(generatedOn = "2027-01-02")
     private val latestList =
-        municipalityList(wikipedia = WikipediaIndex(january, emptyList())).copy(dataVersion = "2027-01-02")
+        municipalityList(wikipedia = WikipediaIndex(january)).copy(dataVersion = "2027-01-02")
     private val packageDownloads = FakePackageDownloads()
     private val essentialDownloads = FakeEssentialWikipediaDownloads()
     private val installations = MutableStateFlow(0)

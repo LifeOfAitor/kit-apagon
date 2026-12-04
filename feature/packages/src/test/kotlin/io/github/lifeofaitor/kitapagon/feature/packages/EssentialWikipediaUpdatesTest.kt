@@ -111,7 +111,7 @@ class EssentialWikipediaUpdatesTest {
         }
 
     private fun listWith(essential: EssentialWikipedia) =
-        municipalityList(wikipedia = WikipediaIndex(essential, emptyList())).copy(dataVersion = "2027-01-02")
+        municipalityList(wikipedia = WikipediaIndex(essential)).copy(dataVersion = "2027-01-02")
 
     // A scope that ends with the test, whose work advanceUntilIdle runs (it skips background work).
     private fun TestScope.essentialUpdates(onThePhone: String?): EssentialWikipediaUpdates {

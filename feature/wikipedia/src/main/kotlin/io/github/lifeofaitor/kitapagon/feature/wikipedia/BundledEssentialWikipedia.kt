@@ -13,8 +13,6 @@ import java.io.IOException
 class BundledEssentialWikipedia(
     private val assets: AssetManager,
 ) : WikipediaSource {
-    override val kind = WikipediaKind.Essential
-
     override fun open(): ZimArchive {
         val descriptor = assets.openFd(ASSET_PATH)
         val input =

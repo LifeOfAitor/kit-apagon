@@ -27,7 +27,6 @@ class KitApagonApplication :
                 .setWorkerFactory(
                     DelegatingWorkerFactory().apply {
                         addFactory(container.packageDownloadWorkerFactory)
-                        addFactory(container.wikipediaPackageWorkerFactory)
                         addFactory(container.essentialWikipediaWorkerFactory)
                     },
                 ).build()

@@ -1,7 +1,6 @@
 package io.github.lifeofaitor.kitapagon.core.packagedownload
 
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageFile
-import io.github.lifeofaitor.kitapagon.core.packageformat.RemoteFile
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -20,9 +19,6 @@ data class DownloadSource(
     companion object {
         /** A file of a municipal package, inside the tar of its province (decision 0017). */
         fun of(file: PackageFile) = DownloadSource(file.urls, file.offset, file.sizeBytes, file.sha256)
-
-        /** A whole file somewhere else, such as an optional package of Kiwix (decision 0022). */
-        fun of(file: RemoteFile) = DownloadSource(listOf(file.url), 0, file.sizeBytes, file.sha256)
     }
 }
 

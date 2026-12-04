@@ -72,7 +72,6 @@ class EssentialWikipediasTest {
 
         downloaded.open().use { archive -> assertEquals("2026-12-02", archive.metadata("Date")) }
         assertEquals(TEST_LIST, downloaded.list())
-        assertEquals(WikipediaKind.Essential, downloaded.kind)
     }
 
     @Test

@@ -22,7 +22,6 @@ sealed interface ArchiveState {
         val generatedOn: String?,
         val mainPage: ArticleTitle?,
         val index: ArticleIndex,
-        val kind: WikipediaKind,
     ) : ArchiveState
 }
 
@@ -36,9 +35,6 @@ sealed interface IndexPage {
 }
 
 data class WikipediaState(
-    /** The Wikipedias the phone has, the essential one first, and the position of the one being read. */
-    val shelf: List<WikipediaKind> = emptyList(),
-    val reading: Int = 0,
     val archive: ArchiveState = ArchiveState.Opening,
     val query: String = "",
     val results: List<ArticleTitle> = emptyList(),
@@ -49,16 +45,15 @@ data class WikipediaState(
 )
 
 /**
- * Searches the Wikipedia by title, gives its index and keeps which page and article are open. The file stays open
- * while the screen lives.
+ * Searches the essential Wikipedia by title, gives its index and keeps which page and article are open. [essential]
+ * gives the newest one on the phone; it is opened once and stays open while the screen lives.
  */
 class WikipediaViewModel(
-    private val shelf: WikipediaShelf,
+    private val essential: () -> WikipediaSource,
     private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(WikipediaState())
     val state: StateFlow<WikipediaState> = mutableState.asStateFlow()
-    private var sources: List<WikipediaSource> = emptyList()
     private var archive: ZimArchive? = null
     private var search: Job? = null
 
@@ -67,49 +62,7 @@ class WikipediaViewModel(
         private set
 
     init {
-        viewModelScope.launch {
-            sources = withContext(ioDispatcher) { shelf.sources() }
-            mutableState.update { it.copy(shelf = sources.map(WikipediaSource::kind)) }
-            sources.firstOrNull()?.let { openArchive(it) }
-                ?: mutableState.update { it.copy(archive = ArchiveState.Unavailable) }
-        }
-    }
-
-    /** Reads another Wikipedia of the shelf, from its start; the one being read is closed. */
-    fun read(position: Int) {
-        if (position == state.value.reading && state.value.archive !is ArchiveState.Unavailable) return
-        switchTo(position)
-    }
-
-    /**
-     * Reads again which Wikipedias the phone has, as on coming back from a download or a deletion. A package that is
-     * gone stops being read, and so does an essential one replaced by a newer one: the essential one is opened instead.
-     */
-    fun refreshShelf() {
-        // Before the first reading of the shelf there is nothing to compare with.
-        if (state.value.shelf.isEmpty()) return
-        viewModelScope.launch {
-            val found = withContext(ioDispatcher) { shelf.sources() }
-            val position = found.indexOf(sources.getOrNull(state.value.reading))
-            sources = found
-            mutableState.update {
-                it.copy(
-                    shelf = found.map(WikipediaSource::kind),
-                    reading = position.coerceAtLeast(0),
-                )
-            }
-            if (position < 0) switchTo(0)
-        }
-    }
-
-    private fun switchTo(position: Int) {
-        val source = sources.getOrNull(position) ?: return
-        search?.cancel()
-        archive?.close()
-        archive = null
-        content = null
-        mutableState.update { WikipediaState(shelf = it.shelf, reading = position) }
-        viewModelScope.launch { openArchive(source) }
+        viewModelScope.launch { openArchive() }
     }
 
     fun search(query: String) {
@@ -140,8 +93,8 @@ class WikipediaViewModel(
         archive?.close()
     }
 
-    private suspend fun openArchive(source: WikipediaSource) {
-        val opened = withContext(ioDispatcher) { openWikipedia(source) }
+    private suspend fun openArchive() {
+        val opened = withContext(ioDispatcher) { openWikipedia(essential()) }
         if (opened == null) {
             mutableState.update { it.copy(archive = ArchiveState.Unavailable) }
             return

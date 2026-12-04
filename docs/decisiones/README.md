@@ -57,7 +57,8 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0019 | Guía sin conexión: temas, fuentes y formato | Aceptada |
 | 0020 | Primera versión de la malla Bluetooth: chat público compatible con BitChat | Aceptada |
 | 0021 | Librería criptográfica de la malla | Aceptada |
-| 0022 | Wikipedia sin conexión dentro de la app | Aceptada |
+| 0022 | Wikipedia sin conexión dentro de la app | Aceptada (paquetes opcionales de Kiwix sustituidos por la 0023) |
+| 0023 | Solo la Wikipedia esencial: fuera los paquetes de Kiwix | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 

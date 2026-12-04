@@ -9,8 +9,8 @@ import androidx.startup.InitializationProvider
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.testing.TestListenableWorkerBuilder
+import io.github.lifeofaitor.kitapagon.feature.packages.EssentialWikipediaWorker
 import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloadWorker
-import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaPackageWorker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,7 +27,7 @@ class BackgroundDownloadsTest {
     @Test
     fun workManagerCreatesBothDownloadJobsWithTheFactoryOfTheApp() {
         val factory = (context as KitApagonApplication).workManagerConfiguration.workerFactory
-        val jobs = listOf(PackageDownloadWorker::class.java, WikipediaPackageWorker::class.java)
+        val jobs = listOf(PackageDownloadWorker::class.java, EssentialWikipediaWorker::class.java)
 
         jobs.forEach { job ->
             val created = TestListenableWorkerBuilder.from(context, job).setWorkerFactory(factory).build()

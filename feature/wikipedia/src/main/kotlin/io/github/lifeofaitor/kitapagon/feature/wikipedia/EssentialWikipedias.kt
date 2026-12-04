@@ -12,8 +12,6 @@ data class DownloadedEssentialWikipedia(
     val file: File,
     private val carried: WikipediaSource,
 ) : WikipediaSource {
-    override val kind = WikipediaKind.Essential
-
     override fun open(): ZimArchive = ZimArchive.open(FileZimSource(file), ZstdJniDecompressor)
 
     override fun list(): String = carried.list()

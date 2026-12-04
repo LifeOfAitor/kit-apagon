@@ -51,8 +51,8 @@ class AboutScreenTest {
         show()
 
         composeRule.onNodeWithText("Licencias de terceros").performScrollTo().performClick()
-        waitForText("BSD-2-Clause: 3 componentes")
-        composeRule.onNodeWithText("BSD-2-Clause: 3 componentes").performClick()
+        waitForText("BSD-2-Clause")
+        composeRule.onNode(hasText("BSD-2-Clause") and hasText("3 componentes")).assertIsDisplayed().performClick()
         waitForText("MapLibre Android")
 
         composeRule.onNodeWithText("MapLibre Android").assertIsDisplayed()

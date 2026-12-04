@@ -1,17 +1,15 @@
 package io.github.lifeofaitor.kitapagon.app.about
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,8 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.app.R
+import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /**
  * Version, legal notices of the app, privacy policy, data sources and the licenses of what the app
@@ -73,21 +71,21 @@ internal fun AboutMain(
         Text(stringResource(R.string.about_legal_notice), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.about_source_code), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.about_contact), style = MaterialTheme.typography.bodyMedium)
-        SectionButton(R.string.about_privacy) { onOpen(AboutSection.PRIVACY) }
-        SectionButton(R.string.about_app_license) { onOpen(AboutSection.APP_LICENSE) }
-        SectionButton(R.string.about_data_sources) { onOpen(AboutSection.DATA_SOURCES) }
-        SectionButton(R.string.about_third_party) { onOpen(AboutSection.THIRD_PARTY) }
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+            SectionRow(R.string.about_privacy) { onOpen(AboutSection.PRIVACY) }
+            SectionRow(R.string.about_app_license) { onOpen(AboutSection.APP_LICENSE) }
+            SectionRow(R.string.about_data_sources) { onOpen(AboutSection.DATA_SOURCES) }
+            SectionRow(R.string.about_third_party) { onOpen(AboutSection.THIRD_PARTY) }
+        }
     }
 }
 
 @Composable
-private fun SectionButton(
-    label: Int,
+private fun SectionRow(
+    @StringRes title: Int,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum)) {
-        Text(stringResource(label))
-    }
+    NavigationRow(title = stringResource(title), onClick = onClick)
 }
 
 @Composable

@@ -2,12 +2,9 @@ package io.github.lifeofaitor.kitapagon.app.about
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,11 +18,11 @@ import io.github.lifeofaitor.kitapagon.app.R
 import io.github.lifeofaitor.kitapagon.core.documents.PlainDocument
 import io.github.lifeofaitor.kitapagon.core.ui.component.DocumentList
 import io.github.lifeofaitor.kitapagon.core.ui.component.Loaded
+import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
 import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
 import io.github.lifeofaitor.kitapagon.core.ui.component.loadedItems
 import io.github.lifeofaitor.kitapagon.core.ui.component.rememberLoaded
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /** The licenses of what the app carries, grouped; each one shows its components, notices and text. */
 @Composable
@@ -72,10 +69,12 @@ private fun LicenseButton(
     componentCount: Int,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
+    NavigationRow(
+        title = licenseId,
+        summary = pluralStringResource(R.plurals.about_license_components, componentCount, componentCount),
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum).padding(vertical = Spacing.small),
-    ) { Text(pluralStringResource(R.plurals.about_license_components, componentCount, licenseId, componentCount)) }
+        modifier = Modifier.padding(vertical = Spacing.small / 2),
+    )
 }
 
 @Composable

@@ -68,7 +68,7 @@ class HomeScreenTest {
     fun theMapButtonOpensTheMap() {
         showHomeScreen(isDialerUnavailable = false)
 
-        composeRule.onNodeWithText("Ver el mapa").assertHasClickAction().performClick()
+        composeRule.onNodeWithText("Mapa").assertHasClickAction().performClick()
 
         assertEquals(listOf("map"), opened)
     }
@@ -86,7 +86,7 @@ class HomeScreenTest {
     fun theGuideButtonOpensTheGuide() {
         showHomeScreen(isDialerUnavailable = false)
 
-        composeRule.onNodeWithText("Guía: qué hacer en un apagón").assertHasClickAction().performClick()
+        composeRule.onNodeWithText("Qué hacer en un apagón").assertHasClickAction().performClick()
 
         assertEquals(listOf("guide"), opened)
     }
@@ -95,7 +95,11 @@ class HomeScreenTest {
     fun theMeshButtonOpensMessagesNearby() {
         showHomeScreen(isDialerUnavailable = false)
 
-        composeRule.onNodeWithText("Mensajes cerca").assertHasClickAction().performClick()
+        composeRule
+            .onNodeWithText("Mensajes cerca")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
 
         assertEquals(listOf("mesh"), opened)
     }

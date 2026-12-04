@@ -126,7 +126,7 @@ class MeshRouteTest {
     }
 
     private fun show() {
-        composeRule.setContent { MeshRoute(session, isDialerUnavailable = false, onCallEmergencyNumber = {}) }
+        composeRule.setContent { MeshRoute(session) }
     }
 
     private fun pressTurnOn() {

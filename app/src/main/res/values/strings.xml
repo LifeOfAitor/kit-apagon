@@ -2,10 +2,14 @@
 <resources>
     <string name="app_name">Kit Apagón</string>
     <string name="home_description">Información y herramientas para cuando no hay luz ni red.</string>
-    <string name="home_open_guide">Guía: qué hacer en un apagón</string>
-    <string name="home_open_map">Ver el mapa</string>
+    <string name="home_open_guide">Qué hacer en un apagón</string>
+    <string name="home_guide_summary">Guía con las recomendaciones de los organismos oficiales.</string>
+    <string name="home_open_map">Mapa</string>
+    <string name="home_map_summary">Centros sanitarios, farmacias, desfibriladores y otros lugares de tu municipio.</string>
     <string name="home_open_mesh">Mensajes cerca</string>
+    <string name="home_mesh_summary">Chat con los móviles de alrededor por Bluetooth, sin cobertura.</string>
     <string name="home_open_wikipedia">Wikipedia esencial</string>
+    <string name="home_wikipedia_summary">Unos 200 artículos útiles en una emergencia. No es una fuente oficial.</string>
     <string name="home_open_updates">Actualizar mapas y Wikipedia</string>
     <string name="home_open_about">Acerca de</string>
 

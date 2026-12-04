@@ -61,10 +61,10 @@ class MainActivity : ComponentActivity() {
             ),
         reading =
             ReadingScreens(
-                guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
+                guide = { GuideScreen(GuideTexts(assets)) },
                 wikipedia = { WikipediaRoute(appContainer) },
             ),
-        mesh = { MeshScreenRoute(appContainer, phoneDialer) },
+        mesh = { MeshRoute(appContainer.meshSession) },
         support =
             SupportScreens(
                 updates = { UpdatesRoute(appContainer) },
@@ -162,32 +162,6 @@ private fun HomeRoute(
         isDialerUnavailable = isDialerUnavailable,
         onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
         navigation = navigation,
-    )
-}
-
-@Composable
-private fun GuideRoute(
-    texts: GuideTexts,
-    phoneDialer: PhoneDialer,
-) {
-    var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
-    GuideScreen(
-        texts = texts,
-        isDialerUnavailable = isDialerUnavailable,
-        onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
-    )
-}
-
-@Composable
-private fun MeshScreenRoute(
-    appContainer: AppContainer,
-    phoneDialer: PhoneDialer,
-) {
-    var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
-    MeshRoute(
-        session = appContainer.meshSession,
-        isDialerUnavailable = isDialerUnavailable,
-        onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
     )
 }
 

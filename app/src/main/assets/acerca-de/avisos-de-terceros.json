@@ -91,6 +91,16 @@
       "name": "Librería Zstandard de Meta, dentro de la parte nativa de zstd-jni",
       "license": "BSD-3-Clause",
       "notice": "Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved."
+    },
+    {
+      "name": "Letra Atkinson Hyperlegible, Regular y Bold, del Braille Institute",
+      "license": "OFL-1.1",
+      "notice": "Copyright 2020 Braille Institute of America, Inc."
+    },
+    {
+      "name": "Iconos de Material Symbols, de Google",
+      "license": "Apache-2.0",
+      "notice": null
     }
   ]
 }

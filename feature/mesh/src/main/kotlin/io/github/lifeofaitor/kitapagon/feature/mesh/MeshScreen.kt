@@ -19,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberNotice
+import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberReminder
 import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
@@ -40,7 +40,6 @@ class MeshScreenActions(
     val onTurnOff: () -> Unit,
     val onTurnBluetoothOn: () -> Unit,
     val onOpenBluetoothSettings: () -> Unit,
-    val onCallEmergencyNumber: () -> Unit,
 )
 
 /**
@@ -52,7 +51,6 @@ class MeshScreenActions(
 fun MeshScreen(
     state: MeshScreenState,
     actions: MeshScreenActions,
-    isDialerUnavailable: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
@@ -61,7 +59,7 @@ fun MeshScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             SectionTitle(stringResource(R.string.mesh_title))
-            EmergencyNumberNotice(actions.onCallEmergencyNumber, isDialerUnavailable = isDialerUnavailable)
+            EmergencyNumberReminder()
             Text(stringResource(R.string.mesh_explanation))
             when {
                 !state.bluetooth.isAvailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))

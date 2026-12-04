@@ -31,9 +31,7 @@ class MeshScreenTest {
                         onTurnOff = { events += "off" },
                         onTurnBluetoothOn = { events += "bluetooth" },
                         onOpenBluetoothSettings = { events += "settings" },
-                        onCallEmergencyNumber = { events += "112" },
                     ),
-                isDialerUnavailable = false,
             )
         }
     }
@@ -51,7 +49,8 @@ class MeshScreenTest {
     fun beforeTurningOnItSaysTheMessagesArePublicAnyoneCanPickANicknameAndItUsesBattery() {
         show(off())
 
-        composeRule.onNodeWithText("Llamar al 112").assertIsDisplayed()
+        composeRule.onNodeWithText("Esta app no sustituye al 112", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Llamar al 112").assertDoesNotExist()
         composeRule.onNodeWithText("Los mensajes son públicos", substring = true).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Cualquiera puede ponerse cualquier apodo", substring = true).performScrollTo()
         composeRule.onNodeWithText("gasta batería", substring = true).performScrollTo().assertIsDisplayed()

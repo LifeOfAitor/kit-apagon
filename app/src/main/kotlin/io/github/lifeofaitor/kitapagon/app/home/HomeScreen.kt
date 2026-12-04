@@ -3,14 +3,16 @@ package io.github.lifeofaitor.kitapagon.app.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,14 +20,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.app.R
 import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberNotice
+import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
+import io.github.lifeofaitor.kitapagon.core.ui.R as CoreUiR
 
 @Composable
 fun HomeScreen(
@@ -48,10 +53,7 @@ fun HomeScreen(
                 onCallEmergencyNumber = onCallEmergencyNumber,
                 isDialerUnavailable = isDialerUnavailable,
             )
-            HomeButton(stringResource(R.string.home_open_guide), onClick = navigation.onOpenGuide)
-            HomeButton(stringResource(R.string.home_open_map), onClick = navigation.onOpenMap)
-            HomeButton(stringResource(R.string.home_open_mesh), onClick = navigation.onOpenMesh)
-            HomeButton(stringResource(R.string.home_open_wikipedia), onClick = navigation.onOpenWikipedia)
+            HomeDestinations(navigation)
             UpdatesLink(navigation.onOpenUpdates)
         }
     }
@@ -83,22 +85,39 @@ private fun UpdatesLink(onOpenUpdates: () -> Unit) {
         onClick = onOpenUpdates,
         modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
     ) {
+        Icon(painterResource(CoreUiR.drawable.icon_sync), contentDescription = null)
+        Spacer(Modifier.width(Spacing.small))
         Text(stringResource(R.string.home_open_updates))
     }
 }
 
+// What works without a connection, each with what it holds, so the person knows where to go before opening it.
 @Composable
-private fun HomeButton(
-    label: String,
-    onClick: () -> Unit,
-) {
-    FilledTonalButton(
-        onClick = onClick,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTargets.minimum),
-    ) {
-        Text(text = label)
+private fun HomeDestinations(navigation: HomeNavigation) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        NavigationRow(
+            title = stringResource(R.string.home_open_guide),
+            summary = stringResource(R.string.home_guide_summary),
+            icon = CoreUiR.drawable.icon_checklist,
+            onClick = navigation.onOpenGuide,
+        )
+        NavigationRow(
+            title = stringResource(R.string.home_open_map),
+            summary = stringResource(R.string.home_map_summary),
+            icon = CoreUiR.drawable.icon_map,
+            onClick = navigation.onOpenMap,
+        )
+        NavigationRow(
+            title = stringResource(R.string.home_open_mesh),
+            summary = stringResource(R.string.home_mesh_summary),
+            icon = CoreUiR.drawable.icon_forum,
+            onClick = navigation.onOpenMesh,
+        )
+        NavigationRow(
+            title = stringResource(R.string.home_open_wikipedia),
+            summary = stringResource(R.string.home_wikipedia_summary),
+            icon = CoreUiR.drawable.icon_menu_book,
+            onClick = navigation.onOpenWikipedia,
+        )
     }
 }

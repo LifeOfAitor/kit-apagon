@@ -147,26 +147,27 @@ class PackageInstaller(
         return PackageInstallResult.Installed(target.info)
     }
 
-    private class ProgressCounter(
-        private var downloadedBytes: Long,
-        private val totalBytes: Long,
-        private val observer: InstallObserver,
-    ) : Transfer {
-        override fun shouldStop(): Boolean = observer.shouldStop()
-
-        // A damaged file is downloaded again, so the count is kept within the total.
-        override fun onBytes(byteCount: Long) {
-            downloadedBytes += byteCount
-            report()
-        }
-
-        fun report() = observer.onProgress(DownloadProgress(minOf(downloadedBytes, totalBytes), totalBytes))
-    }
-
     companion object {
         private const val NEW_PACKAGE_DIRECTORY_NAME = "package"
 
         // Room left for the system and other apps: a phone with its storage full stops working well.
         const val SPACE_MARGIN_BYTES = 20_000_000L
     }
+}
+
+/** Adds up the bytes of a download and tells [observer] how far it has gone. */
+internal class ProgressCounter(
+    private var downloadedBytes: Long,
+    private val totalBytes: Long,
+    private val observer: InstallObserver,
+) : Transfer {
+    override fun shouldStop(): Boolean = observer.shouldStop()
+
+    // A damaged file is downloaded again, so the count is kept within the total.
+    override fun onBytes(byteCount: Long) {
+        downloadedBytes += byteCount
+        report()
+    }
+
+    fun report() = observer.onProgress(DownloadProgress(minOf(downloadedBytes, totalBytes), totalBytes))
 }

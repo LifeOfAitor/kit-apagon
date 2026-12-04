@@ -70,7 +70,9 @@ El propietario aprobó esta decisión el 2026-11-29.
 6. **En la app:**
    - un botón "Guía" en la pantalla de inicio, junto al del mapa;
    - una lista con los seis temas y una pantalla por tema;
-   - en cada pantalla, el aviso del 112 con el botón de llamar que ya existe;
+   - en cada pantalla, el aviso del 112 con el botón de llamar que ya existe. Desde el 2026-12-04, el botón solo
+     está en la portada y la guía muestra el aviso sin él; las fuentes de cada tema quedan plegadas bajo un botón
+     (decisión 0024);
    - la fecha de la última revisión de los textos visible;
    - un módulo nuevo, `feature:guide`. El lector del formato sencillo pasa de la pantalla "Acerca de" a un
      módulo común, para que lo usen las dos.

@@ -2,25 +2,25 @@ package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
 import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
+import io.github.lifeofaitor.kitapagon.core.ui.R as CoreUiR
 
 // The lists of the screen: the results of a search, and the index by topic and from A to Z.
 
@@ -31,7 +31,7 @@ internal fun LazyListScope.results(
     if (results.isEmpty()) {
         item { Text(stringResource(R.string.wikipedia_no_results)) }
     } else {
-        items(results, key = { it.path }) { article -> ArticleButton(article.title) { onOpen(article.path) } }
+        items(results, key = { it.path }) { article -> ArticleRow(article.title) { onOpen(article.path) } }
     }
 }
 
@@ -45,12 +45,10 @@ internal fun LazyListScope.start(
     if (index.topics.isNotEmpty()) {
         item { Heading(stringResource(R.string.wikipedia_topics)) }
         itemsIndexed(index.topics) { position, topic ->
-            IndexButton(stringResource(R.string.wikipedia_topic, topic.name, topic.articles.size)) {
-                viewModel.showIndexPage(IndexPage.Topic(position))
-            }
+            IndexRow(topic.name, topic.articles.size) { viewModel.showIndexPage(IndexPage.Topic(position)) }
         }
         item {
-            IndexButton(stringResource(R.string.wikipedia_all_articles, index.allArticles.size)) {
+            IndexRow(stringResource(R.string.wikipedia_all_articles_title), index.allArticles.size) {
                 viewModel.showIndexPage(IndexPage.AllArticles)
             }
         }
@@ -71,7 +69,7 @@ internal fun LazyListScope.indexPage(
         ) { Text(stringResource(R.string.wikipedia_back_to_topics)) }
     }
     item { Heading(topic?.name ?: stringResource(R.string.wikipedia_all_articles_title)) }
-    items(articles, key = { it.path }) { article -> ArticleButton(article.title) { viewModel.open(article.path) } }
+    items(articles, key = { it.path }) { article -> ArticleRow(article.title) { viewModel.open(article.path) } }
 }
 
 @Composable
@@ -83,18 +81,18 @@ private fun Heading(text: String) {
     )
 }
 
+// A topic of the index and how many articles it has: a line that leads to their list.
 @Composable
-private fun IndexButton(
-    label: String,
+private fun IndexRow(
+    name: String,
+    articleCount: Int,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(
+    NavigationRow(
+        title = name,
+        summary = pluralStringResource(R.plurals.wikipedia_article_count, articleCount, articleCount),
         onClick = onClick,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTargets.minimum),
-    ) { Text(label, modifier = Modifier.fillMaxWidth()) }
+    )
 }
 
 @Composable
@@ -109,21 +107,19 @@ private fun StartingPoint(
             Text(stringResource(R.string.wikipedia_generated_on, date))
         }
         archive.mainPage?.let { main ->
-            ArticleButton(stringResource(R.string.wikipedia_open_main_page, main.title)) { onOpen(main.path) }
+            NavigationRow(
+                title = stringResource(R.string.wikipedia_open_main_page, main.title),
+                icon = CoreUiR.drawable.icon_menu_book,
+                onClick = { onOpen(main.path) },
+            )
         }
     }
 }
 
 @Composable
-private fun ArticleButton(
-    label: String,
+private fun ArticleRow(
+    title: String,
     onClick: () -> Unit,
 ) {
-    TextButton(
-        onClick = onClick,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTargets.minimum),
-    ) { Text(label, modifier = Modifier.fillMaxWidth()) }
+    NavigationRow(title = title, onClick = onClick)
 }

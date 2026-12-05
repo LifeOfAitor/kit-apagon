@@ -1,15 +1,12 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lifeofaitor.kitapagon.core.ui.component.ItemCard
 import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 
@@ -90,8 +88,7 @@ private fun LazyListScope.municipalities(
         item { Text(stringResource(R.string.updates_no_municipalities)) }
     }
     items(municipalities.orEmpty(), key = { it.id.value }) { municipality ->
-        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-            HorizontalDivider()
+        ItemCard {
             Text(municipality.name, style = MaterialTheme.typography.titleMedium)
             municipality.dataVersion?.let(::spanishLongDateOf)?.let { date ->
                 Text(

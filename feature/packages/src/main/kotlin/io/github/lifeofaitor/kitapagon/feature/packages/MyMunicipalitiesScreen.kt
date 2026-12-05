@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -24,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lifeofaitor.kitapagon.core.ui.component.ItemCard
 import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
@@ -115,11 +115,8 @@ private fun Municipalities(
     municipalities: List<InstalledMunicipality>,
     actions: MyMunicipalitiesActions,
 ) {
-    LazyColumn {
-        items(municipalities, key = { it.id.value }) { municipality ->
-            MunicipalityRow(municipality, actions)
-            HorizontalDivider()
-        }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        items(municipalities, key = { it.id.value }) { municipality -> MunicipalityRow(municipality, actions) }
     }
 }
 
@@ -128,7 +125,7 @@ private fun MunicipalityRow(
     municipality: InstalledMunicipality,
     actions: MyMunicipalitiesActions,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.small)) {
+    ItemCard {
         Text(municipality.name, style = MaterialTheme.typography.titleMedium)
         Text(
             listOfNotNull(municipality.provinceName, spanishSizeOf(municipality.sizeBytes)).joinToString(" · "),

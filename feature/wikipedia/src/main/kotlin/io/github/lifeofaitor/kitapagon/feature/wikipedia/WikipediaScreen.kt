@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.feature.wikipedia
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -45,7 +46,13 @@ fun WikipediaScreen(
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val externalLinkMessage = stringResource(R.string.wikipedia_external_link)
-    Scaffold(modifier = modifier.fillMaxSize(), snackbarHost = { SnackbarHost(snackbars) }) { padding ->
+    // The column below keeps clear of the bars and the keyboard by itself; the scaffold adding the bars again left an
+    // empty band at the top.
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbars) },
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
         Column(
             modifier = Modifier.padding(padding).safeDrawingPadding().padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),

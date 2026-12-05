@@ -67,10 +67,10 @@ class WikipediaScreenTest {
         show(TestWikipedia())
         waitForText("Temas")
 
-        scrollToText("Frío y calor (2)").assertIsDisplayed()
-        scrollToText("Agua (2)").assertIsDisplayed()
-        scrollToText("Química (1)").assertIsDisplayed()
-        scrollToText("Todos los artículos, de la A a la Z (5)").assertIsDisplayed()
+        topicRow("Frío y calor", "2 artículos").assertIsDisplayed()
+        topicRow("Agua", "2 artículos").assertIsDisplayed()
+        topicRow("Química", "1 artículo").assertIsDisplayed()
+        topicRow(ALL_ARTICLES, "5 artículos").assertIsDisplayed()
         composeRule.onAllNodesWithText("Electricidad", substring = true).assertCountEquals(0)
     }
 
@@ -79,12 +79,12 @@ class WikipediaScreenTest {
         show(TestWikipedia())
         waitForText("Temas")
 
-        scrollToText("Agua (2)").performClick()
+        scrollToText("Agua").performClick()
         waitForText("Deshidratación")
         composeRule.onNodeWithText("Agua potable").assertIsDisplayed()
         composeRule.onNodeWithText("Volver a los temas").performClick()
 
-        scrollToText("Frío y calor (2)").assertIsDisplayed()
+        scrollToText("Frío y calor").assertIsDisplayed()
     }
 
     @Test
@@ -92,7 +92,7 @@ class WikipediaScreenTest {
         show(TestWikipedia())
         waitForText("Temas")
 
-        scrollToText("Todos los artículos, de la A a la Z (5)").performClick()
+        scrollToText(ALL_ARTICLES).performClick()
 
         waitForText("Volver a los temas")
         composeRule.onNodeWithText("Volver a los temas").assertIsDisplayed()
@@ -103,7 +103,7 @@ class WikipediaScreenTest {
         show(TestWikipedia())
         waitForText("Temas")
 
-        scrollToText("Todos los artículos, de la A a la Z (5)").performClick()
+        scrollToText(ALL_ARTICLES).performClick()
         waitForText("Ácido")
         scrollToText("Quemadura").performClick()
         waitForText("Volver a la búsqueda")
@@ -127,6 +127,16 @@ class WikipediaScreenTest {
     }
 
     // The start is a list that builds its lines as it scrolls.
+    // A line of the index: the name of the topic and, below it, how many articles it has.
+    private fun topicRow(
+        name: String,
+        articleCount: String,
+    ): SemanticsNodeInteraction {
+        val row = hasText(name) and hasText(articleCount)
+        composeRule.onNode(hasScrollAction()).performScrollToNode(row)
+        return composeRule.onNode(row)
+    }
+
     private fun scrollToText(text: String): SemanticsNodeInteraction {
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
         return composeRule.onNodeWithText(text)
@@ -136,5 +146,9 @@ class WikipediaScreenTest {
         composeRule.waitUntil(
             timeoutMillis = 5_000,
         ) { composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private companion object {
+        const val ALL_ARTICLES = "Todos los artículos, de la A a la Z"
     }
 }

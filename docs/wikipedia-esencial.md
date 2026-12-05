@@ -56,6 +56,10 @@ Cambios aprobados después:
 - 2026-12-05: se quita «Insolación». Trata de la energía del sol que llega a la superficie de la Tierra, con decenas
   de fórmulas, y no del daño del sol en el cuerpo, que ya explican «Golpe de calor» y «Quemadura solar». Lo vio el
   propietario al leerlo en la app.
+- 2026-12-05: se cambia «Nevada», que es el estado de Estados Unidos, por «Nieve», el artículo al que lleva
+  «Nevada (precipitación)». Salió al leer la primera frase de los 199 artículos en el archivo publicado, no solo la
+  de los títulos que podían ser otra cosa. «Nieve» existe, no es una página de desambiguación ni una redirección
+  (API de MediaWiki, con el correo del proyecto como contacto).
 
 ## Artículos (198)
 
@@ -252,7 +256,7 @@ Cambios aprobados después:
 
 - Ola de calor
 - Ola de frío
-- Nevada
+- Nieve
 - Inundación
 - Avenida (hidrología)
 - Gota fría

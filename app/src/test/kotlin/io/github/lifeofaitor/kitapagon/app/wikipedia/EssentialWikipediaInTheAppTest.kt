@@ -5,6 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.core.documents.EssentialWikipediaList
 import io.github.lifeofaitor.kitapagon.feature.wikipedia.BundledEssentialWikipedia
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaAddresses
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaContent
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +39,18 @@ class EssentialWikipediaInTheAppTest {
         val release = properties.getProperty("url").substringAfterLast("/wikipedia-esencial-").removeSuffix(".zim")
 
         BundledEssentialWikipedia(assets).open().use { archive -> assertEquals(release, archive.metadata("Date")) }
+    }
+
+    // It is written without pictures, and each one left an empty frame of its size at the top of the article.
+    @Test
+    fun theArticlesOfTheEssentialWikipediaHideTheFramesOfTheirMissingPictures() {
+        BundledEssentialWikipedia(assets).open().use { archive ->
+            val firstAid = WikipediaContent(archive).respond(WikipediaAddresses.of("Primeros_auxilios"))
+
+            val page = String((firstAid as WikipediaResponse.Found).bytes, Charsets.UTF_8)
+            val style = page.indexOf("<style id=\"picture-placeholders-hidden\">")
+            assertTrue(style >= 0 && style < page.indexOf("</head>"))
+        }
     }
 
     @Test

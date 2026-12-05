@@ -6,6 +6,7 @@ import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,6 +29,15 @@ class WikipediaContentTest {
         assertEquals("text/html", article.mimeType)
         assertEquals("utf-8", article.charset)
         assertTrue(String(article.bytes, Charsets.UTF_8).contains("Descenso de la temperatura del cuerpo."))
+    }
+
+    // The test file does not say it has no pictures; the essential Wikipedia does (EssentialWikipediaInTheAppTest).
+    @Test
+    fun theArticlesOfAnArchiveWithPicturesAreServedAsTheyAre() {
+        val article = found("Hipotermia")
+
+        assertArrayEquals(archive.content(checkNotNull(archive.entry("Hipotermia"))), article.bytes)
+        assertFalse(String(article.bytes, Charsets.UTF_8).contains(PicturePlaceholders.HIDING_STYLE))
     }
 
     @Test

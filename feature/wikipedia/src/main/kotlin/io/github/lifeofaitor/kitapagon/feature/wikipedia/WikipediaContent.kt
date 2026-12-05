@@ -26,18 +26,30 @@ sealed interface WikipediaResponse {
 class WikipediaContent(
     private val archive: ZimArchive,
 ) {
+    // Read on the first request, which comes from a thread of the view and not from the main one.
+    private val hidesPicturePlaceholders by lazy { archive.leavesOutPictures() }
+
     fun respond(url: String): WikipediaResponse {
         val path = WikipediaAddresses.pathOf(url) ?: return WikipediaResponse.Refused
         return try {
             archive.entry(path)?.let(archive::resolve)?.let { entry ->
                 val (mimeType, charset) = contentTypeOf(entry.mimeType)
-                WikipediaResponse.Found(mimeType, charset, archive.content(entry))
+                WikipediaResponse.Found(mimeType, charset, bytesToServe(archive.content(entry), mimeType))
             } ?: WikipediaResponse.Missing
         } catch (expectedForDamagedEntries: ZimFormatException) {
             WikipediaResponse.Missing
         } catch (expectedOnceTheScreenClosedTheFile: IOException) {
             WikipediaResponse.Missing
         }
+    }
+
+    private fun bytesToServe(
+        bytes: ByteArray,
+        mimeType: String,
+    ): ByteArray = if (mimeType == HTML && hidesPicturePlaceholders) PicturePlaceholders.hiddenIn(bytes) else bytes
+
+    private companion object {
+        const val HTML = "text/html"
     }
 }
 

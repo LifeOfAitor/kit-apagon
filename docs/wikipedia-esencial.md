@@ -32,7 +32,7 @@ fotovoltaica» (lo útil de este está en «Panel fotovoltaico»).
   pero un artículo puede tener un error justo el día en que se genera. Al preparar esta lista, el primer párrafo
   de «Bebé» estaba vandalizado, y por eso no está. Nadie revisa a mano los artículos antes de cada publicación:
   si se detecta un error, se corrige en la Wikipedia y llega al mes siguiente.
-- **Tamaño estimado: entre 4 y 9 MB sin imágenes.** Los 199 artículos suman 6,3 MB de wikitexto; «Hipotermia»
+- **Tamaño estimado: entre 4 y 9 MB sin imágenes.** Los 199 artículos de la primera versión sumaban 6,3 MB de wikitexto; «Hipotermia»
   pasa de 14,5 KB de wikitexto a 50,7 KB de HTML en el archivo de Kiwix, y el HTML se comprime con zstd. Se
   medirá con el primer archivo generado; si pasa de 20 MB, se revisa la lista.
 
@@ -51,7 +51,17 @@ La propone el proyecto y la aprueba el propietario; esta versión la aprobó el 
 también el ayuntamiento, como los textos de la guía. Para añadir o quitar un artículo se cambia esta lista y se
 vuelve a comprobar de la misma forma.
 
-## Artículos (199)
+Cambios aprobados después:
+
+- 2026-12-05: se quita «Insolación». Trata de la energía del sol que llega a la superficie de la Tierra, con decenas
+  de fórmulas, y no del daño del sol en el cuerpo, que ya explican «Golpe de calor» y «Quemadura solar». Lo vio el
+  propietario al leerlo en la app.
+- 2026-12-05: se cambia «Nevada», que es el estado de Estados Unidos, por «Nieve», el artículo al que lleva
+  «Nevada (precipitación)». Salió al leer la primera frase de los 199 artículos en el archivo publicado, no solo la
+  de los títulos que podían ser otra cosa. «Nieve» existe, no es una página de desambiguación ni una redirección
+  (API de MediaWiki, con el correo del proyecto como contacto).
+
+## Artículos (198)
 
 ### Primeros auxilios y urgencias (21)
 
@@ -77,12 +87,11 @@ vuelve a comprobar de la misma forma.
 - Botiquín
 - Triaje
 
-### Frío, calor y agua en el cuerpo (7)
+### Frío, calor y agua en el cuerpo (6)
 
 - Hipotermia
 - Congelamiento
 - Golpe de calor
-- Insolación
 - Deshidratación
 - Sales de rehidratación oral
 - Quemadura solar
@@ -247,7 +256,7 @@ vuelve a comprobar de la misma forma.
 
 - Ola de calor
 - Ola de frío
-- Nevada
+- Nieve
 - Inundación
 - Avenida (hidrología)
 - Gota fría

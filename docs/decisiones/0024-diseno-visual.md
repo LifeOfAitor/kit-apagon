@@ -1,6 +1,6 @@
 # 0024. Diseño visual: una herramienta sobria y legible
 
-Fecha: 2026-12-04. Estado: Aceptada.
+Fecha: 2026-12-04, ampliada con el icono de la app el 2026-12-05. Estado: Aceptada.
 
 ## Contexto
 
@@ -51,8 +51,19 @@ solo en la portada; en el resto, un rectángulo pequeño con el aviso, como el d
    - las fuentes de cada tema, plegadas al final bajo un botón que dice cuántas son ("Ver las 3 fuentes de este
      tema"). Siguen a un toque, con su atribución completa; la decisión 0019 las mostraba siempre.
 7. **Sin animaciones nuevas** (principio 7).
-8. **Por partes:** primero el tema, la portada, la guía y los avisos; después, pantalla a pantalla, el mapa,
-   "Mis municipios", "Actualizaciones", la Wikipedia, Mensajes cerca y "Acerca de".
+8. **El icono de la app es un faro**, la luz que guía cuando todo se apaga. Es un dibujo propio: el faro en blanco
+   con franjas, la linterna en blanco cálido y dos haces ámbar sobre azul noche. El propietario lo eligió el
+   2026-12-05 entre tres propuestas propias (también un bloque de pisos con una sola ventana encendida y una K
+   cuyo brazo es un rayo); antes había descartado los símbolos de siempre (un rayo, un rayo tachado y una
+   linterna) por sosos. También se descartó la vela: la guía advierte del riesgo de incendio.
+   - Es un icono adaptativo de Android 8, en vectores: no hacen falta imágenes por densidad de pantalla.
+   - El faro cabe en el círculo central de 66 dp que muestra cualquier lanzador, sea cual sea su forma; solo los
+     haces llegan a los bordes. Un test lo comprueba.
+   - Desde Android 13 tiene su capa monocroma, con los haces semitransparentes para que no se fundan con el faro.
+   - Los haces son ámbar sólido: con transparencia, sobre el azul se veían grises.
+   - El icono de 512 px de las tiendas se hará al publicar la app.
+9. **Por partes:** primero el tema, la portada, la guía y los avisos; después, pantalla a pantalla, el mapa,
+   "Mis municipios", "Actualizaciones", la Wikipedia, Mensajes cerca y "Acerca de"; al final, el icono.
 
 ## Consecuencias
 
@@ -63,3 +74,5 @@ solo en la portada; en el resto, un rectángulo pequeño con el aviso, como el d
   sigue visible en todas las pantallas.
 - Las fuentes de cada tema de la guía quedan a un toque en vez de a la vista.
 - El modo claro usa los mismos significados de color; hay que revisarlo en el móvil en cada parte.
+- La app tiene un icono propio que no se confunde con los de linterna ni con los de las compañías eléctricas, y
+  sigue los colores de la app sin usar el rojo, que queda para el 112.

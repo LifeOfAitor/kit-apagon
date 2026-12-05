@@ -1,11 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lightning bolt inside the 66dp safe zone of the 108dp adaptive icon canvas. -->
+<!--
+    A lighthouse: the light that guides when everything goes dark (decision 0024). The lighthouse fits in the circle
+    of 66dp that every launcher shows, whatever the shape of its mask; only the beams reach the edges, where the mask
+    cuts them. The beams are solid: amber with some transparency turned grey over the blue. The stripes are gaps, so
+    the blue of the background shows through them.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M60,26 L38,58 L52,58 L46,82 L70,48 L56,48 Z" />
+        android:name="beams"
+        android:fillColor="#FFF5BD52"
+        android:pathData="M52,38.5 L12,31 L12,48 L52,40.5 Z M56,38.5 L96,31 L96,48 L56,40.5 Z" />
+    <path
+        android:fillColor="#FFFFF1C9"
+        android:pathData="M48,35 h12 v9 h-12 Z" />
+    <path
+        android:fillColor="#FFDDE3EA"
+        android:pathData="M46,35 L54,28 L62,35 Z M44,44 h20 v4 h-20 Z" />
+    <path
+        android:fillColor="#FFDDE3EA"
+        android:pathData="M48,48 L60,48 L61.3,57 L46.7,57 Z M45.9,62 L62.1,62 L63.2,70 L44.8,70 Z M44,75 L64,75 L65,82 L43,82 Z" />
 </vector>

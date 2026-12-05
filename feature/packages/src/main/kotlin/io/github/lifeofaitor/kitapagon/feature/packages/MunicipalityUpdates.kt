@@ -22,6 +22,7 @@ class UpdateSources(
     val listLoader: MunicipalityListLoader,
     val detailsLoader: ProvinceDetailsLoader,
     val downloads: PackageDownloads,
+    val essentialWikipedia: EssentialWikipediaUpdateSources,
 )
 
 sealed interface UpdateCheck {

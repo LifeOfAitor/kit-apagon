@@ -24,6 +24,7 @@ class GeneratorCommandRunner(
     private val packageCommands = PackageCommands(print, mapExtractorFor)
     private val indexCommands = IndexCommands(environment, print)
     private val publicationCommands = PublicationCommands(print)
+    private val wikipediaCommands = WikipediaCommands(print)
 
     fun run(command: GeneratorCommand) =
         when (command) {
@@ -39,6 +40,7 @@ class GeneratorCommandRunner(
             is GeneratorCommand.CompleteBoundaries -> publicationCommands.completeBoundaries(command)
             is GeneratorCommand.ReleaseLeftovers -> publicationCommands.releaseLeftovers(command)
             is GeneratorCommand.ObsoleteReleases -> publicationCommands.obsoleteReleases(command)
+            is GeneratorCommand.WikipediaCommand -> wikipediaCommands.run(command)
         }
 }
 

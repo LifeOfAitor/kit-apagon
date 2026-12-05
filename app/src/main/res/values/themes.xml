@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The window follows the light or dark mode of the phone, like the screens drawn with Compose. The web view of
+        the Wikipedia asks the window which one it is, so with a fixed dark theme the articles stayed dark in light
+        mode (decision 0024).
+    -->
+    <style name="Theme.KitApagon" parent="@android:style/Theme.Material.Light.NoActionBar" />
+</resources>

@@ -17,9 +17,24 @@ class AppScreens(
     val home: @Composable (HomeNavigation) -> Unit,
     val map: @Composable (MapNavigation) -> Unit,
     val municipalities: MunicipalityScreens,
-    val guide: @Composable () -> Unit,
+    val reading: ReadingScreens,
     val mesh: @Composable () -> Unit,
+    val support: SupportScreens,
+)
+
+/**
+ * The screens that look after the app rather than help in an emergency: the updates of the downloaded data and the
+ * legal notices. Both open from the home screen, after what is needed in an emergency.
+ */
+class SupportScreens(
+    val updates: @Composable () -> Unit,
     val about: @Composable () -> Unit,
+)
+
+/** The texts to read without a connection: the guide, with its official sources, and the essential Wikipedia. */
+class ReadingScreens(
+    val guide: @Composable () -> Unit,
+    val wikipedia: @Composable () -> Unit,
 )
 
 /**
@@ -60,11 +75,15 @@ private fun SnapshotStateList<AppDestination>.ScreenOf(
 
         AppDestination.MY_MUNICIPALITIES -> screens.municipalities.mine(myMunicipalitiesNavigation())
 
-        AppDestination.GUIDE -> screens.guide()
+        AppDestination.GUIDE -> screens.reading.guide()
 
         AppDestination.MESH -> screens.mesh()
 
-        AppDestination.ABOUT -> screens.about()
+        AppDestination.WIKIPEDIA -> screens.reading.wikipedia()
+
+        AppDestination.UPDATES -> screens.support.updates()
+
+        AppDestination.ABOUT -> screens.support.about()
     }
 }
 
@@ -90,6 +109,8 @@ class HomeNavigation(
     val onOpenMap: () -> Unit,
     val onOpenGuide: () -> Unit,
     val onOpenMesh: () -> Unit,
+    val onOpenWikipedia: () -> Unit,
+    val onOpenUpdates: () -> Unit,
     val onOpenAbout: () -> Unit,
 )
 
@@ -110,6 +131,8 @@ private fun SnapshotStateList<AppDestination>.homeNavigation() =
         onOpenMap = { add(AppDestination.MAP) },
         onOpenGuide = { add(AppDestination.GUIDE) },
         onOpenMesh = { add(AppDestination.MESH) },
+        onOpenWikipedia = { add(AppDestination.WIKIPEDIA) },
+        onOpenUpdates = { add(AppDestination.UPDATES) },
         onOpenAbout = { add(AppDestination.ABOUT) },
     )
 

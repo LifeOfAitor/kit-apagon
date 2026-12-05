@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import org.junit.Assert.assertEquals
@@ -19,6 +20,18 @@ import org.junit.runner.RunWith
 class HomeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    // The screens the home screen asked to open, in order.
+    private val opened = mutableListOf<String>()
+    private val navigation =
+        HomeNavigation(
+            onOpenMap = { opened += "map" },
+            onOpenGuide = { opened += "guide" },
+            onOpenMesh = { opened += "mesh" },
+            onOpenWikipedia = { opened += "wikipedia" },
+            onOpenUpdates = { opened += "updates" },
+            onOpenAbout = { opened += "about" },
+        )
 
     @Test
     fun showsTheAppNameAsAHeading() {
@@ -53,56 +66,76 @@ class HomeScreenTest {
 
     @Test
     fun theMapButtonOpensTheMap() {
-        var mapRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenMap = { mapRequests++ })
+        showHomeScreen(isDialerUnavailable = false)
 
-        composeRule.onNodeWithText("Ver el mapa").assertHasClickAction().performClick()
+        composeRule.onNodeWithText("Mapa").assertHasClickAction().performClick()
 
-        assertEquals(1, mapRequests)
+        assertEquals(listOf("map"), opened)
     }
 
     @Test
     fun theLegalNoticesAndThePrivacyPolicyAreOneTouchAway() {
-        var aboutRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenAbout = { aboutRequests++ })
+        showHomeScreen(isDialerUnavailable = false)
 
         composeRule.onNodeWithText("Acerca de").assertHasClickAction().performClick()
 
-        assertEquals(1, aboutRequests)
+        assertEquals(listOf("about"), opened)
     }
 
     @Test
     fun theGuideButtonOpensTheGuide() {
-        var guideRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenGuide = { guideRequests++ })
+        showHomeScreen(isDialerUnavailable = false)
 
-        composeRule.onNodeWithText("Guía: qué hacer en un apagón").assertHasClickAction().performClick()
+        composeRule.onNodeWithText("Qué hacer en un apagón").assertHasClickAction().performClick()
 
-        assertEquals(1, guideRequests)
+        assertEquals(listOf("guide"), opened)
     }
 
     @Test
     fun theMeshButtonOpensMessagesNearby() {
-        var meshRequests = 0
-        showHomeScreen(isDialerUnavailable = false, onOpenMesh = { meshRequests++ })
+        showHomeScreen(isDialerUnavailable = false)
 
-        composeRule.onNodeWithText("Mensajes cerca").assertHasClickAction().performClick()
+        composeRule
+            .onNodeWithText("Mensajes cerca")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
 
-        assertEquals(1, meshRequests)
+        assertEquals(listOf("mesh"), opened)
     }
 
-    private fun showHomeScreen(
-        isDialerUnavailable: Boolean,
-        onOpenMap: () -> Unit = {},
-        onOpenGuide: () -> Unit = {},
-        onOpenMesh: () -> Unit = {},
-        onOpenAbout: () -> Unit = {},
-    ) {
+    @Test
+    fun theWikipediaButtonOpensTheEssentialWikipedia() {
+        showHomeScreen(isDialerUnavailable = false)
+
+        composeRule
+            .onNodeWithText("Wikipedia esencial")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
+
+        assertEquals(listOf("wikipedia"), opened)
+    }
+
+    @Test
+    fun theUpdatesComeAfterEverythingThatWorksWithoutAConnection() {
+        showHomeScreen(isDialerUnavailable = false)
+
+        composeRule
+            .onNodeWithText("Actualizar mapas y Wikipedia")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
+
+        assertEquals(listOf("updates"), opened)
+    }
+
+    private fun showHomeScreen(isDialerUnavailable: Boolean) {
         composeRule.setContent {
             HomeScreen(
                 isDialerUnavailable = isDialerUnavailable,
                 onCallEmergencyNumber = {},
-                navigation = HomeNavigation(onOpenMap, onOpenGuide, onOpenMesh, onOpenAbout),
+                navigation = navigation,
             )
         }
     }

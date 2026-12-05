@@ -2,12 +2,16 @@ package io.github.lifeofaitor.kitapagon.app.about
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -47,13 +51,14 @@ class AboutScreenTest {
         show()
 
         composeRule.onNodeWithText("Licencias de terceros").performScrollTo().performClick()
-        waitForText("BSD-2-Clause: 2 componentes")
-        composeRule.onNodeWithText("BSD-2-Clause: 2 componentes").performClick()
+        waitForText("BSD-2-Clause")
+        composeRule.onNode(hasText("BSD-2-Clause") and hasText("3 componentes")).assertIsDisplayed().performClick()
         waitForText("MapLibre Android")
 
         composeRule.onNodeWithText("MapLibre Android").assertIsDisplayed()
         composeRule.onNodeWithText("Copyright (c) 2021 MapLibre contributors", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Texto de la licencia").assertIsDisplayed()
+        scrollToText("Luben Karavelov").assertIsDisplayed()
+        scrollToText("Texto de la licencia").assertIsDisplayed()
     }
 
     @Test
@@ -64,6 +69,13 @@ class AboutScreenTest {
 
         composeRule.onNodeWithText("© colaboradores de OpenStreetMap", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("www.ine.es", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("CC BY-SA 4.0", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    // The list builds its lines as it scrolls, so a line further down exists only once the list reaches it.
+    private fun scrollToText(text: String): SemanticsNodeInteraction {
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text, substring = true))
+        return composeRule.onNodeWithText(text, substring = true)
     }
 
     // The sections read their texts away from the main thread, as a person sees "Cargando…" for a moment.

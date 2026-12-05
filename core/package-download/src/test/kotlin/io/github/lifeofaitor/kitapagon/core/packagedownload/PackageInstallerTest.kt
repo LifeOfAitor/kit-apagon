@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.core.packagedownload
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackageInfoParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackageInfoWriter
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
+import io.github.lifeofaitor.kitapagon.core.packageformat.PackageFileKind
 import io.github.lifeofaitor.kitapagon.core.packageformat.installedPackageInfo
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -13,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class PackageInstallerTest {
@@ -23,6 +25,9 @@ class PackageInstallerTest {
     private val bundle = TestBundle()
     private val target = DownloadablePackage(installedPackageInfo(), bundle.files(server.url("/ES-20.tar").toString()))
     private val installedDirectory by lazy { File(rootDirectory, "ES-20045") }
+    private val mapFileName by lazy {
+        InstalledPackages.fileNameOf(PackageFileKind.MAP, target.files.single { it.kind == PackageFileKind.MAP }.sha256)
+    }
 
     @AfterEach
     fun stopServer() = server.close()
@@ -34,7 +39,7 @@ class PackageInstallerTest {
 
         assertEquals(PackageInstallResult.Installed(target.info), installer().install(target, observer))
 
-        assertContentEquals(bundle.map, File(installedDirectory, "map.pmtiles").readBytes())
+        assertContentEquals(bundle.map, File(installedDirectory, mapFileName).readBytes())
         assertContentEquals(bundle.places, File(installedDirectory, "places.json").readBytes())
         assertEquals(target.info, InstalledPackages(rootDirectory).list().single().info)
         assertEquals(DownloadProgress(target.totalBytes, target.totalBytes), observer.progress.last())
@@ -49,9 +54,23 @@ class PackageInstallerTest {
 
         installer().install(target, RecordingObserver())
 
-        assertContentEquals(bundle.map, File(installedDirectory, "map.pmtiles").readBytes())
+        assertContentEquals(bundle.map, File(installedDirectory, mapFileName).readBytes())
         assertEquals("2026-12-01", infoOf(installedDirectory)?.dataVersion)
         assertEquals(emptyList(), File(rootDirectory, ".replaced").list().orEmpty().toList())
+    }
+
+    // MapLibre keeps the directories of a PMTiles file by its address while the app runs (InstalledPackages).
+    @Test
+    fun anUpdateGivesTheMapANewAddressAndRemovesTheOldMap() {
+        server.dispatcher = BundleDispatcher(bundle.bytes)
+        installOldVersion()
+
+        installer().install(target, RecordingObserver())
+
+        val mapFile = InstalledPackages(rootDirectory).list().single().mapFile
+        assertEquals(File(installedDirectory, mapFileName), mapFile)
+        assertNotEquals(InstalledPackages.UNVERSIONED_MAP_FILE_NAME, mapFile.name)
+        assertEquals(listOf(mapFileName), installedDirectory.list().orEmpty().filter { it.endsWith(".pmtiles") })
     }
 
     @Test
@@ -77,7 +96,7 @@ class PackageInstallerTest {
         assertEquals(PackageInstallResult.Installed(target.info), installer().install(target, resumed))
 
         assertTrue(resumed.progress.first().downloadedBytes > 0)
-        assertContentEquals(bundle.map, File(installedDirectory, "map.pmtiles").readBytes())
+        assertContentEquals(bundle.map, File(installedDirectory, mapFileName).readBytes())
     }
 
     @Test
@@ -106,7 +125,7 @@ class PackageInstallerTest {
     @Test
     fun aPhoneThatCannotWriteFailsOnItsStorage() {
         val notADirectory = File(rootDirectory, "packages").apply { writeText("a file") }
-        val installer = PackageInstaller(PackageStorage(notADirectory), PackageFileDownloader(HttpDownloads()))
+        val installer = PackageInstaller(PackageStorage(notADirectory), VerifiedDownloader(HttpDownloads()))
 
         assertEquals(
             PackageInstallResult.Failed(DownloadFailure.STORAGE),
@@ -115,7 +134,7 @@ class PackageInstallerTest {
     }
 
     private fun installer(usableBytes: Long = Long.MAX_VALUE): PackageInstaller =
-        PackageInstaller(PackageStorage(rootDirectory), PackageFileDownloader(HttpDownloads())) { usableBytes }
+        PackageInstaller(PackageStorage(rootDirectory), VerifiedDownloader(HttpDownloads())) { usableBytes }
 
     private fun installOldVersion() {
         installedDirectory.mkdirs()
@@ -126,16 +145,4 @@ class PackageInstallerTest {
 
     private fun infoOf(directory: File) =
         InstalledPackageInfoParser.parseOrNull(File(directory, "package.json").readText())
-
-    private class RecordingObserver(
-        private val stopAfterBytes: Long = Long.MAX_VALUE,
-    ) : InstallObserver {
-        val progress = mutableListOf<DownloadProgress>()
-
-        override fun shouldStop(): Boolean = (progress.lastOrNull()?.downloadedBytes ?: 0) >= stopAfterBytes
-
-        override fun onProgress(progress: DownloadProgress) {
-            this.progress += progress
-        }
-    }
 }

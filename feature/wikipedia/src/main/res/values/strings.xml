@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wikipedia_title">Wikipedia esencial</string>
+    <string name="wikipedia_not_official">La Wikipedia no es una fuente oficial. En una emergencia, sigue la guía de la app y llama al 112.</string>
+    <string name="wikipedia_explanation">Unos 200 artículos de la Wikipedia en español elegidos para una emergencia, sin imágenes. Se buscan por su título, no por las palabras de su texto.</string>
+    <string name="wikipedia_generated_on">Artículos del %1$s.</string>
+    <string name="wikipedia_search_label">Buscar un artículo por su título</string>
+    <string name="wikipedia_open_main_page">Empezar por: %1$s</string>
+    <string name="wikipedia_topics">Temas</string>
+    <plurals name="wikipedia_article_count">
+        <item quantity="one">1 artículo</item>
+        <item quantity="other">%1$d artículos</item>
+    </plurals>
+    <string name="wikipedia_all_articles_title">Todos los artículos, de la A a la Z</string>
+    <string name="wikipedia_back_to_topics">Volver a los temas</string>
+    <string name="wikipedia_no_results">Ningún artículo de la Wikipedia esencial tiene ese título.</string>
+    <string name="wikipedia_opening">Abriendo la Wikipedia esencial…</string>
+    <string name="wikipedia_unavailable">No se puede abrir la Wikipedia esencial de la app.</string>
+    <string name="wikipedia_back_to_search">Volver a la búsqueda</string>
+    <string name="wikipedia_article_missing">Este artículo no está en la Wikipedia esencial.</string>
+    <string name="wikipedia_external_link">Ese enlace lleva a internet y no se abre desde aquí.</string>
+</resources>

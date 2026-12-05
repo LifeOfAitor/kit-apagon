@@ -5,14 +5,18 @@ import android.net.ConnectivityManager
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
+import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaInstaller
+import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaStorage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.HttpDownloads
 import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListSource
-import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageFileDownloader
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstaller
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageStorage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsSource
+import io.github.lifeofaitor.kitapagon.core.packagedownload.VerifiedDownloader
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import io.github.lifeofaitor.kitapagon.feature.mesh.MeshSession
+import io.github.lifeofaitor.kitapagon.feature.packages.EssentialWikipediaUpdateSources
+import io.github.lifeofaitor.kitapagon.feature.packages.EssentialWikipediaWorkerFactory
 import io.github.lifeofaitor.kitapagon.feature.packages.IndexPublicKey
 import io.github.lifeofaitor.kitapagon.feature.packages.MunicipalityListLoader
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesSources
@@ -21,7 +25,10 @@ import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloadWorkerFac
 import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloads
 import io.github.lifeofaitor.kitapagon.feature.packages.ProvinceDetailsLoader
 import io.github.lifeofaitor.kitapagon.feature.packages.UpdateSources
+import io.github.lifeofaitor.kitapagon.feature.packages.WorkManagerEssentialWikipediaDownloads
 import io.github.lifeofaitor.kitapagon.feature.packages.WorkManagerPackageDownloads
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.BundledEssentialWikipedia
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.EssentialWikipedias
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,7 +48,7 @@ class AppContainer(
     private val packagesDirectory = File(applicationContext.filesDir, MUNICIPAL_PACKAGES_DIRECTORY)
     private val httpDownloads by lazy { HttpDownloads() }
     private val packageStorage = PackageStorage(packagesDirectory)
-    private val packageInstaller by lazy { PackageInstaller(packageStorage, PackageFileDownloader(httpDownloads)) }
+    private val packageInstaller by lazy { PackageInstaller(packageStorage, VerifiedDownloader(httpDownloads)) }
     private val municipalityListSource by lazy { MunicipalityListSource(httpDownloads, IndexPublicKey.load()) }
     private val provinceDetailsSource by lazy { ProvinceDetailsSource(httpDownloads) }
 
@@ -87,7 +94,32 @@ class AppContainer(
 
     val networkAccess = NetworkAccess(applicationContext.getSystemService(ConnectivityManager::class.java))
 
-    val updateSources by lazy { UpdateSources(municipalityListLoader, provinceDetailsLoader, packageDownloads) }
+    private val essentialWikipediaStorage =
+        EssentialWikipediaStorage(File(applicationContext.filesDir, ESSENTIAL_WIKIPEDIA_DIRECTORY))
+
+    // The one the app carries and, after an update, the one downloaded with the municipality (decision 0022).
+    val essentialWikipedias =
+        EssentialWikipedias(BundledEssentialWikipedia(applicationContext.assets), essentialWikipediaStorage)
+
+    private val essentialWikipediaInstaller by lazy {
+        EssentialWikipediaInstaller(essentialWikipediaStorage, VerifiedDownloader(httpDownloads))
+    }
+
+    val essentialWikipediaWorkerFactory =
+        EssentialWikipediaWorkerFactory { target, observer -> essentialWikipediaInstaller.install(target, observer) }
+
+    private val essentialWikipediaDownloads by lazy {
+        WorkManagerEssentialWikipediaDownloads(WorkManager.getInstance(applicationContext), Dispatchers.IO)
+    }
+
+    val updateSources by lazy {
+        UpdateSources(
+            municipalityListLoader,
+            provinceDetailsLoader,
+            packageDownloads,
+            EssentialWikipediaUpdateSources({ essentialWikipedias.newest().generatedOn }, essentialWikipediaDownloads),
+        )
+    }
 
     val myMunicipalitiesSources =
         MyMunicipalitiesSources(
@@ -101,5 +133,6 @@ class AppContainer(
     companion object {
         // Also used by scripts/install-test-package.sh.
         const val MUNICIPAL_PACKAGES_DIRECTORY = "municipal-packages"
+        private const val ESSENTIAL_WIKIPEDIA_DIRECTORY = "wikipedia-esencial"
     }
 }

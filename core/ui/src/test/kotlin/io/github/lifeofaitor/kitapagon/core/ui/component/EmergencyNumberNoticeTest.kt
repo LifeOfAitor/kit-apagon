@@ -63,6 +63,17 @@ class EmergencyNumberNoticeTest {
             .assertHeightIsAtLeast(TouchTargets.minimum)
     }
 
+    // Inside the app the notice stays, in little room and without the button (decision 0024).
+    @Test
+    fun theReminderSaysTheSameWithoutCalling() {
+        composeRule.setContent { EmergencyNumberReminder() }
+
+        composeRule
+            .onNodeWithText("Esta app no sustituye al 112 ni a los avisos oficiales", substring = true)
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Llamar al 112").assertDoesNotExist()
+    }
+
     private companion object {
         const val DIALER_UNAVAILABLE_MESSAGE = "no puede abrir el teléfono"
     }

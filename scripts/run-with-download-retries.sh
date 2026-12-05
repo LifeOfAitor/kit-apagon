@@ -10,7 +10,7 @@
 set -uo pipefail
 
 readonly MAXIMUM_ATTEMPTS=3
-readonly NETWORK_FAILURE_PATTERN='status code (429|502|503|504)|Too Many Requests|Read timed out|Connection reset|Connect timed out'
+readonly NETWORK_FAILURE_PATTERN='status code (429|502|503|504)|Too Many Requests|Read timed out|Connection reset|Connect timed out|Could not reach'
 
 first_wait_seconds="${DOWNLOAD_RETRY_FIRST_WAIT_SECONDS:-120}"
 

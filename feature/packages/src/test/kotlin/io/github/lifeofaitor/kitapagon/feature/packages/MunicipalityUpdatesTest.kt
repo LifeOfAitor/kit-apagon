@@ -117,6 +117,7 @@ class MunicipalityUpdatesTest {
                 listLoader = { listFetch },
                 detailsLoader = { _, _ -> detailsFetch },
                 downloads = downloads,
+                essentialWikipedia = essentialWikipediaSources(),
             ),
             CoroutineScope(SupervisorJob(backgroundScope.coroutineContext.job) + dispatcher),
             dispatcher,

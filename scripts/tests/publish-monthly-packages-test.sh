@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests for scripts/publish-monthly-packages.sh. gh, curl, osmium, pmtiles and the package generator
-# are replaced by fakes that record every call; git is real, against a local bare repository that
+# Tests for scripts/publish-monthly-packages.sh. gh, curl, osmium, pmtiles, docker and the package
+# generator are replaced by fakes that record every call; git is real, against a local bare repository that
 # plays the data repository. Run by ./gradlew verifyAll.
 
 set -uo pipefail
@@ -19,6 +19,9 @@ write_fakes() {
 
     # gh: records its arguments; lists the releases in FAKE_RELEASES; fails the first FAKE_FAILED_UPLOADS
     # uploads; like GitHub, has no tag for the drafts in FAKE_DRAFTS and refuses to delete a missing tag.
+    # The last version is 2026-11-02, with an essential Wikipedia unless FAKE_LAST_ESSENTIAL is false, and
+    # cannot be read when FAKE_LAST_VERSION_FAILS is true. The release that keeps the essential cannot be
+    # created when FAKE_KEEP_ESSENTIAL_FAILS is true.
     cat > "${fakes}/gh" <<'EOF'
 #!/usr/bin/env bash
 echo "gh $*" >> "${FAKE_LOG}"
@@ -33,6 +36,27 @@ elif [[ "$1 $2" == "release delete" && " $* " == *" --cleanup-tag "* ]]; then
     tag_exists "$3" || { echo "HTTP 422: Reference does not exist" >&2; exit 1; }
 elif [[ "$1 $2" == "release list" ]]; then
     echo "${FAKE_RELEASES:-[]}"
+elif [[ "$1 $2" == "release create" && "$3" == wikipedia-esencial-* ]]; then
+    [[ "${FAKE_KEEP_ESSENTIAL_FAILS:-false}" != "true" ]] || { echo "HTTP 502: Bad Gateway" >&2; exit 1; }
+elif [[ "$1 $2" == "release view" ]]; then
+    [[ "${FAKE_LAST_VERSION_FAILS:-false}" == "true" ]] && { echo "HTTP 502: Bad Gateway" >&2; exit 1; }
+    echo "2026-11-02"
+elif [[ "$1 $2" == "release download" ]]; then
+    directory=""
+    patterns=""
+    while [[ $# -gt 0 ]]; do
+        [[ "$1" == "--dir" ]] && directory="$2"
+        [[ "$1" == "--pattern" ]] && patterns="${patterns} $2"
+        shift
+    done
+    for pattern in $patterns; do
+        if [[ "$pattern" == "wikipedia-esencial-*.zim" ]]; then
+            [[ "${FAKE_LAST_ESSENTIAL:-true}" == "true" ]] || { echo "no assets match the file pattern" >&2; exit 1; }
+            echo "zim" > "${directory}/wikipedia-esencial-2026-11-02.zim"
+        else
+            echo "file" > "${directory}/${pattern}"
+        fi
+    done
 elif [[ "$1 $2" == "release upload" ]]; then
     uploads=$(( $(cat "${FAKE_LOG}.uploads" 2>/dev/null || echo 0) + 1 ))
     echo "$uploads" > "${FAKE_LOG}.uploads"
@@ -81,6 +105,33 @@ EOF
 #!/usr/bin/env bash
 echo "pmtiles $*" >> "${FAKE_LOG}"
 echo "map" > "$3"
+EOF
+
+    # docker: plays mwoffliner. It fails when FAKE_DOCKER_FAILS is true, writes no file when
+    # FAKE_DOCKER_WRITES_NOTHING is true, and hangs until it is stopped when FAKE_DOCKER_HANGS is true.
+    cat > "${fakes}/docker" <<'EOF'
+#!/usr/bin/env bash
+echo "docker $*" >> "${FAKE_LOG}"
+case "$1" in
+    create)
+        echo "0123456789ab" ;;
+    cp)
+        if [[ "$2" == *":/output/." && "${FAKE_DOCKER_WRITES_NOTHING:-false}" != "true" ]]; then
+            echo "zim" > "${3}/wikipedia_es_articulos_nopic_2026-12.zim"
+        fi ;;
+    start)
+        [[ "${FAKE_DOCKER_FAILS:-false}" == "true" ]] && { echo "Error: the Wikipedia did not answer"; exit 2; }
+        # Hangs for 20 seconds at most, so that a broken time limit fails its test instead of hanging it.
+        if [[ "${FAKE_DOCKER_HANGS:-false}" == "true" ]]; then
+            for _ in $(seq 1 100); do
+                [[ -f "${FAKE_LOG}.stopped" ]] && exit 137
+                sleep 0.2
+            done
+        fi
+        echo "mwoffliner done" ;;
+    stop)
+        touch "${FAKE_LOG}.stopped" ;;
+esac
 EOF
 
     # The generator: answers each command as the real one would, without doing the work.
@@ -134,6 +185,20 @@ case "$command" in
         printf 'packages: 2\nprovinces: 2\ndata version: %s\nlist: 5 bytes\n' "$DATA_VERSION" ;;
     obsolete-releases)
         printf '%s\n' ${FAKE_OBSOLETE:-} ;;
+    essential-titles)
+        printf 'Primeros auxilios\nHipotermia\n' > "$(option output "${arguments[@]}")"
+        echo "titles: 2" ;;
+    check-essential)
+        [[ "${FAKE_ESSENTIAL_INCOMPLETE:-false}" == "true" ]] && { echo "The essential misses 1 articles" >&2; exit 1; }
+        printf 'articles: 199\nsize: 4256998\n' ;;
+    previous-wikipedia)
+        release="$(option release "${arguments[@]}")"
+        if [[ -f "${release}/wikipedia-esencial-2026-11-02.zim" ]]; then
+            printf 'essential: %s\nessential date: 2026-11-02\nessential articles: 198\n' \
+                "${release}/wikipedia-esencial-2026-11-02.zim"
+        else
+            printf 'essential: none\n'
+        fi ;;
 esac
 EOF
     chmod +x "${fakes}"/*
@@ -243,6 +308,31 @@ check "it becomes the latest version only after every province is published" \
 check "it deletes the versions older than the last two after publishing" \
     test "$(line_of "$log" "gh release delete 2026-10-02")" -gt "$(line_of "$log" "gh release edit ${VERSION}")"
 check "the summary of the job shows the report" grep -q "Municipios de la relación oficial del INE" "${full}/summary.md"
+check "it generates the essential Wikipedia with the fixed image of mwoffliner and the contact of the project" \
+    grep -q -F -- "docker create --name kit-apagon-esencial-${VERSION} ghcr.io/openzim/mwoffliner@sha256:22a3de6ad5bf5bb8f5f806d469fce7d1f4f7d5f04d02fe350641438c4b3745bb mwoffliner --mwUrl=https://es.wikipedia.org --adminEmail=kitapagon.app@gmail.com" "$log"
+check "it makes an article the main page, so that no gallery of pictures is added" \
+    grep -q -F -- "--format=nopic --withoutZimFullTextIndex --minifyHtml --customMainPage=Primeros auxilios" "$log"
+check "it gives mwoffliner the titles of the approved list" \
+    bash -c "grep -q -- 'generator essential-titles --list .*/docs/wikipedia-esencial.md' '$log' && grep -q -- 'docker cp .*/titulos.txt kit-apagon-esencial-${VERSION}:/tmp/titulos.txt' '$log'"
+check "it checks the file with the reader of the app before signing the index" \
+    test "$(line_of "$log" "generator check-essential --zim ")" -lt "$(line_of "$log" "generator sign-index")"
+check "it removes the container after the generation" \
+    test "$(grep -n -F "docker rm --force kit-apagon-esencial-${VERSION}" "$log" | tail -n 1 | cut -d: -f1)" \
+    -gt "$(line_of "$log" "docker start --attach kit-apagon-esencial-${VERSION}")"
+check "the index carries the essential Wikipedia of the day" \
+    grep -q -- "generator sign-index .* --essential .*/wikipedia-esencial-${VERSION}.zim --essential-date ${VERSION} --essential-articles 199" "$log"
+check "the index no longer lists the packages of Kiwix" bash -c "! grep -q -E -- 'kiwix-collections|--collections ' '$log'"
+check "the index release carries the essential Wikipedia" grep -q -- "/wikipedia-esencial-${VERSION}.zim" <<< "$index_release"
+check "the summary says what the Wikipedia has and credits its authors" \
+    bash -c "grep -q 'generada el ${VERSION}, con 199 artículos' '${full}/summary.md' && grep -q 'CC BY-SA 4.0' '${full}/summary.md'"
+check "a month that prepares its own Wikipedia does not download the last version" bash -c "! grep -q 'gh release view' '$log'"
+check "a new essential Wikipedia is kept in a prerelease of its own once the version is published" \
+    test "$(line_of "$log" "gh release create wikipedia-esencial-${VERSION} --repo LifeOfAitor/kit-apagon-datos --prerelease")" \
+    -gt "$(line_of "$log" "gh release edit ${VERSION} --repo LifeOfAitor/kit-apagon-datos --draft=false --latest")"
+check "the release that keeps it carries the file" \
+    grep -q -- "gh release upload wikipedia-esencial-${VERSION} .*/wikipedia-esencial-${VERSION}.zim" "$log"
+check "the summary says where the essential Wikipedia is kept" \
+    grep -q "guardada para siempre en la publicación wikipedia-esencial-${VERSION}" "${full}/summary.md"
 
 # A trial run of one province.
 trial="${working_directory}/trial"
@@ -258,6 +348,65 @@ check "a trial run does not commit to the data repository" \
     bash -c "! git -C '${trial}/remote.git' rev-parse --quiet --verify HEAD > /dev/null"
 check "a trial run does not delete old versions" \
     bash -c "! grep -q 'obsolete-releases' '$log'"
+check "a trial run also generates the essential Wikipedia, in its draft" \
+    bash -c "grep -q 'docker start' '$log' && grep -q 'gh release create ${VERSION} .*/wikipedia-esencial-${VERSION}.zim' '$log'"
+check "a trial run keeps no essential Wikipedia" bash -c "! grep -q 'gh release create wikipedia-esencial-' '$log'"
+
+# The Wikipedia never stops the maps: what a month cannot prepare comes from the last version.
+expect_last_essential() {
+    local case_directory="$1"
+    grep -q -- "generator sign-index .* --essential .*/anterior/wikipedia-esencial-2026-11-02.zim --essential-date 2026-11-02 --essential-articles 198" \
+        "${case_directory}/calls.log" \
+        && grep -q "gh release edit ${VERSION} " "${case_directory}/calls.log" \
+        && grep -q "se mantiene la del 2026-11-02" "${case_directory}/summary.md"
+}
+
+wikipedia_down="${working_directory}/wikipedia-down"
+exit_code="$(run_script "$wikipedia_down" PUBLISH_INDEX=true FAKE_DOCKER_FAILS=true)"
+log="${wikipedia_down}/calls.log"
+check "a failed generation does not stop the publication" test "$exit_code" -eq 0
+show_output_unless_successful "$wikipedia_down" "$exit_code"
+check "a failed generation keeps the essential Wikipedia of the last version" expect_last_essential "$wikipedia_down"
+check "it reads the last version only after checking its signature with the key of the app" \
+    grep -q -- "generator previous-wikipedia --release .*/anterior --public-key ${wikipedia_down}/public-key.txt" "$log"
+check "the essential Wikipedia of the last version is published again with the new one" \
+    grep -q -- "gh release create ${VERSION} .*/anterior/wikipedia-esencial-2026-11-02.zim" "$log"
+check "a failed generation also removes the container" grep -q -F "docker rm --force kit-apagon-esencial-${VERSION}" "$log"
+check "an essential Wikipedia used again is not kept a second time" bash -c "! grep -q 'gh release create wikipedia-esencial-' '$log'"
+
+not_kept="${working_directory}/not-kept"
+exit_code="$(run_script "$not_kept" PUBLISH_INDEX=true FAKE_KEEP_ESSENTIAL_FAILS=true)"
+check "a failure to keep the essential Wikipedia does not undo the publication" \
+    bash -c "[[ $exit_code -eq 0 ]] && grep -q 'gh release edit ${VERSION} ' '${not_kept}/calls.log'"
+check "the summary asks to keep it by hand" grep -q "hay que guardarla a mano" "${not_kept}/summary.md"
+
+incomplete="${working_directory}/incomplete"
+exit_code="$(run_script "$incomplete" PUBLISH_INDEX=true FAKE_ESSENTIAL_INCOMPLETE=true)"
+check "a file that misses articles is not published" \
+    bash -c "[[ $exit_code -eq 0 ]] && ! grep -q -- '--essential .*/wikipedia-esencial-${VERSION}.zim' '${incomplete}/calls.log'"
+check "a file that misses articles is replaced by the last one" expect_last_essential "$incomplete"
+
+nothing_written="${working_directory}/nothing-written"
+exit_code="$(run_script "$nothing_written" PUBLISH_INDEX=true FAKE_DOCKER_WRITES_NOTHING=true)"
+check "a generation that writes no file is replaced by the last one" \
+    bash -c "[[ $exit_code -eq 0 ]] && grep -q 'se mantiene la del 2026-11-02' '${nothing_written}/summary.md'"
+
+hung="${working_directory}/hung"
+exit_code="$(run_script "$hung" PUBLISH_INDEX=true FAKE_DOCKER_HANGS=true ESSENTIAL_TIME_LIMIT_SECONDS=1)"
+check "a generation that hangs is stopped at the time limit" \
+    bash -c "[[ $exit_code -eq 0 ]] && grep -q -F 'docker stop kit-apagon-esencial-${VERSION}' '${hung}/calls.log'"
+check "a generation that hangs is replaced by the last one" expect_last_essential "$hung"
+
+first="${working_directory}/first"
+exit_code="$(run_script "$first" PUBLISH_INDEX=true FAKE_DOCKER_FAILS=true FAKE_LAST_ESSENTIAL=false)"
+check "without a last essential Wikipedia the index goes without one" \
+    bash -c "[[ $exit_code -eq 0 ]] && ! grep -q -- '--essential ' '${first}/calls.log' && grep -q 'gh release edit ${VERSION} ' '${first}/calls.log'"
+check "the summary says that the app uses the one it carries" grep -q "la app usa la que trae dentro" "${first}/summary.md"
+
+all_down="${working_directory}/all-down"
+exit_code="$(run_script "$all_down" PUBLISH_INDEX=true FAKE_DOCKER_FAILS=true FAKE_LAST_VERSION_FAILS=true)"
+check "with no Wikipedia at all the maps are still published" \
+    bash -c "[[ $exit_code -eq 0 ]] && ! grep -q -- '--essential ' '${all_down}/calls.log' && grep -q 'gh release edit ${VERSION} ' '${all_down}/calls.log'"
 
 # Overpass is a help, not a requirement.
 busy="${working_directory}/busy"

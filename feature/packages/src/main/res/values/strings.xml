@@ -35,14 +35,26 @@
     <string name="my_municipalities_empty">Todavía no hay ningún municipio descargado.</string>
     <string name="my_municipalities_add">Añadir municipio</string>
     <string name="my_municipalities_data_date">Datos del %1$s</string>
-    <string name="my_municipalities_check_updates">Buscar actualizaciones</string>
-    <string name="my_municipalities_checking">Buscando actualizaciones…</string>
-    <string name="my_municipalities_up_to_date">Tus municipios tienen los datos más recientes, del %1$s.</string>
-    <string name="my_municipalities_newer_available">Hay datos más recientes, del %1$s. Actualiza los municipios que quieras.</string>
-    <string name="my_municipalities_has_newer_data">Hay datos más nuevos de este municipio.</string>
-    <string name="my_municipalities_update">Actualizar</string>
-    <string name="my_municipalities_preparing_update">Preparando la actualización…</string>
-    <string name="my_municipalities_update_unavailable">No se ha podido preparar la actualización. Comprueba que tienes conexión e inténtalo de nuevo.</string>
+    <string name="updates_title">Actualizaciones</string>
+    <string name="updates_explanation">Busca datos más recientes de tus municipios y de la Wikipedia esencial. Hace falta conexión, y nada se descarga hasta que lo pides.</string>
+    <string name="updates_no_municipalities">Todavía no hay ningún municipio descargado. Puedes añadirlos desde el mapa.</string>
+    <string name="updates_check">Buscar actualizaciones</string>
+    <string name="updates_checking">Buscando actualizaciones…</string>
+    <string name="updates_municipalities_up_to_date">Tus municipios tienen los datos más recientes, del %1$s.</string>
+    <string name="updates_newer_available">Hay datos más recientes, del %1$s. Actualiza los municipios que quieras.</string>
+    <string name="updates_municipality_has_newer_data">Hay datos más nuevos de este municipio.</string>
+    <string name="updates_update">Actualizar</string>
+    <string name="updates_preparing">Preparando la actualización…</string>
+    <string name="updates_unavailable">No se ha podido preparar la actualización. Comprueba que tienes conexión e inténtalo de nuevo.</string>
+    <string name="essential_wikipedia_up_to_date">La Wikipedia esencial está al día, del %1$s.</string>
+    <string name="essential_wikipedia_up_to_date_undated">La Wikipedia esencial está al día.</string>
+    <string name="essential_wikipedia_newer_available">Hay una Wikipedia esencial más reciente, del %1$s (%2$s).</string>
+    <string name="essential_wikipedia_waiting">Esperando conexión para descargar la Wikipedia esencial…</string>
+    <string name="essential_wikipedia_installed">Wikipedia esencial actualizada: ya puedes leer la del %1$s.</string>
+    <string name="essential_wikipedia_failed_server">El servidor no ha enviado la Wikipedia esencial. Inténtalo de nuevo más tarde.</string>
+    <string name="essential_wikipedia_failed_damaged">La Wikipedia esencial ha llegado dañada y no se ha guardado. Inténtalo de nuevo más tarde.</string>
+    <string name="essential_wikipedia_failed_storage">El móvil no ha podido guardar la Wikipedia esencial.</string>
+    <string name="essential_wikipedia_notification_title">Descargando la Wikipedia esencial</string>
     <string name="my_municipalities_shown">Se muestra en el mapa</string>
     <string name="my_municipalities_show">Ver en el mapa</string>
     <string name="my_municipalities_delete">Borrar</string>
@@ -55,7 +67,7 @@
     <string name="network_blocked">El móvil tiene bloqueada la red para Kit Apagón, así que no puede descargar mapas. Permite el acceso a la red en los ajustes de la app (Datos móviles y Wi-Fi).</string>
     <string name="network_blocked_open_settings">Abrir los ajustes</string>
 
-    <string name="download_notification_channel">Descargas de mapas</string>
+    <string name="download_notification_channel">Descargas de mapas y de la Wikipedia esencial</string>
     <string name="download_notification_title">Descargando el mapa de %1$s</string>
     <string name="download_notification_cancel">Cancelar</string>
 </resources>

@@ -20,4 +20,12 @@ class DataDatesTest {
         assertNull(spanishLongDateOf("2026-13-45"))
         assertNull(spanishLongDateOf("diciembre"))
     }
+
+    @Test
+    fun writesTheMonthAsItIsReadInSpain() {
+        assertEquals("octubre de 2026", spanishMonthOf("2026-10"))
+        assertEquals("enero de 2027", spanishMonthOf("2027-01"))
+        assertNull(spanishMonthOf("2026-13"))
+        assertNull(spanishMonthOf("2026-10-02"))
+    }
 }

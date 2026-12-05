@@ -56,7 +56,12 @@ data class PublishedFile(
     val sizeBytes: Long,
     /** Lowercase hexadecimal SHA-256 of the file as it is downloaded, compressed. */
     val sha256: String,
-)
+) {
+    companion object {
+        /** Whether the app accepts [name] for a file: it becomes part of a download address. */
+        fun isValidName(name: String): Boolean = IndexJson.isPublishedName(name)
+    }
+}
 
 /**
  * Where the files are published. Each list holds mirrors to try in order, all serving the same bytes.
@@ -110,6 +115,8 @@ data class MunicipalityList(
     val addresses: AddressTemplates,
     val provinces: List<ProvinceEntry>,
     val municipalities: List<MunicipalityEntry>,
+    /** The essential Wikipedia and the optional packages of Kiwix (decision 0022); null in older lists. */
+    val wikipedia: WikipediaIndex? = null,
 ) {
     fun provinceOf(municipality: MunicipalityEntry): ProvinceEntry? =
         provinces.firstOrNull {

@@ -31,6 +31,7 @@ una licencia permitida y genera la lista completa que muestra la app en Acerca d
 | kotlinx.coroutines, incluida por AndroidX | 1.10.2 | Apache-2.0 | Tareas en segundo plano |
 | kotlinx-serialization-json | 1.13.0 | Apache-2.0 | Leer el archivo de lugares de cada paquete |
 | Biblioteca estándar de Kotlin | 2.4.21 | Apache-2.0 | Lenguaje |
+| zstd-jni (`com.github.luben:zstd-jni`, su AAR para Android) | 1.5.7-28 | BSD-2-Clause | Descomprimir los artículos de la Wikipedia (`feature:wikipedia`, decisión 0022). Lleva una librería nativa de unos 0,5 MB por arquitectura, alineada a páginas de 16 KB (comprobado el 2026-12-03), que incluye la librería Zstandard de Meta (BSD-3-Clause); su aviso está aparte en Acerca de |
 | Bouncy Castle (`bcprov-jdk18on`), solo su API ligera | 1.87 | MIT (Bouncy Castle Licence, que es el texto MIT con el titular "The Legion of the Bouncy Castle Inc.") | Firmas Ed25519 y claves X25519 de la malla (`core:mesh`, decisión 0021). Llegará al APK cuando la malla entre en la app; entonces se permitirá su dirección de licencia en Licensee y se corregirá a MIT en `avisos-de-terceros.json` |
 
 ## Recursos distribuidos con la app
@@ -41,6 +42,9 @@ una licencia permitida y genera la lista completa que muestra la app en Acerca d
 | Fuentes Noto Sans Regular, Medium e Italic (solo tres rangos de caracteres) | `protomaps/basemaps-assets`, commit `028c18f` | SIL Open Font License 1.1 | El texto de la licencia va junto a las fuentes (`assets/map/fonts/OFL.txt`) |
 | Iconos del mapa v4 | `protomaps/basemaps-assets`, derivados de `tangrams/icons` | MIT | El texto de la licencia va junto a los iconos (`assets/map/sprites/LICENSE-tangrams-icons.md`) |
 | Iconos de los lugares (farmacia, hospital, agua potable, desfibrilador, policía y bomberos) | Maki de Mapbox, commit `28e2a36` | CC0-1.0 (dominio público) | No exige atribución; se cita igualmente. El icono de punto de encuentro es propio del proyecto. |
+| Letra Atkinson Hyperlegible, Regular y Bold (`core/ui/src/main/res/font/`) | `google/fonts`, `ofl/atkinsonhyperlegible`, del repositorio `googlefonts/atkinson-hyperlegible` en el commit `1cb3116` | SIL Open Font License 1.1 | "Copyright 2020 Braille Institute of America, Inc." en "Acerca de". El texto de la OFL ya va en la app (`acerca-de/licencias/OFL-1.1.txt`) |
+| Iconos de la interfaz (`core/ui/src/main/res/drawable/icon_*.xml`) | Material Symbols, estilo outlined, `google/material-design-icons`, commit `10ecc14` | Apache-2.0 | Citados en "Acerca de"; el texto de la licencia Apache-2.0 ya va en la app |
+| Wikipedia esencial (`assets/wikipedia/esencial.zim`, decisión 0022) | Generada por la publicación mensual con mwoffliner y guardada en `wikipedia-esencial-AAAA-MM-DD` del repositorio de datos; el APK lleva la fijada en `app/wikipedia-esencial.properties` | CC BY-SA 4.0 | Cada artículo lleva el pie de mwoffliner con la Wikipedia, sus autores y la licencia. Acerca de > Fuentes de los datos cita la Wikipedia, sus autores y la licencia, y dice que no es una fuente oficial. Se distribuye sin cambios |
 
 ## Herramientas de compilación y pruebas
 
@@ -57,6 +61,8 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | kotlinx-coroutines-test | 1.10.2 | Apache-2.0 | Tests de corrutinas |
 | Turbine | 1.2.1 | Apache-2.0 | Tests de flujos de datos |
 | Kotest (solo `kotest-property`) | 6.2.7 | Apache-2.0 | Pruebas basadas en propiedades del formato de los paquetes, de su descarga y del generador |
+| zstd-jni (`com.github.luben:zstd-jni`), su versión para ordenador | 1.5.7-28 | BSD-2-Clause | Descomprimir los archivos ZIM en los tests y en `tools:package-generator`, que comprueba con el lector de la app la Wikipedia esencial de cada mes (decisión 0022). La versión para Android está en la primera tabla |
+| python-libzim | 4.1.0 | GPL-3.0-or-later | Generar el archivo ZIM de prueba de `core:zim` (`core/zim/fixtures/generate_fixtures.py`), con contenido propio bajo CC0-1.0 |
 | MockWebServer 3 | 5.5.1 | Apache-2.0 | Servidor de prueba para la descarga de los paquetes (`core:package-download`) |
 | AndroidX WorkManager Testing | 2.12.0 | Apache-2.0 | Tests del trabajo de descarga en segundo plano |
 | Robolectric | 4.18.1 | MIT | Tests de Android sin emulador |
@@ -71,6 +77,8 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | OpenSSL | 3.5.9 | Apache-2.0 | Clave temporal y comprobación independiente de la firma en `scripts/build-region-packages.sh` |
 | osmium-tool | 1.19.1 en local; 1.16.0, el paquete de Ubuntu 24.04, en el flujo mensual | GPL-3.0 | Recortar y filtrar los extractos de OpenStreetMap para el generador de paquetes |
 | GitHub CLI (`gh`) | la instalada en el ejecutor de GitHub | MIT | Crear, subir y borrar las publicaciones del repositorio de datos (`scripts/publish-monthly-packages.sh`) |
+| mwoffliner, en su contenedor oficial (`ghcr.io/openzim/mwoffliner`) | 2.1.1, fijada por su huella | GPL-3.0 | Generar cada mes la Wikipedia esencial en el flujo mensual (`scripts/lib/wikipedia.sh`, decisión 0022). Solo se distribuye el archivo que genera, no el programa |
+| Docker | el instalado en el ejecutor de GitHub | Apache-2.0 | Ejecutar el contenedor de mwoffliner |
 | actions/checkout | 7.0.1 | MIT | Integración continua en GitHub |
 | actions/setup-java | 6.3.0 | MIT | Integración continua en GitHub |
 | actions/upload-artifact | 7.0.2 | MIT | Integración continua en GitHub |
@@ -84,6 +92,7 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | Teselas de Protomaps derivadas de OpenStreetMap, en los paquetes municipales | ODbL 1.0 (obra producida) | Atribución "© OpenStreetMap (ODbL) · Protomaps" siempre visible sobre el mapa. Los paquetes no van dentro del APK: se instalan aparte. |
 | Relación de municipios del INE (`tools/package-generator/data/municipios-ine-2026.csv`), para decidir qué municipios tienen paquete y comprobar que no falta ninguno. A la app solo llega el nombre de cada provincia, dentro de la lista de municipios (decisión 0017) | CC BY 4.0 | El archivo y el informe de cada versión citan "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es". Acerca de > Fuentes de los datos lleva la misma frase. |
 | Lugares (`places.json`) extraídos de OpenStreetMap con los extractos de Geofabrik | ODbL 1.0 (base de datos derivada) | Misma atribución visible, y cada ficha indica que el dato viene de OpenStreetMap. El generador es público, así que cualquiera puede rehacer el archivo, como exige la licencia. |
+| Artículos de la Wikipedia en español de la Wikipedia esencial (`wikipedia-esencial-AAAA-MM-DD.zim`, publicada cada mes en el repositorio de datos, decisión 0022) | CC BY-SA 4.0 | Cada artículo lleva el pie de mwoffliner con la Wikipedia, sus autores y la licencia, y las notas de cada publicación lo dicen. Se publica sin cambios. Los avisos dentro de la app llegarán con la pantalla de lectura |
 
 ## Protocolos implementados
 

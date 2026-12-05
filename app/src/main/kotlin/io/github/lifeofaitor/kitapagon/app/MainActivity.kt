@@ -21,6 +21,8 @@ import io.github.lifeofaitor.kitapagon.app.navigation.KitApagonNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MapNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.MunicipalityScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
+import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
+import io.github.lifeofaitor.kitapagon.app.navigation.SupportScreens
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideTexts
@@ -31,6 +33,10 @@ import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.ChooseMunicipalityViewModel
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesScreen
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesViewModel
+import io.github.lifeofaitor.kitapagon.feature.packages.UpdatesScreen
+import io.github.lifeofaitor.kitapagon.feature.packages.UpdatesViewModel
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaScreen
+import io.github.lifeofaitor.kitapagon.feature.wikipedia.WikipediaViewModel
 import kotlinx.coroutines.Dispatchers
 
 class MainActivity : ComponentActivity() {
@@ -41,24 +47,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val appContainer = (application as KitApagonApplication).container
         val phoneDialer = PhoneDialer(activityContext = this)
-        setContent {
-            KitApagonTheme {
-                KitApagonNavigation(
-                    AppScreens(
-                        home = { navigation -> HomeRoute(phoneDialer, navigation) },
-                        map = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
-                        municipalities =
-                            MunicipalityScreens(
-                                choose = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
-                                mine = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
-                            ),
-                        guide = { GuideRoute(GuideTexts(assets), phoneDialer) },
-                        mesh = { MeshScreenRoute(appContainer, phoneDialer) },
-                        about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
-                    ),
-                )
-            }
-        }
+        setContent { KitApagonTheme { KitApagonNavigation(appScreens(appContainer, phoneDialer)) } }
     }
 
     // The mesh searches more while the app is shown, and on Android 10 and 11 only then (decision 0020).
@@ -71,6 +60,30 @@ class MainActivity : ComponentActivity() {
         meshSession.setAppOpen(false)
         super.onStop()
     }
+
+    private fun appScreens(
+        appContainer: AppContainer,
+        phoneDialer: PhoneDialer,
+    ) = AppScreens(
+        home = { navigation -> HomeRoute(phoneDialer, navigation) },
+        map = { navigation -> MapRoute(appContainer, phoneDialer, navigation) },
+        municipalities =
+            MunicipalityScreens(
+                choose = { onInstalled -> ChooseMunicipalityRoute(appContainer, onInstalled) },
+                mine = { navigation -> MyMunicipalitiesRoute(appContainer, navigation) },
+            ),
+        reading =
+            ReadingScreens(
+                guide = { GuideScreen(GuideTexts(assets)) },
+                wikipedia = { WikipediaRoute(appContainer) },
+            ),
+        mesh = { MeshRoute(appContainer.meshSession) },
+        support =
+            SupportScreens(
+                updates = { UpdatesRoute(appContainer) },
+                about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
+            ),
+    )
 }
 
 @Composable
@@ -127,14 +140,27 @@ private fun MyMunicipalitiesRoute(
     MyMunicipalitiesScreen(
         viewModel =
             viewModel {
-                MyMunicipalitiesViewModel(
-                    appContainer.myMunicipalitiesSources,
+                MyMunicipalitiesViewModel(appContainer.myMunicipalitiesSources, Dispatchers.IO)
+            },
+        onShown = navigation.onShown,
+        onAddMunicipality = navigation.onAddMunicipality,
+        networkAccess = appContainer.networkAccess,
+    )
+}
+
+// The municipalities and the essential Wikipedia, updated only when the person asks (decisions 0017 and 0022).
+@Composable
+private fun UpdatesRoute(appContainer: AppContainer) {
+    UpdatesScreen(
+        viewModel =
+            viewModel {
+                UpdatesViewModel(
+                    appContainer.installedPackages::list,
+                    appContainer.installedPackagesChanges,
                     appContainer.updateSources,
                     Dispatchers.IO,
                 )
             },
-        onShown = navigation.onShown,
-        onAddMunicipality = navigation.onAddMunicipality,
         networkAccess = appContainer.networkAccess,
     )
 }
@@ -152,28 +178,13 @@ private fun HomeRoute(
     )
 }
 
+// The newest essential Wikipedia on the phone: the one the app carries or the one downloaded (decision 0022).
 @Composable
-private fun GuideRoute(
-    texts: GuideTexts,
-    phoneDialer: PhoneDialer,
-) {
-    var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
-    GuideScreen(
-        texts = texts,
-        isDialerUnavailable = isDialerUnavailable,
-        onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
-    )
-}
-
-@Composable
-private fun MeshScreenRoute(
-    appContainer: AppContainer,
-    phoneDialer: PhoneDialer,
-) {
-    var isDialerUnavailable by rememberSaveable { mutableStateOf(false) }
-    MeshRoute(
-        session = appContainer.meshSession,
-        isDialerUnavailable = isDialerUnavailable,
-        onCallEmergencyNumber = { isDialerUnavailable = !phoneDialer.openDialer(EMERGENCY_NUMBER) },
+private fun WikipediaRoute(appContainer: AppContainer) {
+    WikipediaScreen(
+        viewModel =
+            viewModel {
+                WikipediaViewModel({ appContainer.essentialWikipedias.newest().source }, Dispatchers.IO)
+            },
     )
 }

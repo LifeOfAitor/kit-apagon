@@ -109,10 +109,34 @@ class KitApagonNavigationTest {
     }
 
     @Test
+    fun opensTheWikipediaFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_WIKIPEDIA_TEXT).performClick()
+        composeRule.onNodeWithText(WIKIPEDIA_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
+    }
+
+    @Test
     fun opensMessagesNearbyFromTheHomeScreenAndBackReturnsHome() {
         showNavigation()
         composeRule.onNodeWithText(OPEN_MESH_TEXT).performClick()
         composeRule.onNodeWithText(MESH_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
+    }
+
+    @Test
+    fun opensTheUpdatesFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_UPDATES_TEXT).performClick()
+        composeRule.onNodeWithText(UPDATES_TEXT).assertIsDisplayed()
         composeRule.waitForIdle()
 
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
@@ -132,6 +156,8 @@ class KitApagonNavigationTest {
                     OPEN_MAP_TEXT to navigation.onOpenMap,
                     OPEN_GUIDE_TEXT to navigation.onOpenGuide,
                     OPEN_MESH_TEXT to navigation.onOpenMesh,
+                    OPEN_WIKIPEDIA_TEXT to navigation.onOpenWikipedia,
+                    OPEN_UPDATES_TEXT to navigation.onOpenUpdates,
                     OPEN_ABOUT_TEXT to navigation.onOpenAbout,
                 )
             },
@@ -143,9 +169,13 @@ class KitApagonNavigationTest {
                 )
             },
             municipalities = fakeMunicipalityScreens(),
-            guide = { FakeScreen(GUIDE_TEXT) },
+            reading =
+                ReadingScreens(
+                    guide = { FakeScreen(GUIDE_TEXT) },
+                    wikipedia = { FakeScreen(WIKIPEDIA_TEXT) },
+                ),
             mesh = { FakeScreen(MESH_TEXT) },
-            about = { FakeScreen(ABOUT_TEXT) },
+            support = SupportScreens(updates = { FakeScreen(UPDATES_TEXT) }, about = { FakeScreen(ABOUT_TEXT) }),
         )
 
     private fun fakeMunicipalityScreens() =
@@ -174,12 +204,16 @@ class KitApagonNavigationTest {
 
     private companion object {
         const val HOME_TEXT = "fake home"
+        const val OPEN_UPDATES_TEXT = "open updates"
+        const val UPDATES_TEXT = "fake updates"
         const val OPEN_ABOUT_TEXT = "open about"
         const val ABOUT_TEXT = "fake about"
         const val OPEN_GUIDE_TEXT = "open guide"
         const val GUIDE_TEXT = "fake guide"
         const val OPEN_MESH_TEXT = "open mesh"
         const val MESH_TEXT = "fake mesh"
+        const val OPEN_WIKIPEDIA_TEXT = "open wikipedia"
+        const val WIKIPEDIA_TEXT = "fake wikipedia"
         const val OPEN_MAP_TEXT = "open map"
         const val MAP_TEXT = "fake map"
         const val CHOOSE_TEXT = "choose municipality"

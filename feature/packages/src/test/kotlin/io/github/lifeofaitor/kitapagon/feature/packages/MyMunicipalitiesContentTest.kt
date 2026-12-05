@@ -10,9 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadProgress
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
-import io.github.lifeofaitor.kitapagon.core.packageformat.municipalityList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -98,55 +96,7 @@ class MyMunicipalitiesContentTest {
         composeRule.onNodeWithText("No se ha podido borrar el municipio", substring = true).assertIsDisplayed()
     }
 
-    @Test
-    fun looksForUpdatesAndSaysWhenTheMunicipalitiesAreUpToDate() {
-        show(MyMunicipalitiesState(municipalities = listOf(irun)), UpdatesState(check = checkedOn("2026-12-02")))
-
-        composeRule
-            .onNodeWithText("Tus municipios tienen los datos más recientes, del 2 de diciembre de 2026.")
-            .assertIsDisplayed()
-        composeRule.onNodeWithText("Buscar actualizaciones").performClick()
-        assertEquals(listOf("check"), requested)
-    }
-
-    @Test
-    fun offersToUpdateTheMunicipalitiesWithOlderData() {
-        show(MyMunicipalitiesState(municipalities = listOf(irun)), UpdatesState(check = checkedOn("2027-01-02")))
-
-        composeRule
-            .onNodeWithText(
-                "Hay datos más recientes, del 2 de enero de 2027",
-                substring = true,
-            ).assertIsDisplayed()
-        composeRule.onNodeWithText("Hay datos más nuevos de este municipio.").assertIsDisplayed()
-        composeRule.onNodeWithText("Actualizar").performClick()
-        assertEquals(listOf("update ES-20045"), requested)
-    }
-
-    @Test
-    fun showsHowTheUpdateOfAMunicipalityIsGoing() {
-        val running = MunicipalityUpdate.Downloading(DownloadState.Running(DownloadProgress(1_200_000, 3_555_811)))
-        show(MyMunicipalitiesState(municipalities = listOf(irun)), UpdatesState(updates = mapOf(irun.id to running)))
-
-        composeRule.onNodeWithText("Descargando: 1,2 MB de 3,6 MB").assertIsDisplayed()
-    }
-
-    @Test
-    fun explainsWhyItCouldNotLookForUpdates() {
-        show(
-            MyMunicipalitiesState(municipalities = listOf(irun)),
-            UpdatesState(check = UpdateCheck.Failed(ListProblem.NO_CONNECTION)),
-        )
-
-        composeRule.onNodeWithText("Comprueba que tienes conexión", substring = true).assertIsDisplayed()
-    }
-
-    private fun checkedOn(dataVersion: String) = UpdateCheck.Checked(municipalityList().copy(dataVersion = dataVersion))
-
-    private fun show(
-        state: MyMunicipalitiesState,
-        updates: UpdatesState = UpdatesState(),
-    ) {
+    private fun show(state: MyMunicipalitiesState) {
         composeRule.setContent {
             MyMunicipalitiesContent(
                 state,
@@ -156,10 +106,7 @@ class MyMunicipalitiesContentTest {
                     onConfirmDeletion = { requested += "confirm deletion" },
                     onCancelDeletion = { requested += "cancel deletion" },
                     onAddMunicipality = { requested += "add" },
-                    onCheckForUpdates = { requested += "check" },
-                    onUpdate = { requested += "update ${it.id}" },
                 ),
-                updates = updates,
             )
         }
     }

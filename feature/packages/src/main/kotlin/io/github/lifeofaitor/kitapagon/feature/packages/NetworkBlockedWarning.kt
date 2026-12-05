@@ -5,23 +5,29 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
+import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /** Explains that the phone blocks the network for the app, and opens the settings where it is allowed. */
 @Composable
 internal fun NetworkBlockedWarning() {
     val context = LocalContext.current
-    Text(stringResource(R.string.network_blocked), color = MaterialTheme.colorScheme.error)
-    Button(onClick = { openAppSettings(context) }, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-        Text(stringResource(R.string.network_blocked_open_settings))
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        Notice(stringResource(R.string.network_blocked), NoticeKind.WARNING)
+        Button(onClick = { openAppSettings(context) }, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
+            Text(stringResource(R.string.network_blocked_open_settings))
+        }
     }
 }
 

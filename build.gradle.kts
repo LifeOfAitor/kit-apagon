@@ -113,22 +113,18 @@ tasks.register("verifyAll") {
         ":app:lint",
         // Fails if a library of the app has a license that is not allowed (decision 0018).
         ":app:licensee",
-        ":app:testDebugUnitTest",
-        ":core:ui:testDebugUnitTest",
-        ":core:package-format:test",
-        ":core:package-format:koverVerify",
-        ":core:package-download:test",
-        ":core:package-download:koverVerify",
-        // Also checks the guide in docs/guia against the register of its sources (decision 0019).
-        ":core:documents:test",
-        ":core:documents:koverVerify",
-        ":core:mesh:test",
-        ":core:mesh:koverVerify",
-        ":feature:map:testDebugUnitTest",
-        ":feature:packages:testDebugUnitTest",
-        ":feature:guide:testDebugUnitTest",
-        ":tools:package-generator:test",
-        ":tools:package-generator:koverVerify",
         ":app:assembleRelease",
+        // The tasks of the build itself, such as the download of the essential Wikipedia (decision 0022).
+        gradle.includedBuild("build-logic").task(":convention:test"),
     )
+    // The tests of every module, found from its plugin instead of a list written by hand, which left out the
+    // tests of core:zim and feature:mesh. Those of core:documents also check the guide against the register of
+    // its sources (decision 0019).
+    subprojects.forEach { module ->
+        module.plugins.withId("org.jetbrains.kotlin.jvm") {
+            dependsOn("${module.path}:test", "${module.path}:koverVerify")
+        }
+        module.plugins.withId("com.android.library") { dependsOn("${module.path}:testDebugUnitTest") }
+        module.plugins.withId("com.android.application") { dependsOn("${module.path}:testDebugUnitTest") }
+    }
 }

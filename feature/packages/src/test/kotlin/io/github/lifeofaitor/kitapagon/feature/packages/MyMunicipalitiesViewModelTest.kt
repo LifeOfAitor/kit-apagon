@@ -1,8 +1,5 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
-import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadFailure
-import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListFetch
-import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsFetch
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackageInfoWriter
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
@@ -166,11 +163,6 @@ class MyMunicipalitiesViewModelTest {
                 shownPackageId = shownId,
                 installedPackagesChanges = flowOf(Unit),
             ),
-            UpdateSources(
-                listLoader = { MunicipalityListFetch.Failed(DownloadFailure.NETWORK) },
-                detailsLoader = { _, _ -> ProvinceDetailsFetch.Failed(DownloadFailure.NETWORK) },
-                downloads = FakePackageDownloads(),
-            ),
             testDispatcher,
         )
     }
@@ -181,7 +173,7 @@ class MyMunicipalitiesViewModelTest {
         withInfo: Boolean = false,
     ) {
         val directory = File(temporaryFolder.root, id.value).apply { mkdirs() }
-        File(directory, InstalledPackages.MAP_FILE_NAME).writeBytes(ByteArray(mapBytes))
+        File(directory, InstalledPackages.UNVERSIONED_MAP_FILE_NAME).writeBytes(ByteArray(mapBytes))
         File(directory, InstalledPackages.PLACES_FILE_NAME).writeBytes(ByteArray(PLACES_BYTES.toInt()))
         if (withInfo) {
             File(

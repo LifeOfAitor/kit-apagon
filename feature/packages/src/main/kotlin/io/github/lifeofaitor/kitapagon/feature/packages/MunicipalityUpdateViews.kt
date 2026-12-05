@@ -1,7 +1,10 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -9,29 +12,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
-/** The button that looks for newer data, and what it found. */
+/** The button that looks for newer data, and what it found for [municipalities]. */
 @Composable
 internal fun UpdatesHeader(
-    check: UpdateCheck,
-    isAnyMunicipalityOutdated: Boolean,
+    updates: UpdatesState,
+    municipalities: List<InstalledMunicipality>,
     onCheckForUpdates: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onCheckForUpdates,
-        enabled = check != UpdateCheck.Checking,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-    ) { Text(stringResource(R.string.my_municipalities_check_updates)) }
-    val message =
-        when (check) {
-            UpdateCheck.NotChecked -> null
-            UpdateCheck.Checking -> stringResource(R.string.my_municipalities_checking)
-            is UpdateCheck.Failed -> listProblemText(check.problem)
-            is UpdateCheck.Checked -> checkedText(check, isAnyMunicipalityOutdated)
-        }
-    message?.let { Text(it) }
+    val check = updates.check
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        Button(
+            onClick = onCheckForUpdates,
+            enabled = check != UpdateCheck.Checking,
+            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+        ) { Text(stringResource(R.string.updates_check)) }
+        checkMessage(updates, municipalities)?.let { Text(it) }
+    }
 }
+
+// Without municipalities the search is only for the essential Wikipedia, which says how it is by itself.
+@Composable
+private fun checkMessage(
+    updates: UpdatesState,
+    municipalities: List<InstalledMunicipality>,
+): String? =
+    when (val check = updates.check) {
+        UpdateCheck.NotChecked -> {
+            null
+        }
+
+        UpdateCheck.Checking -> {
+            stringResource(R.string.updates_checking)
+        }
+
+        is UpdateCheck.Failed -> {
+            listProblemText(check.problem)
+        }
+
+        is UpdateCheck.Checked -> {
+            municipalities.ifEmpty { null }?.let { checkedText(check, it.any(updates::hasNewerDataFor)) }
+        }
+    }
 
 @Composable
 private fun checkedText(
@@ -40,9 +65,9 @@ private fun checkedText(
 ): String {
     val date = spanishLongDateOf(check.list.dataVersion) ?: check.list.dataVersion
     return if (isAnyMunicipalityOutdated) {
-        stringResource(R.string.my_municipalities_newer_available, date)
+        stringResource(R.string.updates_newer_available, date)
     } else {
-        stringResource(R.string.my_municipalities_up_to_date, date)
+        stringResource(R.string.updates_municipalities_up_to_date, date)
     }
 }
 
@@ -55,11 +80,11 @@ internal fun MunicipalityUpdateRow(
 ) {
     when (val update = updates.updates[municipality.id]) {
         MunicipalityUpdate.Preparing -> {
-            Text(stringResource(R.string.my_municipalities_preparing_update))
+            Text(stringResource(R.string.updates_preparing))
         }
 
         MunicipalityUpdate.Unavailable -> {
-            UpdateOffer(stringResource(R.string.my_municipalities_update_unavailable)) {
+            UpdateOffer(stringResource(R.string.updates_unavailable)) {
                 onUpdate(municipality)
             }
         }
@@ -73,7 +98,7 @@ internal fun MunicipalityUpdateRow(
                     municipality,
                 )
             ) {
-                UpdateOffer(stringResource(R.string.my_municipalities_has_newer_data)) {
+                UpdateOffer(stringResource(R.string.updates_municipality_has_newer_data)) {
                     onUpdate(municipality)
                 }
             }
@@ -96,19 +121,19 @@ private fun UpdateDownload(
 }
 
 @Composable
-private fun runningText(running: DownloadState.Running): String =
+internal fun runningText(running: DownloadState.Running): String =
     running.progress?.let {
-        stringResource(R.string.choose_downloading, megabytes(it.downloadedBytes), megabytes(it.totalBytes))
+        stringResource(R.string.choose_downloading, spanishSizeOf(it.downloadedBytes), spanishSizeOf(it.totalBytes))
     }
         ?: stringResource(R.string.choose_downloading_starting)
 
 @Composable
-private fun UpdateOffer(
+internal fun UpdateOffer(
     text: String,
     onUpdate: () -> Unit,
 ) {
     Text(text, color = MaterialTheme.colorScheme.primary)
     OutlinedButton(onClick = onUpdate, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-        Text(stringResource(R.string.my_municipalities_update))
+        Text(stringResource(R.string.updates_update))
     }
 }

@@ -48,6 +48,12 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
   un archivo por tema, con la fuente de cada línea; los tests fallan si una línea no tiene fuente o si la
   fuente no está "Revisada" en `docs/FUENTES.md`. Antes de añadir o cambiar una línea se compara con el
   texto original de su fuente (decisión 0019).
+- Wikipedia dentro de la app, sin otras apps (decisión 0022): un lector de ZIM propio en Kotlin puro
+  (`core:zim`) con zstd-jni y búsqueda solo por título. La app trae dentro una Wikipedia esencial de unos
+  cientos de artículos (`docs/wikipedia-esencial.md`, 4,3 MB), generada cada mes con mwoffliner y actualizable
+  desde la pantalla "Actualizaciones". No hay paquetes de Kiwix: si hace falta más, crece la esencial
+  (decisión 0023). Siempre marcada como fuente no oficial y separada de la guía. La que va en el APK la fija `app/wikipedia-esencial.properties`
+  (dirección de su publicación permanente, tamaño y SHA-256): la compilación la descarga y rechaza otra.
 - Un paquete por municipio (código INE, margen de 3 km, zoom máximo 14), generado cada mes en GitHub
   Actions, con índice firmado y huellas SHA-256 que permiten usar réplicas (decisión 0006). Límites y
   códigos de OpenStreetMap, firma ECDSA P-256 (Ed25519 no existe de serie en Android 8) y publicación

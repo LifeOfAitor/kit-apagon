@@ -54,7 +54,11 @@ object MunicipalityListParser {
         val addresses = (root[IndexJson.ADDRESSES] as? JsonObject)?.let(::addressesOf)
         val entries = entriesOf(root)
         return if (dataVersion != null && addresses != null && entries != null) {
-            validListOf(MunicipalityList(formatVersion, dataVersion, addresses, emptyList(), emptyList()), entries)
+            val wikipedia = WikipediaIndexJson.parseOrNull(root[WikipediaIndexJson.KEY])
+            validListOf(
+                MunicipalityList(formatVersion, dataVersion, addresses, emptyList(), emptyList(), wikipedia),
+                entries,
+            )
         } else {
             MunicipalityListResult.Invalid(InvalidIndexReason.NOT_AN_INDEX)
         }
@@ -140,6 +144,7 @@ object MunicipalityListWriter {
             )
             put(IndexJson.PROVINCES, buildJsonArray { list.provinces.forEach { add(provinceOf(it)) } })
             put(IndexJson.MUNICIPALITIES, buildJsonArray { list.municipalities.forEach { add(municipalityOf(it)) } })
+            list.wikipedia?.let { put(WikipediaIndexJson.KEY, WikipediaIndexJson.write(it)) }
         }.toString()
 
     private fun provinceOf(province: ProvinceEntry): JsonObject =

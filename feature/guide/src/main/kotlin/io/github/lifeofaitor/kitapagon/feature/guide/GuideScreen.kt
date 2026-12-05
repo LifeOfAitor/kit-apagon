@@ -2,12 +2,9 @@ package io.github.lifeofaitor.kitapagon.feature.guide
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,13 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.documents.Guide
 import io.github.lifeofaitor.kitapagon.core.ui.component.DocumentList
-import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberNotice
+import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberReminder
 import io.github.lifeofaitor.kitapagon.core.ui.component.Loaded
+import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
 import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
 import io.github.lifeofaitor.kitapagon.core.ui.component.loadedItems
 import io.github.lifeofaitor.kitapagon.core.ui.component.rememberLoaded
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /**
  * The offline guide: the list of topics and, one touch away, each topic with the sources of its lines
@@ -36,8 +33,6 @@ import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 @Composable
 fun GuideScreen(
     texts: GuideTexts,
-    isDialerUnavailable: Boolean,
-    onCallEmergencyNumber: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val guide by rememberLoaded(texts::guide)
@@ -47,19 +42,14 @@ fun GuideScreen(
     Surface(modifier = modifier.fillMaxSize()) {
         // A topic opens at its beginning, not where the list was scrolled to.
         key(openTopicIndex) {
+            var sourcesShown by rememberSaveable { mutableStateOf(false) }
             DocumentList {
                 item { SectionTitle(openTopic?.title ?: stringResource(R.string.guide_title)) }
-                item {
-                    EmergencyNumberNotice(
-                        onCallEmergencyNumber = onCallEmergencyNumber,
-                        modifier = Modifier.padding(vertical = Spacing.medium),
-                        isDialerUnavailable = isDialerUnavailable,
-                    )
-                }
+                item { EmergencyNumberReminder(Modifier.padding(vertical = Spacing.medium)) }
                 loadedItems(guide) { loaded ->
                     when (openTopic) {
                         null -> topicList(loaded) { openTopicIndex = it }
-                        else -> topicContent(loaded, openTopic)
+                        else -> topicContent(loaded, openTopic, sourcesShown) { sourcesShown = !sourcesShown }
                     }
                 }
             }
@@ -72,18 +62,9 @@ private fun LazyListScope.topicList(
     onOpen: (Int) -> Unit,
 ) {
     item { Text(stringResource(R.string.guide_explanation)) }
-    itemsIndexed(guide.topics) { index, topic -> TopicButton(topic.title) { onOpen(index) } }
+    itemsIndexed(guide.topics) { index, topic ->
+        NavigationRow(topic.title, onClick = { onOpen(index) }, modifier = Modifier.padding(top = Spacing.small))
+    }
     item { Text(stringResource(R.string.guide_not_covered), modifier = Modifier.padding(top = Spacing.medium)) }
     item { ReviewDate(guide.sources.reviewed) }
-}
-
-@Composable
-private fun TopicButton(
-    title: String,
-    onClick: () -> Unit,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum).padding(top = Spacing.small),
-    ) { Text(title) }
 }

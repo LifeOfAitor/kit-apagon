@@ -47,18 +47,14 @@ class MyMunicipalitiesSources(
 
 /**
  * The municipalities downloaded on the phone: which one the map shows, and deleting the ones that are
- * no longer needed (decision 0017).
+ * no longer needed (decision 0017). Their updates have a screen of their own.
  */
 class MyMunicipalitiesViewModel(
     private val sources: MyMunicipalitiesSources,
-    updateSources: UpdateSources,
     private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MyMunicipalitiesState())
     val state: StateFlow<MyMunicipalitiesState> = mutableState.asStateFlow()
-
-    private val updates = MunicipalityUpdates(updateSources, viewModelScope, ioDispatcher)
-    val updatesState: StateFlow<UpdatesState> = updates.state
 
     // Changes after each deletion, so the list is read again.
     private val deletions = MutableStateFlow(0)
@@ -67,18 +63,13 @@ class MyMunicipalitiesViewModel(
         viewModelScope.launch {
             combine(sources.installedPackagesChanges, sources.shownPackageId, deletions) { _, shownId, _ -> shownId }
                 .collectLatest { shownId ->
-                    val municipalities =
-                        withContext(ioDispatcher) { municipalitiesOf(sources.listInstalled(), shownId) }
+                    val municipalities = withContext(ioDispatcher) { sources.listInstalled().asMunicipalities(shownId) }
                     mutableState.update { it.copy(municipalities = municipalities) }
                 }
         }
     }
 
     fun show(municipality: InstalledMunicipality) = sources.show(municipality.id)
-
-    fun checkForUpdates() = updates.checkForUpdates()
-
-    fun update(municipality: InstalledMunicipality) = updates.update(municipality.id)
 
     fun askToDelete(municipality: InstalledMunicipality) =
         mutableState.update { it.copy(pendingDeletion = municipality, deletionFailed = false) }
@@ -94,21 +85,19 @@ class MyMunicipalitiesViewModel(
             deletions.update { it + 1 }
         }
     }
+}
 
-    private fun municipalitiesOf(
-        installed: List<InstalledPackage>,
-        shownId: PackageId?,
-    ): List<InstalledMunicipality> {
-        val shown = installed.shownPackage(shownId)
-        return installed.map { installedPackage ->
-            InstalledMunicipality(
-                id = installedPackage.id,
-                name = installedPackage.info?.names?.official ?: installedPackage.id.value,
-                provinceName = installedPackage.info?.provinceName,
-                dataVersion = installedPackage.info?.dataVersion,
-                sizeBytes = installedPackage.mapFile.length() + installedPackage.placesFile.length(),
-                isShown = installedPackage == shown,
-            )
-        }
+/** The packages as the lists show them; [shownId] is the one the map shows, or null for the first. */
+internal fun List<InstalledPackage>.asMunicipalities(shownId: PackageId?): List<InstalledMunicipality> {
+    val shown = shownPackage(shownId)
+    return map { installedPackage ->
+        InstalledMunicipality(
+            id = installedPackage.id,
+            name = installedPackage.info?.names?.official ?: installedPackage.id.value,
+            provinceName = installedPackage.info?.provinceName,
+            dataVersion = installedPackage.info?.dataVersion,
+            sizeBytes = installedPackage.mapFile.length() + installedPackage.placesFile.length(),
+            isShown = installedPackage == shown,
+        )
     }
 }

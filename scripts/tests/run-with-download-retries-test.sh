@@ -66,6 +66,12 @@ expect "a 429 answer is repeated until it works" 0 2 \
 expect "a timeout is repeated until it works" 0 3 \
     "$(fake_command timeouts "Read timed out" "Connect timed out" "ok: BUILD SUCCESSFUL")"
 
+expect "a server the build could not reach is repeated until it works" 0 2 \
+    "$(fake_command unreachable_once "Could not reach github.com: java.net.ConnectException" "ok: BUILD SUCCESSFUL")"
+
+expect "a downloaded file that is not the pinned one is not repeated" 1 1 \
+    "$(fake_command wrong_file "https://github.com/x.zim is not the pinned file: its SHA-256 is 00, not 11.")"
+
 expect "it stops after three attempts if the network keeps failing" 1 3 \
     "$(fake_command always_rate_limited "Received status code 429 from server: Too Many Requests")"
 

@@ -8,7 +8,9 @@ import android.os.Build
 import androidx.startup.InitializationProvider
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloadWorkerFactory
+import androidx.work.testing.TestListenableWorkerBuilder
+import io.github.lifeofaitor.kitapagon.feature.packages.EssentialWikipediaWorker
+import io.github.lifeofaitor.kitapagon.feature.packages.PackageDownloadWorker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,16 +18,21 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Checks the final, merged manifest for what the background download needs (decision 0017). */
+/** Checks the final, merged manifest for what the background downloads need (decisions 0017 and 0022). */
 @RunWith(AndroidJUnit4::class)
 class BackgroundDownloadsTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
+    // The builder of the test asks the factory of the app first; without it, it could not create these jobs.
     @Test
-    fun workManagerCreatesTheDownloadJobWithTheFactoryOfTheApp() {
-        val application = context as KitApagonApplication
+    fun workManagerCreatesBothDownloadJobsWithTheFactoryOfTheApp() {
+        val factory = (context as KitApagonApplication).workManagerConfiguration.workerFactory
+        val jobs = listOf(PackageDownloadWorker::class.java, EssentialWikipediaWorker::class.java)
 
-        assertTrue(application.workManagerConfiguration.workerFactory is PackageDownloadWorkerFactory)
+        jobs.forEach { job ->
+            val created = TestListenableWorkerBuilder.from(context, job).setWorkerFactory(factory).build()
+            assertTrue(job.isInstance(created))
+        }
     }
 
     // The automatic start would use a factory that cannot create the download job.

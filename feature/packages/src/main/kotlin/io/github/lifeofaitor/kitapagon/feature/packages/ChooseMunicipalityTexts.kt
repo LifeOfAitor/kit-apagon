@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityMatch
+import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import java.util.Locale
@@ -79,12 +80,6 @@ internal fun failureText(failed: DownloadState.Failed): String =
         }
 
         DownloadProblem.NOT_ENOUGH_SPACE -> {
-            stringResource(R.string.choose_failed_not_enough_space, megabytes(failed.neededBytes ?: 0))
+            stringResource(R.string.choose_failed_not_enough_space, spanishSizeOf(failed.neededBytes ?: 0))
         }
     }
-
-private val SPANISH = Locale.forLanguageTag("es-ES")
-private const val BYTES_PER_MEGABYTE = 1_000_000.0
-
-/** Sizes as people read them in Spain, such as 3,6 MB. */
-internal fun megabytes(bytes: Long): String = String.format(SPANISH, "%.1f MB", bytes / BYTES_PER_MEGABYTE)

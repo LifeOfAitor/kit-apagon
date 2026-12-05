@@ -1,3 +1,5 @@
+import io.github.lifeofaitor.kitapagon.buildlogic.FetchEssentialWikipedia
+
 plugins {
     alias(libs.plugins.kitapagon.android.application)
     alias(libs.plugins.licensee)
@@ -52,9 +54,21 @@ val copyAboutTexts =
         outputDirectory.set(layout.buildDirectory.dir("generated/about-texts"))
     }
 
+// The essential Wikipedia goes inside the app (decision 0022), downloaded from the release where it is kept for good
+// and checked with the size and SHA-256 fixed in wikipedia-esencial.properties. Git does not hold the file.
+val fetchEssentialWikipedia =
+    tasks.register<FetchEssentialWikipedia>("fetchEssentialWikipedia") {
+        pinFile.set(layout.projectDirectory.file("wikipedia-esencial.properties"))
+        outputDirectory.set(layout.buildDirectory.dir("generated/essential-wikipedia"))
+    }
+
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(copyAboutTexts, CopyAboutTexts::outputDirectory)
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            fetchEssentialWikipedia,
+            FetchEssentialWikipedia::outputDirectory,
+        )
     }
 }
 
@@ -65,6 +79,12 @@ android {
 
     // The About screen shows the version of the app (decision 0018).
     buildFeatures.buildConfig = true
+
+    // The reader opens the essential Wikipedia in place, which needs it stored without compression; its articles
+    // are already compressed inside.
+    androidResources {
+        noCompress += "zim"
+    }
 
     defaultConfig {
         applicationId = "io.github.lifeofaitor.kitapagon"
@@ -100,6 +120,7 @@ dependencies {
     implementation(project(":feature:packages"))
     implementation(project(":feature:guide"))
     implementation(project(":feature:mesh"))
+    implementation(project(":feature:wikipedia"))
     implementation(project(":core:package-download"))
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.datastore.preferences)
@@ -111,4 +132,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    // The zstd of the computer, so that the tests can read the essential Wikipedia of the app.
+    testImplementation(libs.zstd.jni)
+    testImplementation(libs.androidx.work.testing)
 }

@@ -21,11 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  * only start once both are granted.
  */
 @Composable
-fun MeshRoute(
-    session: MeshSession,
-    isDialerUnavailable: Boolean,
-    onCallEmergencyNumber: () -> Unit,
-) {
+fun MeshRoute(session: MeshSession) {
     val context = LocalContext.current
     val status by session.status.collectAsStateWithLifecycle()
     var nickname by rememberNickname()
@@ -47,9 +43,7 @@ fun MeshRoute(
                 onTurnOff = { turnOff(context, session) },
                 bluetooth = BluetoothActions(bluetooth.askToTurnOn) { openBluetoothSettings(context) },
                 chat = chatActions,
-                onCallEmergencyNumber = onCallEmergencyNumber,
             ),
-        isDialerUnavailable = isDialerUnavailable,
     )
 }
 

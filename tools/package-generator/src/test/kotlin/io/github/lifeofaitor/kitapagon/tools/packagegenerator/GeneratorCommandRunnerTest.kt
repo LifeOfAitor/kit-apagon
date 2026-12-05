@@ -1,8 +1,10 @@
 package io.github.lifeofaitor.kitapagon.tools.packagegenerator
 
+import io.github.lifeofaitor.kitapagon.core.packageformat.EssentialWikipedia
 import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicBounds
 import io.github.lifeofaitor.kitapagon.core.packageformat.GzipBytes
 import io.github.lifeofaitor.kitapagon.core.packageformat.IndexSignature
+import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityListResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageFileKind
@@ -10,6 +12,7 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.PlacesFileParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlacesFileResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsParser
 import io.github.lifeofaitor.kitapagon.core.packageformat.ProvinceDetailsResult
+import io.github.lifeofaitor.kitapagon.core.packageformat.PublishedFile
 import io.github.lifeofaitor.kitapagon.core.packageformat.indexSigningKeyPair
 import io.github.lifeofaitor.kitapagon.core.packageformat.validHeader
 import org.junit.jupiter.api.io.TempDir
@@ -21,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GeneratorCommandRunnerTest {
@@ -208,6 +212,119 @@ class GeneratorCommandRunnerTest {
     }
 
     @Test
+    fun signsTheWikipediaOfTheAppWithTheIndex() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val essential = File(temporaryDirectory, "wikipedia-esencial-2026-12-02.zim").apply { writeText("zim") }
+        val published = File(temporaryDirectory, "published")
+        val wikipedia = GeneratorCommand.WikipediaInputs(essential, "2026-12-02", 199)
+
+        runner(signingKey = privateKey).run(
+            signCommand(indexPartsOfTwoProvinces(), publicKeyFile, published).copy(wikipedia = wikipedia),
+        )
+
+        val list = signedListIn(published)
+        assertEquals(
+            EssentialWikipedia(
+                PublishedFile(
+                    "wikipedia-esencial-2026-12-02.zim",
+                    3,
+                    "fbe96c8edfbfe0d97d9b4074fb1d8aec7bcd4c13c44f5291d7db0c7b637730eb",
+                ),
+                "2026-12-02",
+                199,
+            ),
+            list.wikipedia?.essential,
+        )
+        assertTrue(printed.last().endsWith("essential: wikipedia-esencial-2026-12-02.zim"))
+    }
+
+    @Test
+    fun anIndexWithoutWikipediaHasNoWikipediaPart() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val published = File(temporaryDirectory, "published")
+
+        runner(signingKey = privateKey).run(signCommand(indexPartsOfTwoProvinces(), publicKeyFile, published))
+
+        assertNull(signedListIn(published).wikipedia)
+        assertTrue(printed.last().endsWith("essential: none"))
+    }
+
+    @Test
+    fun refusesAnEssentialWikipediaWithoutItsDateOrArticlesOrWithANameTheAppCannotDownload() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val essential = File(temporaryDirectory, "wikipedia-esencial.zim").apply { writeText("zim") }
+        val command = signCommand(indexPartsOfTwoProvinces(), publicKeyFile, File(temporaryDirectory, "published"))
+        val withoutDate = GeneratorCommand.WikipediaInputs(essential, null, 199)
+        val withoutArticles = GeneratorCommand.WikipediaInputs(essential, "2026-12-02", 0)
+        val withSpaces =
+            GeneratorCommand.WikipediaInputs(
+                File(temporaryDirectory, "wikipedia esencial.zim").apply { writeText("zim") },
+                "2026-12-02",
+                199,
+            )
+
+        listOf(withoutDate, withoutArticles, withSpaces).forEach { wikipedia ->
+            assertFailsWith<IllegalArgumentException> {
+                runner(signingKey = privateKey).run(command.copy(wikipedia = wikipedia))
+            }
+        }
+        assertEquals(false, File(temporaryDirectory, "published").exists())
+    }
+
+    @Test
+    fun readsTheWikipediaOfTheLastVersionToUseItAgain() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val release = publishedWithWikipedia(privateKey, publicKeyFile, keepEssential = true)
+
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
+
+        assertEquals(
+            "essential: ${File(release, "wikipedia-esencial-2026-11-02.zim").path}\n" +
+                "essential date: 2026-11-02\nessential articles: 199",
+            printed.last(),
+        )
+    }
+
+    @Test
+    fun leavesOutAnEssentialThatIsMissingOrDoesNotMatchTheList() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val release = publishedWithWikipedia(privateKey, publicKeyFile, keepEssential = false)
+        val missing = "essential: none\nessential problem: wikipedia-esencial-2026-11-02.zim is missing or does not"
+
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
+        File(release, "wikipedia-esencial-2026-11-02.zim").writeText("otro")
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
+
+        assertTrue(printed[printed.size - 2].startsWith(missing))
+        assertTrue(printed.last().startsWith(missing))
+    }
+
+    @Test
+    fun aVersionWithoutWikipediaHasNothingToUseAgain() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val release = File(temporaryDirectory, "published")
+        runner(signingKey = privateKey).run(signCommand(indexPartsOfTwoProvinces(), publicKeyFile, release))
+
+        runner().run(GeneratorCommand.PreviousWikipedia(release, publicKeyFile))
+
+        assertEquals("essential: none", printed.last())
+    }
+
+    @Test
+    fun usesAgainOnlyAListSignedWithTheKeyOfTheApp() {
+        val (privateKey, publicKeyFile) = signingKeys()
+        val release = publishedWithWikipedia(privateKey, publicKeyFile, keepEssential = true)
+        val anotherKey =
+            File(temporaryDirectory, "otra-clave.txt").apply {
+                writeText(Base64.getEncoder().encodeToString(indexSigningKeyPair().public.encoded))
+            }
+        assertFailsWith<IllegalStateException> {
+            runner().run(GeneratorCommand.PreviousWikipedia(release, anotherKey))
+        }
+        assertTrue(printed.none { it.startsWith("essential") })
+    }
+
+    @Test
     fun refusesAddressesTheAppWouldIgnore() {
         val command =
             signCommand(
@@ -260,6 +377,34 @@ class GeneratorCommandRunnerTest {
         val permissions = Files.getPosixFilePermissions(File(keys, SigningKeys.PRIVATE_KEY_FILE_NAME).toPath())
         assertEquals(setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE), permissions)
         assertFailsWith<IllegalStateException> { runner().run(GeneratorCommand.NewSigningKey(keys)) }
+    }
+
+    // A published version as the next month downloads it: the signed list and, if kept, the essential file.
+    private fun publishedWithWikipedia(
+        privateKey: String,
+        publicKeyFile: File,
+        keepEssential: Boolean,
+    ): File {
+        val essential = File(temporaryDirectory, "wikipedia-esencial-2026-11-02.zim").apply { writeText("zim") }
+        val release = File(temporaryDirectory, "published")
+        val wikipedia = GeneratorCommand.WikipediaInputs(essential, "2026-11-02", 199)
+        runner(signingKey = privateKey).run(
+            signCommand(indexPartsOfTwoProvinces(), publicKeyFile, release).copy(wikipedia = wikipedia),
+        )
+        if (keepEssential) essential.copyTo(File(release, essential.name))
+        return release
+    }
+
+    private fun signingKeys(): Pair<String, File> {
+        val keys = File(temporaryDirectory, "keys")
+        runner().run(GeneratorCommand.NewSigningKey(keys))
+        return File(keys, SigningKeys.PRIVATE_KEY_FILE_NAME).readText() to File(keys, SigningKeys.PUBLIC_KEY_FILE_NAME)
+    }
+
+    private fun signedListIn(published: File): MunicipalityList {
+        val listBytes = File(published, MunicipalityList.FILE_NAME).readBytes()
+        val listText = GzipBytes.decompressOrNull(listBytes, maximumBytes = 1_000_000)!!.decodeToString()
+        return assertIs<MunicipalityListResult.Valid>(MunicipalityListParser.parse(listText)).list
     }
 
     private fun indexPartsOfTwoProvinces(): File {

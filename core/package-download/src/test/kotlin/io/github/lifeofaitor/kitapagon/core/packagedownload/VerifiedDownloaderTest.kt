@@ -10,14 +10,14 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-class PackageFileDownloaderTest {
+class VerifiedDownloaderTest {
     @TempDir
     lateinit var temporaryDirectory: File
 
     private val server = MockWebServer().apply { start() }
     private val mirror = MockWebServer().apply { start() }
     private val bundle = TestBundle()
-    private val downloader = PackageFileDownloader(HttpDownloads())
+    private val downloader = VerifiedDownloader(HttpDownloads())
     private val partFile by lazy { File(temporaryDirectory, "map.part") }
 
     @AfterEach
@@ -32,7 +32,7 @@ class PackageFileDownloaderTest {
         partFile.writeBytes(bundle.map.copyOf(100_000))
         val map = bundle.files(server.url("/ES-20.tar").toString()).first()
 
-        assertEquals(RangeFetch.Complete, downloader.download(map, partFile, CountingTransfer()))
+        assertEquals(RangeFetch.Complete, downloader.download(DownloadSource.of(map), partFile, CountingTransfer()))
         assertContentEquals(bundle.map, partFile.readBytes())
         assertEquals("bytes=100512-300511", server.takeRequest().headers["Range"])
     }
@@ -43,7 +43,7 @@ class PackageFileDownloaderTest {
         mirror.dispatcher = BundleDispatcher(bundle.bytes)
         val map = bundle.files(server.url("/ES-20.tar").toString(), mirror.url("/ES-20.tar").toString()).first()
 
-        assertEquals(RangeFetch.Complete, downloader.download(map, partFile, CountingTransfer()))
+        assertEquals(RangeFetch.Complete, downloader.download(DownloadSource.of(map), partFile, CountingTransfer()))
         assertContentEquals(bundle.map, partFile.readBytes())
     }
 
@@ -53,7 +53,7 @@ class PackageFileDownloaderTest {
         mirror.dispatcher = BundleDispatcher(bundle.bytes)
         val map = bundle.files(server.url("/ES-20.tar").toString(), mirror.url("/ES-20.tar").toString()).first()
 
-        assertEquals(RangeFetch.Complete, downloader.download(map, partFile, CountingTransfer()))
+        assertEquals(RangeFetch.Complete, downloader.download(DownloadSource.of(map), partFile, CountingTransfer()))
         assertContentEquals(bundle.map, partFile.readBytes())
         assertEquals("bytes=512-300511", mirror.takeRequest().headers["Range"])
     }
@@ -63,7 +63,10 @@ class PackageFileDownloaderTest {
         server.dispatcher = BundleDispatcher(bundle.bytes.copyOf().also { it[1_000] = (it[1_000] + 1).toByte() })
         val map = bundle.files(server.url("/ES-20.tar").toString()).first()
 
-        assertEquals(RangeFetch.Failed(DownloadFailure.DAMAGED), downloader.download(map, partFile, CountingTransfer()))
+        assertEquals(
+            RangeFetch.Failed(DownloadFailure.DAMAGED),
+            downloader.download(DownloadSource.of(map), partFile, CountingTransfer()),
+        )
         assertFalse(partFile.exists())
     }
 
@@ -72,7 +75,7 @@ class PackageFileDownloaderTest {
         partFile.writeBytes(bundle.map)
         val map = bundle.files(server.url("/ES-20.tar").toString()).first()
 
-        assertEquals(RangeFetch.Complete, downloader.download(map, partFile, CountingTransfer()))
+        assertEquals(RangeFetch.Complete, downloader.download(DownloadSource.of(map), partFile, CountingTransfer()))
         assertEquals(0, server.requestCount)
     }
 
@@ -82,7 +85,7 @@ class PackageFileDownloaderTest {
         partFile.writeBytes(bundle.map + 0)
         val map = bundle.files(server.url("/ES-20.tar").toString()).first()
 
-        assertEquals(RangeFetch.Complete, downloader.download(map, partFile, CountingTransfer()))
+        assertEquals(RangeFetch.Complete, downloader.download(DownloadSource.of(map), partFile, CountingTransfer()))
         assertContentEquals(bundle.map, partFile.readBytes())
     }
 
@@ -91,7 +94,10 @@ class PackageFileDownloaderTest {
         server.dispatcher = BundleDispatcher(bundle.bytes)
         val map = bundle.files(server.url("/ES-20.tar").toString(), mirror.url("/ES-20.tar").toString()).first()
 
-        assertEquals(RangeFetch.Stopped, downloader.download(map, partFile, CountingTransfer(stopAfterBytes = 1)))
+        assertEquals(
+            RangeFetch.Stopped,
+            downloader.download(DownloadSource.of(map), partFile, CountingTransfer(stopAfterBytes = 1)),
+        )
         assertEquals(0, mirror.requestCount)
     }
 
@@ -99,6 +105,9 @@ class PackageFileDownloaderTest {
     fun withoutMirrorsThereIsNothingToDownload() {
         val map = bundle.files().first()
 
-        assertEquals(RangeFetch.Failed(DownloadFailure.SERVER), downloader.download(map, partFile, CountingTransfer()))
+        assertEquals(
+            RangeFetch.Failed(DownloadFailure.SERVER),
+            downloader.download(DownloadSource.of(map), partFile, CountingTransfer()),
+        )
     }
 }

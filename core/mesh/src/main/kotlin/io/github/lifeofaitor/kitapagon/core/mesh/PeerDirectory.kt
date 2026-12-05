@@ -39,12 +39,15 @@ class PeerDirectory(
         }
     }
 
-    /** Forgets a phone that said goodbye, if the goodbye is really signed by it. */
-    fun onLeave(packet: MeshPacket) {
-        val known = peers[packet.sender] ?: return
-        if (packet.header.type == MessageTypes.LEAVE && PacketSignatures.isSignedBy(packet, known.signingPublicKey)) {
-            peers.remove(packet.sender)
-        }
+    /** Forgets a phone that said goodbye, if the goodbye is really signed by it, and says whether it did. */
+    fun onLeave(packet: MeshPacket): Boolean {
+        val known = peers[packet.sender]
+        val isSignedGoodbye =
+            known != null &&
+                packet.header.type == MessageTypes.LEAVE &&
+                PacketSignatures.isSignedBy(packet, known.signingPublicKey)
+        if (isSignedGoodbye) peers.remove(packet.sender)
+        return isSignedGoodbye
     }
 
     fun peer(peerId: PeerId): KnownPeer? = peers[peerId]

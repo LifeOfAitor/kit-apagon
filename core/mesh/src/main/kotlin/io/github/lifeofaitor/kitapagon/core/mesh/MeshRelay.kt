@@ -14,6 +14,9 @@ fun interface RelayScheduler {
 interface MeshLinks {
     fun current(): List<String>
 
+    /** The largest frame one write carries on [link]: on Bluetooth, the negotiated MTU minus its 3-byte header. */
+    fun maxFrameSize(link: String): Int
+
     fun send(
         link: String,
         frame: ByteArray,
@@ -31,6 +34,9 @@ interface MeshLinks {
  * no history sync, so every relay goes to every link but the one it came from: in an emergency, reaching the phone
  * behind a single bridge matters more than the airtime saved. It is a choice of each phone and changes nothing on
  * the wire.
+ *
+ * A frame bigger than what a link carries in one write goes out in fragments sized for that link, as in the iOS
+ * app. Those fragments are remembered like the phone's own packets, so their echoes are not relayed again.
  */
 class MeshRelay(
     private val localPeerId: PeerId,
@@ -56,12 +62,24 @@ class MeshRelay(
         return packet.takeIf { isForTheApp }
     }
 
-    /** Sends a packet of this phone on every link, and remembers it so its echoes are ignored. */
-    fun sendOwn(packet: MeshPacket) {
+    /**
+     * Sends a packet of this phone on [toLinks], every link unless told otherwise, and remembers it so its echoes
+     * are ignored.
+     */
+    fun sendOwn(
+        packet: MeshPacket,
+        toLinks: List<String> = links.current(),
+    ) {
         duplicates.firstTime(packet)
         val frame = PacketCodec.encode(packet)
-        links.current().forEach { links.send(it, frame) }
+        toLinks.forEach { deliver(it, frame, packet) }
     }
+
+    /**
+     * Remembers a packet joined from its fragments and says whether it is the first time it is seen. It is not
+     * relayed: its fragments already went to every link.
+     */
+    fun isFirstJoined(packet: MeshPacket): Boolean = duplicates.firstTime(packet)
 
     private fun scheduleRelay(
         frame: ByteArray,
@@ -70,9 +88,26 @@ class MeshRelay(
     ) {
         val decision = RelayRule.decide(packet, localPeerId, links.current().size) ?: return
         val relayed = PacketCodec.withTimeToLive(frame, decision.timeToLive)
+        val relayedPacket = packet.withTimeToLive(decision.timeToLive)
         val delay = random.nextInt(decision.delayMillis.first, decision.delayMillis.last + 1).toLong()
         scheduler.schedule(delay) {
-            links.current().filter { it != ingressLink }.forEach { links.send(it, relayed) }
+            links.current().filter { it != ingressLink }.forEach { deliver(it, relayed, relayedPacket) }
+        }
+    }
+
+    private fun deliver(
+        link: String,
+        frame: ByteArray,
+        packet: MeshPacket,
+    ) {
+        val maxFrameSize = links.maxFrameSize(link)
+        if (frame.size <= maxFrameSize) {
+            links.send(link, frame)
+        } else {
+            FragmentSplitter.split(packet, frame, maxFrameSize, random).orEmpty().forEach {
+                duplicates.firstTime(it)
+                links.send(link, PacketCodec.encode(it))
+            }
         }
     }
 }

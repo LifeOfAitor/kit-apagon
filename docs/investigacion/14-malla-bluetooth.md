@@ -184,6 +184,42 @@ limita el alcance ni las pruebas: cada parte se hace con el tiempo que necesite 
 en móviles reales. Los mensajes privados siguen después del chat público porque así lo decidió el propietario
 (decisión 0020), no por falta de tiempo.
 
+## 8. El transporte Bluetooth en detalle
+
+Añadido el 2026-12-01, antes de escribir la radio, leyendo el código de las mismas versiones del apartado 1.
+
+- **Roles y servicio:** cada móvil es servidor GATT y cliente a la vez. El servidor tiene un servicio con una
+  sola característica (lectura, escritura, escritura sin respuesta y notificaciones) y su descriptor de
+  notificaciones `0x2902`. La versión de desarrollo de iOS usa otro servicio (`…4B5A`, "testnet"); la
+  publicada usa `…4B5C`, la misma que Android.
+- **Anuncio por radio:** el servicio en los datos del anuncio y el identificador de 8 bytes como datos del
+  servicio en la respuesta al escaneo, sin el nombre del móvil.
+- **Búsqueda:** filtrada por el servicio, como pide el apartado 5. Descarta las señales débiles según el modo
+  de energía (de -95 a -65 dBm), conecta como mucho con 8 móviles, lo intenta 3 veces con 5 s entre intentos
+  y vuelve a arrancar la búsqueda si Android la para sin avisar.
+- **Conexión como cliente:** pide un MTU de 517 bytes; si falla, desconecta. Después busca el servicio y
+  activa las notificaciones; si falta algo, desconecta.
+- **Un paquete por escritura:** cada escritura sin respuesta o notificación lleva un paquete entero, con una
+  sola en curso por enlace y una cola limitada. Si un paquete no cabe en un enlace, iOS lo parte en fragmentos
+  de `max(64, límite - 42)` bytes para ese enlace; Android parte todo lo que pasa de 512 bytes. Los fragmentos
+  copian emisor, destinatario, hora, saltos y ruta, no van firmados y un fragmento nunca se vuelve a partir.
+  Hasta un anuncio propio puede no caber en un enlace con un iPhone (182 bytes), así que la app también
+  tiene que partir según el enlace.
+- **Relleno:** por Bluetooth solo se rellenan los paquetes de Noise. Los anuncios y los mensajes públicos
+  viajan sin relleno, aunque la firma se calcule sobre el paquete rellenado.
+- **Paquetes reunidos:** Android trata el paquete reunido como uno recibido más. Esta app lo lee, pero solo
+  reenvía los fragmentos, que ya llegan a todos los enlaces (decisión 0020), para no duplicar el tráfico.
+- **Anuncios:** uno en cada enlace nuevo, a los 200 ms, y luego cada 30 s con la app abierta y batería
+  normal; cada 60 s en ahorro o en segundo plano; cada 120 o 300 s con batería baja o crítica.
+- **Modos de energía:** con la app abierta, busca 8 s de cada 10 (continuo si está cargando; 2 s de cada 30
+  por debajo del 20 % de batería; 1 s de cada 30 por debajo del 10 %). En segundo plano, 1 s de cada 30 con
+  vecinos y de cada 60 sin ellos.
+- **Un segundo extremo para probar sin pedir un móvil:** BitChat es una app universal para iOS y macOS y es
+  gratuita en la App Store. El Mac del propietario tiene Bluetooth, así que BitChat en el Mac puede probar la
+  radio y la compatibilidad contra Kit Apagón en el A51. Debe ser la versión publicada: la de desarrollo usa
+  el servicio de pruebas. No sustituye a dos Android con Kit Apagón (decisión 0009), pero permite empezar ya.
+  El propietario prefirió el 2026-12-01 probar con un móvil prestado, como dice la decisión 0009.
+
 ## Fuentes
 
 - https://github.com/permissionlesstech/bitchat (`WHITEPAPER.md` versión 2.0, `LICENSE`, `SECURITY.md`),
@@ -192,6 +228,11 @@ en móviles reales. Los mensajes privados siguen después del chat público porq
   `protocol/BinaryProtocol.kt`, `model/IdentityAnnouncement.kt`, `mesh/BluetoothMeshService.kt`,
   `mesh/PowerManager.kt`, `util/AppConstants.kt`, `docs/security-review-jul-27.md`,
   `docs/device-transport-test-matrix.md`), revisado en el commit `cd9828a` del 2026-11-29.
+- Apartado 8: `BluetoothGattServerManager.kt`, `BluetoothGattClientManager.kt`, `BluetoothConnectionTracker.kt`,
+  `BluetoothPacketBroadcaster.kt`, `BLEPacketPaddingPolicy.kt`, `FragmentManager.kt`, `FragmentingPacketSender.kt`,
+  `PacketProcessor.kt` y `PowerManager.kt` de Android (commit `cd9828a`); `BLEService.swift`,
+  `BLEOutboundPacketPolicy.swift`, `BLEOutboundFragmentPlanner.swift`, `BLEService+OutboundTransport.swift`
+  y `README.md` de iOS (commit `b763f1b`).
 - https://developer.android.com/develop/connectivity/bluetooth/bt-permissions
 - https://developer.android.com/develop/background-work/services/fgs/service-types
 - https://developer.android.com/develop/connectivity/bluetooth/ble/find-ble-devices

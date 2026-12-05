@@ -53,6 +53,8 @@ class SimulatedMesh(
 
         override fun current(): List<String> = neighbours.toList()
 
+        override fun maxFrameSize(link: String): Int = LARGE_LINK
+
         override fun send(
             link: String,
             frame: ByteArray,
@@ -93,5 +95,6 @@ class SimulatedMesh(
 
     private companion object {
         const val TRANSIT_MILLIS = 5L
+        const val LARGE_LINK = 514
     }
 }

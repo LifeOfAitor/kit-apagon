@@ -1,5 +1,7 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
+import io.github.lifeofaitor.kitapagon.core.mesh.PeerId
+import io.github.lifeofaitor.kitapagon.core.mesh.PublicMessage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -95,6 +97,39 @@ class MeshSessionTest {
         assertEquals(
             listOf(false, true, true, false),
             listOf(28, 29, 30, 31).map(MeshPermissions::searchesOnlyWithTheAppOpen),
+        )
+    }
+
+    @Test
+    fun keepsWhatTheRadioReportsOnlyWhileOnAndForgetsItWhenTurnedOff() {
+        val session = MeshSession()
+        val message = PublicMessage(PeerId.of(ByteArray(8) { 1 }), "Luis", "Hola", 0)
+        session.radioListener.onNearbyPhones(listOf("Luis"))
+
+        session.turnOn("Ana")
+        session.radioListener.onNearbyPhones(listOf("Luis"))
+        session.radioListener.onPublicMessage(message)
+        val whileOn = session.nearbyPhones.value to session.publicMessages.value.map { it.text }
+        session.turnOff()
+        session.radioListener.onPublicMessage(message)
+
+        assertEquals(listOf("Luis") to listOf("Hola"), whileOn)
+        assertEquals(emptyList<String>(), session.nearbyPhones.value)
+        assertEquals(emptyList<PublicMessage>(), session.publicMessages.value)
+    }
+
+    @Test
+    fun keepsOnlyTheLastTwoHundredMessages() {
+        val session = MeshSession().apply { turnOn("Ana") }
+
+        repeat(201) { session.radioListener.onPublicMessage(PublicMessage(PeerId.of(ByteArray(8)), "Luis", "$it", 0)) }
+
+        assertEquals(200, session.publicMessages.value.size)
+        assertEquals(
+            "1",
+            session.publicMessages.value
+                .first()
+                .text,
         )
     }
 }

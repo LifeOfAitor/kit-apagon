@@ -1,9 +1,13 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import io.github.lifeofaitor.kitapagon.core.mesh.MeshIdentity
+import io.github.lifeofaitor.kitapagon.core.mesh.PublicMessage
+import io.github.lifeofaitor.kitapagon.feature.mesh.radio.MeshRadio
+import io.github.lifeofaitor.kitapagon.feature.mesh.radio.MeshRadioListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlin.random.Random
 
 /** Whether the mesh is on, and as whom. */
@@ -32,7 +36,47 @@ class MeshSession {
 
     fun turnOff() {
         currentStatus.value = MeshStatus.Off
+        nearby.value = emptyList()
+        messages.value = emptyList()
     }
+
+    private val nearby = MutableStateFlow<List<String>>(emptyList())
+
+    /** The nicknames of the phones heard from in the last 3 minutes, while the mesh is on. */
+    val nearbyPhones: StateFlow<List<String>> = nearby.asStateFlow()
+
+    private val messages = MutableStateFlow<List<PublicMessage>>(emptyList())
+
+    /** The public messages of this session, oldest first. They live only in memory (decision 0020). */
+    val publicMessages: StateFlow<List<PublicMessage>> = messages.asStateFlow()
+
+    private val appOpen = MutableStateFlow(false)
+
+    /** Whether a screen of the app is shown: the radio searches more then, and only then on Android 10 and 11. */
+    val isAppOpen: StateFlow<Boolean> = appOpen.asStateFlow()
+
+    fun setAppOpen(isOpen: Boolean) {
+        appOpen.value = isOpen
+    }
+
+    /** The radio of the service while Bluetooth is on; null while the mesh is off or waits for Bluetooth. */
+    internal var radio: MeshRadio? = null
+
+    fun sendPublicMessage(text: String) {
+        radio?.sendPublicMessage(text)
+    }
+
+    // The radio stops on its own thread, so anything it reports after the mesh was turned off is ignored.
+    internal val radioListener =
+        object : MeshRadioListener {
+            override fun onNearbyPhones(nicknames: List<String>) {
+                if (currentStatus.value is MeshStatus.On) nearby.value = nicknames
+            }
+
+            override fun onPublicMessage(message: PublicMessage) {
+                if (currentStatus.value is MeshStatus.On) messages.update { (it + message).takeLast(MAX_MESSAGES) }
+            }
+        }
 
     private val bluetoothTurnedOnForTheMesh = MutableStateFlow(false)
 
@@ -48,6 +92,11 @@ class MeshSession {
 
     fun noteBluetoothOff() {
         bluetoothTurnedOnForTheMesh.value = false
+    }
+
+    private companion object {
+        // Enough to follow what happens nearby while keeping a modest phone's memory in check.
+        const val MAX_MESSAGES = 200
     }
 }
 

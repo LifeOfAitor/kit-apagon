@@ -39,10 +39,11 @@ El botón Llamar al 112 abre la app de teléfono con el número escrito. La llam
 
 ## Mensajes cerca
 
-Mensajes cerca está apagado hasta que tú lo enciendes. Mientras está encendido, tu móvil envía por Bluetooth a los móviles cercanos, también a los que usan la app BitChat, y estos lo reenvían a otros:
+Mensajes cerca está apagado hasta que tú lo enciendes. Mientras está encendido, tu móvil busca otros móviles por Bluetooth, se deja encontrar y se conecta con los que están cerca, hasta 8 a la vez. Les envía, también a los que usan la app BitChat, y estos lo reenvían a otros:
 
 - tu apodo, el que tú elijas;
 - dos claves públicas que identifican tu móvil mientras está encendido; se crean nuevas cada vez que lo enciendes, para que nadie pueda seguirte de un día para otro;
+- un identificador corto sacado de esas claves, en la señal con la que tu móvil se deja encontrar; también cambia cada vez que lo enciendes;
 - los mensajes que escribes;
 - los mensajes de otros móviles que tu móvil reenvía.
 

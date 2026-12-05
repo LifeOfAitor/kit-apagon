@@ -60,8 +60,10 @@ Cambios aprobados después:
   «Nevada (precipitación)». Salió al leer la primera frase de los 199 artículos en el archivo publicado, no solo la
   de los títulos que podían ser otra cosa. «Nieve» existe, no es una página de desambiguación ni una redirección
   (API de MediaWiki, con el correo del proyecto como contacto).
+- 2026-12-05: se quita «Frecuencia modulada». Explica con decenas de fórmulas cómo se modula la señal, y lo útil
+  en un apagón, cómo se escucha la radio, ya está en «Radio (receptor)» y «Radio (medio de comunicación)».
 
-## Artículos (198)
+## Artículos (197)
 
 ### Primeros auxilios y urgencias (21)
 
@@ -222,12 +224,11 @@ Cambios aprobados después:
 - Manta isotérmica
 - Saco de dormir
 
-### Comunicaciones (14)
+### Comunicaciones (13)
 
 - Radio (medio de comunicación)
 - Radio (receptor)
 - Onda media
-- Frecuencia modulada
 - Radioafición
 - Banda ciudadana
 - Walkie-talkie

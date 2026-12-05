@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The lighthouse of ic_launcher_foreground for the icons that Android 13 and later paint in the colours of the
+    wallpaper. They keep only the shapes and their transparency, so the beams are half transparent here: solid, they
+    would merge with the lighthouse into one shape.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:name="beams"
+        android:fillAlpha="0.4"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M52,38.5 L12,31 L12,48 L52,40.5 Z M56,38.5 L96,31 L96,48 L56,40.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M46,35 L54,28 L62,35 Z M48,35 h12 v9 h-12 Z M44,44 h20 v4 h-20 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48,48 L60,48 L61.3,57 L46.7,57 Z M45.9,62 L62.1,62 L63.2,70 L44.8,70 Z M44,75 L64,75 L65,82 L43,82 Z" />
+</vector>

@@ -124,7 +124,7 @@ class MeshScreenTest {
 
         composeRule.onNodeWithText("Te presentas como «Ana»", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Activar el Bluetooth").assertDoesNotExist()
-        composeRule.onNodeWithText("Apagar").performScrollTo().performClick()
+        composeRule.onNodeWithText("Apagar").assertIsDisplayed().performClick()
 
         assertEquals(listOf("off"), events)
     }
@@ -171,7 +171,7 @@ class MeshScreenTest {
 
         composeRule.onNodeWithText("no funciona hasta que lo actives", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Todavía no hay ningún móvil cerca", substring = true).assertDoesNotExist()
-        composeRule.onNodeWithText("Activar el Bluetooth").performScrollTo().performClick()
+        composeRule.onNodeWithText("Activar el Bluetooth").assertIsDisplayed().performClick()
 
         assertEquals(listOf("bluetooth"), events)
     }
@@ -209,21 +209,24 @@ class MeshScreenTest {
 
         show(on(chat = MeshChatState(messages = messages)))
 
-        val theirs = composeRule.onNodeWithText("Hay agua en la plaza").assertIsDisplayed().getBoundsInRoot()
-        val mine = composeRule.onNodeWithText("Gracias").assertIsDisplayed().getBoundsInRoot()
-        composeRule.onNodeWithText("Luis").assertIsDisplayed()
-        composeRule.onNodeWithText("Tú").assertIsDisplayed()
+        val theirs = composeRule.onNodeWithText("Hay agua en la plaza").performScrollTo().getBoundsInRoot()
+        val mine = composeRule.onNodeWithText("Gracias").performScrollTo().getBoundsInRoot()
+        composeRule.onNodeWithText("Luis").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Tú").performScrollTo().assertIsDisplayed()
         assertTrue("This phone's messages go on the right", mine.right > theirs.right && mine.left > theirs.left)
     }
 
-    // The message being written and its button stay at the bottom, so a long chat never pushes them out of sight.
+    // The 112 reminder and the off button stay at the top, and the message being written at the bottom, so a long
+    // chat never pushes them out of sight.
     @Test
-    fun withALongChatTheNewestMessageAndTheSendButtonAreInSight() {
+    fun withALongChatTheReminderTheOffButtonTheNewestMessageAndSendAreInSight() {
         val luis = PeerId.of(ByteArray(8) { 0x44 })
         val messages = (1..40).map { PublicMessage(luis, "Luis", "Mensaje número $it", 0) }
 
         show(on(chat = MeshChatState(messages = messages, draft = "Hola")))
 
+        composeRule.onNodeWithText("Esta app no sustituye al 112", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Apagar").assertIsDisplayed()
         composeRule.onNodeWithText("Mensaje número 40").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Enviar").assertIsDisplayed()
     }

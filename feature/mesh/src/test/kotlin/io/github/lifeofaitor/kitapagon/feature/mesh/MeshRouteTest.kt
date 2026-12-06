@@ -80,7 +80,7 @@ class MeshRouteTest {
         switchBluetooth(on = true)
         answer(request, Activity.RESULT_OK)
 
-        composeRule.onNodeWithText("Apagar").performScrollTo().performClick()
+        composeRule.onNodeWithText("Apagar").assertIsDisplayed().performClick()
 
         composeRule.onNodeWithText("puedes desactivarlo", substring = true).performScrollTo().assertIsDisplayed()
     }
@@ -106,7 +106,7 @@ class MeshRouteTest {
 
         switchBluetooth(on = false)
         composeRule.onNodeWithText("no funciona hasta que lo actives", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Activar el Bluetooth").performScrollTo().performClick()
+        composeRule.onNodeWithText("Activar el Bluetooth").assertIsDisplayed().performClick()
         val request = nextBluetoothRequest()
         switchBluetooth(on = true)
         answer(request, Activity.RESULT_OK)

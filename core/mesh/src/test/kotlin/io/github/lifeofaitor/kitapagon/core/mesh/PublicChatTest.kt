@@ -31,6 +31,20 @@ class PublicChatTest {
         assertEquals(now, message.timestampMillis)
     }
 
+    // BitChat for iPhone leaves the recipient out of its public messages instead of writing the broadcast one.
+    @Test
+    fun aSignedMessageWithoutRecipientIsAMessageToEveryone() {
+        bobHearsAlice()
+        val header = PacketHeader(1, MessageTypes.MESSAGE, 7, now)
+        val body = PacketBody.Plain("hola desde el iPhone".toByteArray())
+        val fromIphone = alice.sign(MeshPacket(header, alice.peerId, null, emptyList(), body, null))
+
+        val message = assertNotNull(bobChat.read(PacketCodec.decode(PacketCodec.encode(fromIphone))!!))
+
+        assertEquals("hola desde el iPhone", message.text)
+        assertEquals("Ana", message.nickname)
+    }
+
     @Test
     fun aMessageFromAPhoneThatHasNotAnnouncedItselfIsNotShown() {
         assertNull(bobChat.read(aliceChat.compose("Hola")!!))

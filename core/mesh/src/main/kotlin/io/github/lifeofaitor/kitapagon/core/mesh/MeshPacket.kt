@@ -8,7 +8,10 @@ package io.github.lifeofaitor.kitapagon.core.mesh
 class MeshPacket(
     val header: PacketHeader,
     val sender: PeerId,
-    /** [PeerId.BROADCAST] for everyone, or null when the packet has no recipient, such as an announcement. */
+    /**
+     * [PeerId.BROADCAST] for everyone, or null when the packet has no recipient: an announcement, or a public
+     * message from BitChat for iPhone.
+     */
     val recipient: PeerId?,
     /** The phones a version 2 packet must pass through, chosen by the sender; empty if it floods the mesh. */
     val route: List<PeerId>,

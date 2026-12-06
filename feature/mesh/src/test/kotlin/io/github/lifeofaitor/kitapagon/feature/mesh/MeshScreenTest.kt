@@ -1,8 +1,11 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class MeshScreenTest {
@@ -229,6 +233,24 @@ class MeshScreenTest {
         composeRule.onNodeWithText("Apagar").assertIsDisplayed()
         composeRule.onNodeWithText("Mensaje número 40").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Enviar").assertIsDisplayed()
+    }
+
+    // As in any chat, a tap outside the message being written closes the keyboard; the buttons keep working. On a
+    // small phone of 640dp: the default test window is shorter than any phone, and the fixed parts would fill it.
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun aTapOutsideTheMessageBeingWrittenTakesTheFocusAwayFromIt() {
+        val luis = PeerId.of(ByteArray(8) { 0x44 })
+        val messages = listOf(PublicMessage(luis, "Luis", "Hay agua en la plaza", 0))
+        show(on(chat = MeshChatState(messages = messages, draft = "Hola")))
+        val field = composeRule.onNode(hasSetTextAction())
+
+        field.performClick().assertIsFocused()
+        composeRule.onNodeWithText("Hay agua en la plaza").performScrollTo().performClick()
+
+        field.assertIsNotFocused()
+        composeRule.onNodeWithContentDescription("Enviar").performClick()
+        assertEquals(listOf("send"), events)
     }
 
     @Test

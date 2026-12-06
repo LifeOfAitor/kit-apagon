@@ -1,6 +1,7 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import android.os.Build
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,8 +19,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberReminder
 import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
@@ -63,16 +69,16 @@ fun MeshScreen(
     modifier: Modifier = Modifier,
 ) {
     val isChatOpen = state.bluetooth.isAvailable && state.status is MeshStatus.On
+    val keyboardCloser = remember { FocusRequester() }
     Surface(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.safeDrawingPadding().padding(horizontal = Spacing.large)) {
-            if (state.status is MeshStatus.On && isChatOpen) {
-                ChatHeader(
-                    status = state.status,
-                    isBluetoothOn = state.bluetooth.isOn,
-                    actions = actions,
-                    modifier = Modifier.padding(top = Spacing.large, bottom = Spacing.small),
-                )
-            }
+        Column(
+            modifier =
+                Modifier
+                    .safeDrawingPadding()
+                    .closesTheKeyboardOnTap(keyboardCloser)
+                    .padding(horizontal = Spacing.large),
+        ) {
+            if (state.status is MeshStatus.On && isChatOpen) ChatHeader(state.status, state.bluetooth.isOn, actions)
             ScrollingPart(state, actions, isChatOpen, Modifier.weight(1f))
             if (isChatOpen) {
                 MessageComposer(
@@ -96,9 +102,11 @@ private fun ChatHeader(
     status: MeshStatus.On,
     isBluetoothOn: Boolean,
     actions: MeshScreenActions,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+    Column(
+        modifier = Modifier.padding(top = Spacing.large, bottom = Spacing.small),
+        verticalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
@@ -121,6 +129,15 @@ private fun ChatHeader(
         }
     }
 }
+
+// A tap outside the message being written closes the keyboard, as in any chat. Buttons, the text field and
+// scrolling keep their own touches, so only a tap on empty space or on a message gets here. The tap gives the focus
+// to the screen instead of clearing it: on Android 8 a cleared focus comes back to the first text field, which would
+// open the keyboard again. A focus target has no semantics, so TalkBack does not stop on the screen.
+private fun Modifier.closesTheKeyboardOnTap(screenFocus: FocusRequester): Modifier =
+    focusRequester(screenFocus)
+        .focusTarget()
+        .pointerInput(screenFocus) { detectTapGestures { screenFocus.requestFocus() } }
 
 // With the chat open the newest messages are at the bottom, next to the message being written.
 @Composable

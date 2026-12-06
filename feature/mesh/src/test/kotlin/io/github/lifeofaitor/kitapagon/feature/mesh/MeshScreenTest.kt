@@ -2,7 +2,9 @@ package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -11,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.core.mesh.PeerId
 import io.github.lifeofaitor.kitapagon.core.mesh.PublicMessage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -206,16 +209,31 @@ class MeshScreenTest {
 
         show(on(chat = MeshChatState(messages = messages)))
 
-        composeRule.onNodeWithText("Luis: Hay agua en la plaza", substring = true).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Ana (tú): Gracias", substring = true).performScrollTo().assertIsDisplayed()
+        val theirs = composeRule.onNodeWithText("Hay agua en la plaza").assertIsDisplayed().getBoundsInRoot()
+        val mine = composeRule.onNodeWithText("Gracias").assertIsDisplayed().getBoundsInRoot()
+        composeRule.onNodeWithText("Luis").assertIsDisplayed()
+        composeRule.onNodeWithText("Tú").assertIsDisplayed()
+        assertTrue("This phone's messages go on the right", mine.right > theirs.right && mine.left > theirs.left)
+    }
+
+    // The message being written and its button stay at the bottom, so a long chat never pushes them out of sight.
+    @Test
+    fun withALongChatTheNewestMessageAndTheSendButtonAreInSight() {
+        val luis = PeerId.of(ByteArray(8) { 0x44 })
+        val messages = (1..40).map { PublicMessage(luis, "Luis", "Mensaje número $it", 0) }
+
+        show(on(chat = MeshChatState(messages = messages, draft = "Hola")))
+
+        composeRule.onNodeWithText("Mensaje número 40").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Enviar").assertIsDisplayed()
     }
 
     @Test
     fun aWrittenMessageIsSentAndTheScreenSaysItIsPublic() {
         show(on(chat = MeshChatState(draft = "Hola")))
 
-        composeRule.onNodeWithText("cualquiera que esté cerca", substring = true).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Enviar").performScrollTo().performClick()
+        composeRule.onNodeWithText("cualquiera que esté cerca", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Enviar").assertIsDisplayed().performClick()
 
         assertEquals(listOf("send"), events)
     }
@@ -224,14 +242,14 @@ class MeshScreenTest {
     fun anEmptyOrTooLongMessageCannotBeSent() {
         show(on(chat = MeshChatState(draft = "a".repeat(100))))
 
-        composeRule.onNodeWithText("demasiado largo", substring = true).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Enviar").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithText("demasiado largo", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Enviar").assertIsNotEnabled()
     }
 
     @Test
     fun withoutBluetoothNothingCanBeSent() {
         show(on(bluetooth = BluetoothState(isAvailable = true, isOn = false), chat = MeshChatState(draft = "Hola")))
 
-        composeRule.onNodeWithText("Enviar").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Enviar").assertIsNotEnabled()
     }
 }

@@ -60,20 +60,42 @@ fun MeshScreen(
     actions: MeshScreenActions,
     modifier: Modifier = Modifier,
 ) {
+    val isChatOpen = state.bluetooth.isAvailable && state.status is MeshStatus.On
     Surface(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(Spacing.large),
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
-            SectionTitle(stringResource(R.string.mesh_title))
-            EmergencyNumberReminder()
-            Text(stringResource(R.string.mesh_explanation))
-            when {
-                !state.bluetooth.isAvailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
-                state.status is MeshStatus.On -> MeshOn(state.status, state, actions)
-                else -> MeshOff(state, actions)
+        Column(modifier = Modifier.safeDrawingPadding().padding(horizontal = Spacing.large)) {
+            // With the chat open the newest messages are at the bottom, next to the message being written.
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState(), reverseScrolling = isChatOpen)
+                        .padding(vertical = Spacing.large),
+                verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+            ) { MeshScreenBody(state, actions) }
+            if (isChatOpen) {
+                MessageComposer(
+                    draft = state.chat.draft,
+                    actions = actions.chat,
+                    canSend = state.bluetooth.isOn,
+                    modifier = Modifier.padding(bottom = Spacing.medium),
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun MeshScreenBody(
+    state: MeshScreenState,
+    actions: MeshScreenActions,
+) {
+    SectionTitle(stringResource(R.string.mesh_title))
+    EmergencyNumberReminder()
+    Text(stringResource(R.string.mesh_explanation))
+    when {
+        !state.bluetooth.isAvailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
+        state.status is MeshStatus.On -> MeshOn(state.status, state, actions)
+        else -> MeshOff(state, actions)
     }
 }
 
@@ -152,6 +174,10 @@ private fun MeshOn(
     actions: MeshScreenActions,
 ) {
     Text(stringResource(R.string.mesh_on, status.nickname), style = MaterialTheme.typography.titleMedium)
+    OutlinedButton(
+        onClick = actions.onTurnOff,
+        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+    ) { Text(stringResource(R.string.mesh_turn_off)) }
     if (!state.bluetooth.isOn) {
         Text(stringResource(R.string.mesh_bluetooth_off_while_on), color = MaterialTheme.colorScheme.error)
         Button(
@@ -159,9 +185,5 @@ private fun MeshOn(
             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
         ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
     }
-    MeshChat(status, state.chat, actions.chat, isBluetoothOn = state.bluetooth.isOn)
-    OutlinedButton(
-        onClick = actions.onTurnOff,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-    ) { Text(stringResource(R.string.mesh_turn_off)) }
+    MeshChat(status, state.chat, isBluetoothOn = state.bluetooth.isOn)
 }

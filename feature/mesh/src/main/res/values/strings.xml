@@ -22,8 +22,7 @@
     </plurals>
     <string name="mesh_messages_title">Mensajes</string>
     <string name="mesh_messages_none">Todavía no hay mensajes.</string>
-    <string name="mesh_message_line">%1$s · %2$s: %3$s</string>
-    <string name="mesh_message_mine">%1$s (tú)</string>
+    <string name="mesh_message_you">Tú</string>
     <string name="mesh_draft_label">Escribe un mensaje</string>
     <string name="mesh_draft_public">Lo que envíes lo puede leer cualquiera que esté cerca.</string>
     <string name="mesh_draft_too_long">El mensaje es demasiado largo.</string>

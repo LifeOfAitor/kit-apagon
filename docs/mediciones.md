@@ -172,3 +172,25 @@ Conclusiones:
   descompresor zstd y lo añadido desde entonces.
 - No se llegó a medir toda la Wikipedia en español (13,3 GB): durante su descarga el propietario decidió quedarse
   solo con la esencial (decisión 0023).
+
+## 2026-12-06: Mensajes cerca entre el A51 y un iPhone con BitChat (decisión 0009)
+
+Primera prueba de la malla entre dos móviles reales: el A51 con la rama `feature/malla-nodo` (versión de
+depuración) y un iPhone del propietario con BitChat de la App Store. No se consiguió un segundo Android, así que
+Kit Apagón con Kit Apagón y BitChat para Android siguen sin probar.
+
+| Prueba | Resultado |
+|---|---|
+| Se encuentran | Sí. Al encender Mensajes cerca, el A51 se conecta al iPhone en menos de un segundo y el iPhone al A51. El A51 muestra «1 móvil cerca: anon6585». |
+| Del A51 al iPhone | Llega. |
+| Del iPhone al A51 | No llegaba: BitChat para iPhone manda los mensajes públicos sin destinatario, y la app solo aceptaba el destinatario de difusión. Corregido el mismo día; después, llega. |
+| Mensaje largo del iPhone (más de 200 letras) | Llega comprimido (124 bytes) y se muestra entero, con la firma válida. |
+| Apodo de 29 bytes en el A51 | El iPhone muestra el apodo y sus mensajes. |
+
+- El A51 negocia con el iPhone paquetes de hasta 517 bytes. Por eso la presentación con el apodo largo, de unos
+  185 bytes, pudo llegar entera: la prueba no demuestra que el iPhone recomponga los trozos que manda el A51.
+- El iPhone cambia su dirección Bluetooth cada pocos minutos; el A51 lo vuelve a encontrar y se conecta solo.
+- Para ver los paquetes se registraron los bytes recibidos en una versión de depuración temporal, que no llegó al
+  repositorio: la app no registra mensajes.
+- Sin medir todavía: el consumo de batería con la malla encendida y los mensajes largos desde el A51, que la app
+  aún limita a 99 bytes.

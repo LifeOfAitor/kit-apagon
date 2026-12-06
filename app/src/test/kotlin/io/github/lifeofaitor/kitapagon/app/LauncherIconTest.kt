@@ -27,9 +27,10 @@ class LauncherIconTest {
         assertTrue(icon.foreground is VectorDrawable)
     }
 
-    // Android 13 draws the icons in the colours of the wallpaper when the person asks for it.
+    // Android 13 draws the icons in the colours of the wallpaper when the person asks for it. Only on the target
+    // version: minSdk would run it on every Android from 13 that Robolectric knows, downloading each one.
     @Test
-    @Config(minSdk = 33)
+    @Config(sdk = [36])
     fun fromAndroid13TheIconHasAMonochromeLayer() {
         val icon = context.getDrawable(R.mipmap.ic_launcher) as AdaptiveIconDrawable
 

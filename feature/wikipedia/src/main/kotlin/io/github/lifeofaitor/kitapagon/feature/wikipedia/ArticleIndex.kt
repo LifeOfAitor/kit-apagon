@@ -14,16 +14,11 @@ data class ArticleTitle(
 
 internal fun articleTitleOf(entry: ZimEntry.Content) = ArticleTitle(entry.title.ifBlank { entry.path }, entry.path)
 
-/** The articles whose title starts with [query]. A damaged title list gives none instead of closing the screen. */
+/** The articles whose title starts with [query]; none when the title list cannot be read. */
 internal fun ZimArchive.titlesStartingWith(
     query: String,
     maxResults: Int,
-): List<ArticleTitle> =
-    try {
-        searchTitles(query, maxResults).map(::articleTitleOf)
-    } catch (expectedForADamagedFile: ZimFormatException) {
-        emptyList()
-    }
+): List<ArticleTitle> = readOr(emptyList()) { searchTitles(query, maxResults).map(::articleTitleOf) }
 
 data class IndexTopic(
     val name: String,

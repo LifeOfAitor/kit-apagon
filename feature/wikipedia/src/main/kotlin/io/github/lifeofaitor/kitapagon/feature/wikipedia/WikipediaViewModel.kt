@@ -22,6 +22,8 @@ sealed interface ArchiveState {
         val generatedOn: String?,
         val mainPage: ArticleTitle?,
         val index: ArticleIndex,
+        /** What the reading view loads. */
+        val content: WikipediaContent,
     ) : ArchiveState
 }
 
@@ -56,10 +58,6 @@ class WikipediaViewModel(
     val state: StateFlow<WikipediaState> = mutableState.asStateFlow()
     private var archive: ZimArchive? = null
     private var search: Job? = null
-
-    /** What the reading view loads; set before the state says the archive is ready. */
-    var content: WikipediaContent? = null
-        private set
 
     init {
         viewModelScope.launch { openArchive() }
@@ -100,7 +98,6 @@ class WikipediaViewModel(
             return
         }
         archive = opened.archive
-        content = WikipediaContent(opened.archive)
         mutableState.update { it.copy(archive = opened.ready) }
     }
 

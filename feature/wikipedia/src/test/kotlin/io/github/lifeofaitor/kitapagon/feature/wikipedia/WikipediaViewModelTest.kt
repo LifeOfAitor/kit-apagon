@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -44,7 +43,6 @@ class WikipediaViewModelTest {
             assertEquals("2026-12-02", ready.generatedOn)
             assertEquals(ArticleTitle("Portada", "Portada"), ready.mainPage)
             assertEquals(listOf("Frío y calor", "Agua", "Química"), ready.index.topics.map { it.name })
-            assertNotNull(viewModel.content)
         }
 
     @Test
@@ -113,6 +111,30 @@ class WikipediaViewModelTest {
         }
 
     @Test
+    fun aSearchThatCannotReadTheFileFindsNothingInsteadOfClosingTheApp() =
+        runTest(testDispatcher) {
+            val wikipedia = TestWikipedia()
+            val viewModel = WikipediaViewModel({ wikipedia }, testDispatcher).also { advanceUntilIdle() }
+
+            wikipedia.loseTheFile()
+            viewModel.search("hipo")
+            advanceUntilIdle()
+
+            assertEquals(emptyList<ArticleTitle>(), viewModel.state.value.results)
+        }
+
+    @Test
+    fun saysTheWikipediaIsUnavailableWhenItsStartCannotBeRead() =
+        runTest(testDispatcher) {
+            val wikipedia = TestWikipedia(losesTheFileOnceOpen = true)
+            val viewModel = WikipediaViewModel({ wikipedia }, testDispatcher)
+            advanceUntilIdle()
+
+            assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)
+            assertEquals(1, wikipedia.closings)
+        }
+
+    @Test
     fun saysWhenThereIsNoWikipediaOrItIsDamaged() =
         runTest(testDispatcher) {
             val failures = listOf(IOException("no file"), ZimFormatException("damaged"))
@@ -122,7 +144,6 @@ class WikipediaViewModelTest {
                 advanceUntilIdle()
 
                 assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)
-                assertNull(viewModel.content)
                 viewModel.search("hipo")
                 advanceUntilIdle()
                 assertEquals(emptyList<ArticleTitle>(), viewModel.state.value.results)

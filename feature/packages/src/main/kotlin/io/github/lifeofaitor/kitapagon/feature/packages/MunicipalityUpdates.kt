@@ -84,7 +84,6 @@ class MunicipalityUpdates(
                 when (val listState = withContext(ioDispatcher) { listStateOf(sources.listLoader.load()) }) {
                     is ListState.Ready -> UpdateCheck.Checked(listState.list)
                     is ListState.Unavailable -> UpdateCheck.Failed(listState.problem)
-                    ListState.Loading -> UpdateCheck.NotChecked
                 }
             mutableState.update { it.copy(check = check) }
         }

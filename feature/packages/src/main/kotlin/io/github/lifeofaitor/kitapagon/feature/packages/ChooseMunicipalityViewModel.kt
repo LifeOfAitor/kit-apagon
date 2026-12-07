@@ -45,13 +45,16 @@ enum class ListProblem {
 sealed interface ListState {
     data object Loading : ListState
 
+    /** The list arrived, or it is known why it did not. */
+    sealed interface Settled : ListState
+
     data class Unavailable(
         val problem: ListProblem,
-    ) : ListState
+    ) : Settled
 
     data class Ready(
         val list: MunicipalityList,
-    ) : ListState
+    ) : Settled
 }
 
 /** The municipality the person chose, from its details to its installation. */
@@ -206,7 +209,7 @@ private val Selection.target: DownloadablePackage?
             else -> null
         }
 
-internal fun listStateOf(fetched: MunicipalityListFetch): ListState =
+internal fun listStateOf(fetched: MunicipalityListFetch): ListState.Settled =
     when (fetched) {
         is MunicipalityListFetch.Valid -> {
             ListState.Ready(fetched.list)

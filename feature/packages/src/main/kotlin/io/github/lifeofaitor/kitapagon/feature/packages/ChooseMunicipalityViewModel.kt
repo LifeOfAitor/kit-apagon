@@ -7,6 +7,7 @@ import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadablePackage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListFetch
 import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsFetch
 import io.github.lifeofaitor.kitapagon.core.packageformat.InvalidIndexReason
+import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityEntry
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityMatch
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalitySearch
@@ -33,6 +34,22 @@ fun interface ProvinceDetailsLoader {
         list: MunicipalityList,
         province: ProvinceEntry,
     ): ProvinceDetailsFetch
+}
+
+/** The package of [municipality], once the details of its province arrive; null if they do not or it is not there. */
+internal fun ProvinceDetailsLoader.downloadableOf(
+    list: MunicipalityList,
+    municipality: MunicipalityEntry,
+): DownloadablePackage? {
+    val province = list.provinceOf(municipality) ?: return null
+    val details = (load(list, province) as? ProvinceDetailsFetch.Valid)?.details
+    return details?.packages?.firstOrNull { it.id == municipality.id }?.let {
+        DownloadablePackage.of(
+            list,
+            province,
+            it,
+        )
+    }
 }
 
 enum class ListProblem {
@@ -187,17 +204,9 @@ class ChooseMunicipalityViewModel(
     private fun selectionOf(
         match: MunicipalityMatch,
         list: MunicipalityList,
-    ): Selection {
-        val province = list.provinceOf(match.municipality) ?: return Selection.DetailsUnavailable(match)
-        val fetched = detailsLoader.load(list, province)
-        val details =
-            (fetched as? ProvinceDetailsFetch.Valid)?.details?.packages?.firstOrNull {
-                it.id ==
-                    match.municipality.id
-            }
-        return details?.let { Selection.ReadyToDownload(match, DownloadablePackage.of(list, province, it)) }
+    ): Selection =
+        detailsLoader.downloadableOf(list, match.municipality)?.let { Selection.ReadyToDownload(match, it) }
             ?: Selection.DetailsUnavailable(match)
-    }
 }
 
 /** The package of the selection, once its details have arrived. */

@@ -1,7 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadablePackage
-import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsFetch
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
 import kotlinx.coroutines.CoroutineDispatcher
@@ -120,17 +119,8 @@ class MunicipalityUpdates(
     private fun targetOf(
         list: MunicipalityList,
         id: PackageId,
-    ): DownloadablePackage? {
-        val province = list.municipalities.firstOrNull { it.id == id }?.let(list::provinceOf) ?: return null
-        val details = sources.detailsLoader.load(list, province) as? ProvinceDetailsFetch.Valid
-        return details?.details?.packages?.firstOrNull { it.id == id }?.let {
-            DownloadablePackage.of(
-                list,
-                province,
-                it,
-            )
-        }
-    }
+    ): DownloadablePackage? =
+        list.municipalities.firstOrNull { it.id == id }?.let { sources.detailsLoader.downloadableOf(list, it) }
 
     private fun setUpdate(
         id: PackageId,

@@ -25,7 +25,27 @@ dependencies {
     detektClasspath(libs.detekt.cli)
 }
 
-val kotlinSourcePatterns = listOf("**/src/**/*.kt", "**/*.gradle.kts", "!**/build/**")
+// The checkers receive the list of files instead of globs or folders: given those, ktlint and detekt walked the
+// whole repository, build folders included, and failed now and then with NoSuchFileException while other tasks of
+// the same build were writing there. Gradle skips the excluded folders without entering them.
+val kotlinSourceFiles: FileTree =
+    fileTree(rootDir) {
+        include("**/src/**/*.kt", "**/*.gradle.kts")
+        exclude("**/build/**", "**/.*/**")
+    }
+
+// The providers are built outside the task blocks so that the configuration cache stores the file tree they read
+// and not the whole build script.
+fun relativePathsOf(
+    files: FileTree,
+    root: File,
+): CommandLineArgumentProvider = CommandLineArgumentProvider { files.map { it.relativeTo(root).path } }
+
+fun detektInputOf(
+    files: FileTree,
+    root: File,
+): CommandLineArgumentProvider =
+    CommandLineArgumentProvider { listOf("--input", files.joinToString(",") { it.relativeTo(root).path }) }
 
 val ktlintCheck =
     tasks.register<JavaExec>("ktlintCheck") {
@@ -34,7 +54,7 @@ val ktlintCheck =
         classpath = ktlintClasspath
         mainClass.set("com.pinterest.ktlint.Main")
         jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
-        args(kotlinSourcePatterns)
+        argumentProviders.add(relativePathsOf(kotlinSourceFiles, rootDir))
     }
 
 val ktlintFormat =
@@ -44,7 +64,8 @@ val ktlintFormat =
         classpath = ktlintClasspath
         mainClass.set("com.pinterest.ktlint.Main")
         jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
-        args(listOf("--format") + kotlinSourcePatterns)
+        args("--format")
+        argumentProviders.add(relativePathsOf(kotlinSourceFiles, rootDir))
     }
 
 // detekt runs as a standalone tool instead of a Gradle plugin, so its outdated embedded Kotlin
@@ -56,14 +77,11 @@ val detektCheck =
         classpath = detektClasspath
         mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
         args(
-            "--input",
-            rootDir.absolutePath,
-            "--excludes",
-            "**/build/**,**/.gradle/**",
             "--config",
             file("config/detekt/detekt.yml").absolutePath,
             "--build-upon-default-config",
         )
+        argumentProviders.add(detektInputOf(kotlinSourceFiles, rootDir))
     }
 
 val noEmojiCheck =

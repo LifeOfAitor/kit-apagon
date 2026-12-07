@@ -7,6 +7,7 @@ import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadablePackage
 import io.github.lifeofaitor.kitapagon.core.packagedownload.MunicipalityListFetch
 import io.github.lifeofaitor.kitapagon.core.packagedownload.ProvinceDetailsFetch
 import io.github.lifeofaitor.kitapagon.core.packageformat.InvalidIndexReason
+import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityEntry
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityList
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityMatch
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalitySearch
@@ -35,6 +36,22 @@ fun interface ProvinceDetailsLoader {
     ): ProvinceDetailsFetch
 }
 
+/** The package of [municipality], once the details of its province arrive; null if they do not or it is not there. */
+internal fun ProvinceDetailsLoader.downloadableOf(
+    list: MunicipalityList,
+    municipality: MunicipalityEntry,
+): DownloadablePackage? {
+    val province = list.provinceOf(municipality) ?: return null
+    val details = (load(list, province) as? ProvinceDetailsFetch.Valid)?.details
+    return details?.packages?.firstOrNull { it.id == municipality.id }?.let {
+        DownloadablePackage.of(
+            list,
+            province,
+            it,
+        )
+    }
+}
+
 enum class ListProblem {
     NO_CONNECTION,
     SERVER,
@@ -45,13 +62,16 @@ enum class ListProblem {
 sealed interface ListState {
     data object Loading : ListState
 
+    /** The list arrived, or it is known why it did not. */
+    sealed interface Settled : ListState
+
     data class Unavailable(
         val problem: ListProblem,
-    ) : ListState
+    ) : Settled
 
     data class Ready(
         val list: MunicipalityList,
-    ) : ListState
+    ) : Settled
 }
 
 /** The municipality the person chose, from its details to its installation. */
@@ -184,17 +204,9 @@ class ChooseMunicipalityViewModel(
     private fun selectionOf(
         match: MunicipalityMatch,
         list: MunicipalityList,
-    ): Selection {
-        val province = list.provinceOf(match.municipality) ?: return Selection.DetailsUnavailable(match)
-        val fetched = detailsLoader.load(list, province)
-        val details =
-            (fetched as? ProvinceDetailsFetch.Valid)?.details?.packages?.firstOrNull {
-                it.id ==
-                    match.municipality.id
-            }
-        return details?.let { Selection.ReadyToDownload(match, DownloadablePackage.of(list, province, it)) }
+    ): Selection =
+        detailsLoader.downloadableOf(list, match.municipality)?.let { Selection.ReadyToDownload(match, it) }
             ?: Selection.DetailsUnavailable(match)
-    }
 }
 
 /** The package of the selection, once its details have arrived. */
@@ -206,7 +218,7 @@ private val Selection.target: DownloadablePackage?
             else -> null
         }
 
-internal fun listStateOf(fetched: MunicipalityListFetch): ListState =
+internal fun listStateOf(fetched: MunicipalityListFetch): ListState.Settled =
     when (fetched) {
         is MunicipalityListFetch.Valid -> {
             ListState.Ready(fetched.list)

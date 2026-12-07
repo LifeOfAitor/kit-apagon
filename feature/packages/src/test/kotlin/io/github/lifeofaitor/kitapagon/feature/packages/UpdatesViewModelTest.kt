@@ -65,7 +65,7 @@ class UpdatesViewModelTest {
                     ?.map { it.dataVersion },
             )
             assertEquals(EssentialWikipediaStatus.NotCompared, viewModel.state.value.essentialWikipedia)
-            assertEquals(UpdateCheck.NotChecked, viewModel.municipalityUpdatesState.value.check)
+            assertEquals(UpdateCheck.NotChecked, viewModel.state.value.municipalityUpdates.check)
         }
 
     @Test
@@ -78,7 +78,10 @@ class UpdatesViewModelTest {
             advanceUntilIdle()
 
             val irun = checkNotNull(viewModel.state.value.municipalities).single()
-            assertTrue(viewModel.municipalityUpdatesState.value.hasNewerDataFor(irun))
+            assertTrue(
+                viewModel.state.value.municipalityUpdates
+                    .hasNewerDataFor(irun),
+            )
             assertEquals(EssentialWikipediaStatus.Newer(january), viewModel.state.value.essentialWikipedia)
             assertEquals(emptyList<Any>(), packageDownloads.started)
             assertEquals(emptyList<Any>(), essentialDownloads.started)

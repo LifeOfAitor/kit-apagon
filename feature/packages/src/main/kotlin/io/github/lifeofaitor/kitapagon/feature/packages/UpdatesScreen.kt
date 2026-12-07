@@ -28,7 +28,6 @@ fun UpdatesScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val updates by viewModel.municipalityUpdatesState.collectAsStateWithLifecycle()
     val isNetworkBlocked by networkAccess.isBlocked.collectAsStateWithLifecycle(initialValue = false)
     val actions =
         UpdatesActions(
@@ -36,7 +35,7 @@ fun UpdatesScreen(
             onUpdate = viewModel::update,
             onUpdateEssentialWikipedia = viewModel::updateEssentialWikipedia,
         )
-    UpdatesContent(state, updates, actions, modifier, isNetworkBlocked)
+    UpdatesContent(state, actions, modifier, isNetworkBlocked)
 }
 
 /** Everything the person can do on the screen of updates. */
@@ -49,7 +48,6 @@ internal data class UpdatesActions(
 @Composable
 internal fun UpdatesContent(
     state: UpdatesScreenState,
-    updates: UpdatesState,
     actions: UpdatesActions,
     modifier: Modifier = Modifier,
     isNetworkBlocked: Boolean = false,
@@ -68,12 +66,12 @@ internal fun UpdatesContent(
             }
             item { Text(stringResource(R.string.updates_explanation)) }
             if (isNetworkBlocked) item { NetworkBlockedWarning() }
-            item { UpdatesHeader(updates, state.municipalities.orEmpty(), actions.onCheckForUpdates) }
+            item { UpdatesHeader(state.municipalityUpdates, state.municipalities.orEmpty(), actions.onCheckForUpdates) }
             // Before the first search there is nothing to say about it.
             if (state.essentialWikipedia != EssentialWikipediaStatus.NotCompared) {
                 item { EssentialWikipediaRow(state.essentialWikipedia, actions.onUpdateEssentialWikipedia) }
             }
-            municipalities(state.municipalities, updates, actions.onUpdate)
+            municipalities(state.municipalities, state.municipalityUpdates, actions.onUpdate)
         }
     }
 }

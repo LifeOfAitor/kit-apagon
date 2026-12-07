@@ -45,6 +45,26 @@ data class MeshScreenState(
     val isLocationOff: Boolean = false,
 )
 
+/** What the screen shows, decided once from its state. */
+private sealed interface MeshScreenMode {
+    /** A phone without Bluetooth Low Energy, which cannot use the mesh at all. */
+    data object Unavailable : MeshScreenMode
+
+    data object Off : MeshScreenMode
+
+    data class Chat(
+        val on: MeshStatus.On,
+    ) : MeshScreenMode
+}
+
+private val MeshScreenState.mode: MeshScreenMode
+    get() =
+        when {
+            !bluetooth.isAvailable -> MeshScreenMode.Unavailable
+            status is MeshStatus.On -> MeshScreenMode.Chat(status)
+            else -> MeshScreenMode.Off
+        }
+
 /** What the person can do on the screen. */
 class MeshScreenActions(
     val onNicknameChange: (String) -> Unit,
@@ -72,7 +92,7 @@ fun MeshScreen(
     actions: MeshScreenActions,
     modifier: Modifier = Modifier,
 ) {
-    val isChatOpen = state.bluetooth.isAvailable && state.status is MeshStatus.On
+    val mode = state.mode
     val keyboardCloser = remember { FocusRequester() }
     Surface(modifier = modifier.fillMaxSize()) {
         Column(
@@ -82,9 +102,9 @@ fun MeshScreen(
                     .closesTheKeyboardOnTap(keyboardCloser)
                     .padding(horizontal = Spacing.large),
         ) {
-            if (state.status is MeshStatus.On && isChatOpen) ChatHeader(state, state.status, actions)
-            ScrollingPart(state, actions, isChatOpen, Modifier.weight(1f))
-            if (isChatOpen) {
+            if (mode is MeshScreenMode.Chat) ChatHeader(state, mode.on, actions)
+            ScrollingPart(state, mode, actions, Modifier.weight(1f))
+            if (mode is MeshScreenMode.Chat) {
                 MessageComposer(
                     draft = state.chat.draft,
                     actions = actions.chat,
@@ -171,34 +191,35 @@ private fun Modifier.closesTheKeyboardOnTap(screenFocus: FocusRequester): Modifi
 @Composable
 private fun ScrollingPart(
     state: MeshScreenState,
+    mode: MeshScreenMode,
     actions: MeshScreenActions,
-    isChatOpen: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier =
             modifier
-                .verticalScroll(rememberScrollState(), reverseScrolling = isChatOpen)
+                .verticalScroll(rememberScrollState(), reverseScrolling = mode is MeshScreenMode.Chat)
                 .padding(vertical = Spacing.large),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-    ) { MeshScreenBody(state, actions) }
+    ) { MeshScreenBody(state, mode, actions) }
 }
 
+// The open chat keeps its title and the 112 reminder in the header, which does not scroll.
 @Composable
 private fun MeshScreenBody(
     state: MeshScreenState,
+    mode: MeshScreenMode,
     actions: MeshScreenActions,
 ) {
-    val isChatOpen = state.bluetooth.isAvailable && state.status is MeshStatus.On
-    if (!isChatOpen) {
+    if (mode !is MeshScreenMode.Chat) {
         SectionTitle(stringResource(R.string.mesh_title))
         EmergencyNumberReminder()
     }
     Text(stringResource(R.string.mesh_explanation))
-    when {
-        !state.bluetooth.isAvailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
-        state.status is MeshStatus.On -> MeshChat(state.status, state.chat, isBluetoothOn = state.bluetooth.isOn)
-        else -> MeshOff(state, actions)
+    when (mode) {
+        MeshScreenMode.Unavailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
+        is MeshScreenMode.Chat -> MeshChat(mode.on, state.chat, isBluetoothOn = state.bluetooth.isOn)
+        MeshScreenMode.Off -> MeshOff(state, actions)
     }
 }
 

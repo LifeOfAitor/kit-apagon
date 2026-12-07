@@ -1,8 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
-import io.github.lifeofaitor.kitapagon.core.zim.ZimFormatException
-import java.io.IOException
 
 /**
  * An archive without pictures, like the essential Wikipedia (decision 0022), keeps in place of each picture an empty
@@ -34,10 +32,6 @@ internal object PicturePlaceholders {
 
 /** Whether the archive says it has no pictures. A damaged archive keeps its frames: they do no harm. */
 internal fun ZimArchive.leavesOutPictures(): Boolean =
-    try {
+    readOr(false) {
         PicturePlaceholders.areLeftOut(metadata("Tags"))
-    } catch (expectedForDamagedArchives: ZimFormatException) {
-        false
-    } catch (expectedOnceTheScreenClosedTheFile: IOException) {
-        false
     }

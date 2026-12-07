@@ -113,6 +113,30 @@ class WikipediaViewModelTest {
         }
 
     @Test
+    fun aSearchThatCannotReadTheFileFindsNothingInsteadOfClosingTheApp() =
+        runTest(testDispatcher) {
+            val wikipedia = TestWikipedia()
+            val viewModel = WikipediaViewModel({ wikipedia }, testDispatcher).also { advanceUntilIdle() }
+
+            wikipedia.loseTheFile()
+            viewModel.search("hipo")
+            advanceUntilIdle()
+
+            assertEquals(emptyList<ArticleTitle>(), viewModel.state.value.results)
+        }
+
+    @Test
+    fun saysTheWikipediaIsUnavailableWhenItsStartCannotBeRead() =
+        runTest(testDispatcher) {
+            val wikipedia = TestWikipedia(losesTheFileOnceOpen = true)
+            val viewModel = WikipediaViewModel({ wikipedia }, testDispatcher)
+            advanceUntilIdle()
+
+            assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)
+            assertEquals(1, wikipedia.closings)
+        }
+
+    @Test
     fun saysWhenThereIsNoWikipediaOrItIsDamaged() =
         runTest(testDispatcher) {
             val failures = listOf(IOException("no file"), ZimFormatException("damaged"))

@@ -1,8 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
-import io.github.lifeofaitor.kitapagon.core.zim.ZimFormatException
-import java.io.IOException
 
 /** What the reading view receives for an address. */
 sealed interface WikipediaResponse {
@@ -31,15 +29,11 @@ class WikipediaContent(
 
     fun respond(url: String): WikipediaResponse {
         val path = WikipediaAddresses.pathOf(url) ?: return WikipediaResponse.Refused
-        return try {
+        return readOr(WikipediaResponse.Missing) {
             archive.entry(path)?.let(archive::resolve)?.let { entry ->
                 val (mimeType, charset) = contentTypeOf(entry.mimeType)
                 WikipediaResponse.Found(mimeType, charset, bytesToServe(archive.content(entry), mimeType))
             } ?: WikipediaResponse.Missing
-        } catch (expectedForDamagedEntries: ZimFormatException) {
-            WikipediaResponse.Missing
-        } catch (expectedOnceTheScreenClosedTheFile: IOException) {
-            WikipediaResponse.Missing
         }
     }
 

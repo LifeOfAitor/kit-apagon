@@ -3,7 +3,6 @@ package io.github.lifeofaitor.kitapagon.feature.wikipedia
 import io.github.lifeofaitor.kitapagon.core.documents.EssentialTopic
 import io.github.lifeofaitor.kitapagon.core.documents.EssentialWikipediaList
 import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
-import io.github.lifeofaitor.kitapagon.core.zim.ZimFormatException
 import java.io.IOException
 
 /** Where the screen reads the essential Wikipedia, and the approved list whose topics make its index. */
@@ -23,30 +22,20 @@ internal class OpenWikipedia(
 
 /** Opens [source] and reads its start; null when it cannot be read. */
 internal fun openWikipedia(source: WikipediaSource): OpenWikipedia? {
-    val archive = openedOrNull(source) ?: return null
-    return try {
-        OpenWikipedia(
-            archive,
-            ArchiveState.Ready(
-                generatedOn = archive.metadata(DATE_METADATA),
-                mainPage = archive.mainPage()?.let(::articleTitleOf),
-                index = ArticleIndex.of(archive, topicsOrNone(source)),
-            ),
-        )
-    } catch (expectedForADamagedFile: ZimFormatException) {
-        archive.close()
-        null
-    }
+    val archive = readOr(null) { source.open() } ?: return null
+    val ready = readOr(null) { readyStateOf(archive, source) }
+    if (ready == null) archive.close()
+    return ready?.let { OpenWikipedia(archive, it) }
 }
 
-private fun openedOrNull(source: WikipediaSource): ZimArchive? =
-    try {
-        source.open()
-    } catch (expectedWithoutAFile: IOException) {
-        null
-    } catch (expectedForADamagedFile: ZimFormatException) {
-        null
-    }
+private fun readyStateOf(
+    archive: ZimArchive,
+    source: WikipediaSource,
+) = ArchiveState.Ready(
+    generatedOn = archive.metadata(DATE_METADATA),
+    mainPage = archive.mainPage()?.let(::articleTitleOf),
+    index = ArticleIndex.of(archive, topicsOrNone(source)),
+)
 
 // Without its list, the Wikipedia is still searched by title.
 private fun topicsOrNone(source: WikipediaSource): List<EssentialTopic> =

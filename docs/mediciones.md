@@ -194,3 +194,28 @@ Kit Apagón con Kit Apagón y BitChat para Android siguen sin probar.
   repositorio: la app no registra mensajes.
 - Sin medir todavía: el consumo de batería con la malla encendida y los mensajes largos desde el A51, que la app
   aún limita a 99 bytes.
+
+## 2026-12-07: batería con Mensajes cerca encendido (A51)
+
+Versión de depuración de la rama `feature/malla-nodo`. El A51 no deja leer la corriente real sin root, y su modelo de
+consumo no tiene valores para el Bluetooth, así que Android no calcula mAh para la radio. Se midió lo que sí es real:
+el tiempo de uso de cada recurso, con `dumpsys batterystats`. Para que Android lo registrara con el móvil conectado
+al ordenador, se simuló que no cargaba (`dumpsys battery unplug`, deshecho al terminar con `dumpsys battery reset`).
+Dos tramos con la pantalla apagada y sin ningún móvil cerca:
+
+| | Malla encendida (22 min) | Sin malla (20 min) |
+|---|---|---|
+| Pantalla encendida | 29 s | 2 s |
+| Búsqueda Bluetooth de la app | 38 s en 23 ráfagas (2,9 %) | 0 s |
+| Radio Bluetooth recibiendo | 67 s (5,1 %) | 35 s (2,9 %) |
+| Radio Bluetooth emitiendo | 1,6 s (0,1 %) | 0 s |
+| CPU de la app | 1,95 s | 0,32 s |
+| Bloqueos de suspensión de la app | ninguno | ninguno |
+
+- Con la app cerrada, la malla busca en ráfagas cortas, como prevé la decisión 0020: un 2,9 % del tiempo.
+- La app no impide que el móvil duerma: no mantiene ningún bloqueo de suspensión.
+- La malla añade unos 32 s de recepción y 1,6 s de emisión cada 20 minutos. Con los consumos típicos de un chip
+  Bluetooth de bajo consumo serían menos de 1 mAh por hora, menos del 0,03 % de los 4000 mAh del A51. Es una
+  estimación con valores supuestos, no una medida.
+- Sin medir todavía: el consumo con otro móvil conectado, y el gasto real con el móvil desenchufado varias horas
+  (por ejemplo, una noche con la malla encendida y otra sin ella), que confirmaría la estimación.

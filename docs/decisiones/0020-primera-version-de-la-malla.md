@@ -58,6 +58,10 @@ privados son una mejora para el futuro.
    - en Android 8 a 11, la ubicación, porque Android la exige para buscar por Bluetooth, explicándolo;
    - en Android 10 y 11 no se pide la ubicación "todo el tiempo": la malla solo busca vecinos con la app
      abierta, hasta comprobar en un móvil real si hay otra forma (decisión 0009).
+   - en Android 8 a 11 la búsqueda también necesita la ubicación del móvil activada: si está desactivada, no
+     encuentra a nadie y Android no avisa. La pantalla lo dice, con un botón a los ajustes de ubicación (la app no
+     puede activarla sin los servicios de Google Play), y la búsqueda vuelve a empezar cuando se activa, porque
+     algunas versiones no entregan resultados a una búsqueda empezada sin ella (añadido el 2026-12-07).
 6. **Segundo plano:**
    - un servicio en primer plano de tipo "dispositivo conectado", solo mientras la malla está encendida,
      con una notificación que permite apagarla;

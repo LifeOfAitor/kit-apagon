@@ -64,6 +64,24 @@ class MeshScannerTest {
     }
 
     @Test
+    fun restartingStartsAFreshWindowAtOnce() {
+        scanner.start(balanced)
+
+        advance(7)
+        scanner.restart()
+        advance(2)
+
+        assertEquals(1, activeScans().size)
+    }
+
+    @Test
+    fun restartingDoesNothingWhileStopped() {
+        scanner.restart()
+
+        assertTrue(activeScans().isEmpty())
+    }
+
+    @Test
     fun aPhoneAdvertisingTheServiceIsReportedWithItsIdentifierAndSignal() {
         scanner.start(balanced)
 

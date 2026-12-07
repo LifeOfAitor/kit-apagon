@@ -47,6 +47,11 @@ internal class RadioRhythm(
         profile?.let { advertiser?.start(it.mode) }
     }
 
+    /** Starts the search again at once, if the phone is searching now. */
+    fun restartSearch() {
+        if (isSearching) scanner?.restart()
+    }
+
     fun stop() {
         profile = null
         handler.removeCallbacks(repeatAnnouncement)

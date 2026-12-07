@@ -5,7 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.location.LocationManager
 import android.os.BatteryManager
+import android.os.Build
 import androidx.core.content.ContextCompat
 import io.github.lifeofaitor.kitapagon.core.mesh.RadioConditions
 import io.github.lifeofaitor.kitapagon.feature.mesh.radio.MeshRadio
@@ -18,7 +20,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Runs the radio of the session while the service lives and Bluetooth is on: it starts it when Bluetooth comes
- * on, stops it when Bluetooth goes off, and tells it when the battery, the charger or the open app change.
+ * on, stops it when Bluetooth goes off, tells it when the battery, the charger or the open app change and, up to
+ * Android 11, has it search again when the location comes on.
  */
 internal class RadioSupervisor(
     private val context: Context,
@@ -37,6 +40,7 @@ internal class RadioSupervisor(
                 when (intent.action) {
                     Intent.ACTION_BATTERY_CHANGED -> onBattery(intent)
                     BluetoothAdapter.ACTION_STATE_CHANGED -> onBluetoothChanged()
+                    LocationManager.MODE_CHANGED_ACTION -> onLocationChanged()
                 }
             }
         }
@@ -44,6 +48,12 @@ internal class RadioSupervisor(
     fun start() {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+        if (MeshPermissions.asksForLocation(
+                Build.VERSION.SDK_INT,
+            )
+        ) {
+            filter.addAction(LocationManager.MODE_CHANGED_ACTION)
+        }
         // Exported because only the system sends these protected broadcasts (see rememberBluetoothOn). The
         // battery comes back at once, so the radio starts with the right profile instead of changing it later.
         val battery = ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
@@ -74,6 +84,10 @@ internal class RadioSupervisor(
     // Nothing can be said goodbye to once Bluetooth is going off.
     private fun onBluetoothChanged() {
         if (isBluetoothOn(context)) startRadio() else stopRadio(sayGoodbye = false)
+    }
+
+    private fun onLocationChanged() {
+        if (isLocationOn(context)) session.radio?.restartSearch()
     }
 
     private fun startRadio() {

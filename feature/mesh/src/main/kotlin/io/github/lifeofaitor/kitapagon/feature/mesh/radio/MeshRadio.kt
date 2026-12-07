@@ -79,6 +79,14 @@ internal class MeshRadio(
         }
     }
 
+    /**
+     * Up to Android 11 a search started with the location off finds nothing, and on some versions keeps finding
+     * nothing after the location comes on; a fresh search does not depend on how each version behaves.
+     */
+    fun restartSearch() {
+        handler.post { if (isRunning) rhythm.restartSearch() }
+    }
+
     fun sendPublicMessage(text: String) {
         handler.post { if (isRunning) node.sendPublicMessage(text)?.let(listener::onPublicMessage) }
     }

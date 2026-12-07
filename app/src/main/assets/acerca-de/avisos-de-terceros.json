@@ -22,7 +22,7 @@
   "notices": [
     {
       "group": "org.maplibre.gl",
-      "artifact": "android-sdk",
+      "artifact": "android-sdk-opengl",
       "notice": "Copyright (c) 2021 MapLibre contributors\nCopyright (c) 2018-2021 MapTiler.com\nCopyright (c) 2014-2020 Mapbox"
     },
     {

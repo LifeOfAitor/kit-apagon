@@ -47,7 +47,11 @@ fun MapScreen(
         interaction = interaction,
         actions = MapScreenActions.of(viewModel, onCallPhone, onChooseMunicipality, onOpenMunicipalities),
         modifier = modifier,
-    ) { readyState, selectedPlace -> OfflineMap(readyState, selectedPlace, onPlaceTapped = viewModel::selectPlace) }
+    ) { readyState, selectedPlace ->
+        MapIfThePhoneCanDrawIt(canDrawMap = MapDrawingSupport.isAvailable, onShowList = viewModel::showList) {
+            OfflineMap(readyState, selectedPlace, onPlaceTapped = viewModel::selectPlace)
+        }
+    }
 }
 
 /** Everything the person can do on the map screen. */

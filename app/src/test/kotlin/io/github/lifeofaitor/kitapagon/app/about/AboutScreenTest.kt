@@ -53,9 +53,9 @@ class AboutScreenTest {
         composeRule.onNodeWithText("Licencias de terceros").performScrollTo().performClick()
         waitForText("BSD-2-Clause")
         composeRule.onNode(hasText("BSD-2-Clause") and hasText("3 componentes")).assertIsDisplayed().performClick()
-        waitForText("MapLibre Android")
+        waitForText("MapLibre Android (OpenGL ES)")
 
-        composeRule.onNodeWithText("MapLibre Android").assertIsDisplayed()
+        composeRule.onNodeWithText("MapLibre Android (OpenGL ES)").assertIsDisplayed()
         composeRule.onNodeWithText("Copyright (c) 2021 MapLibre contributors", substring = true).assertIsDisplayed()
         scrollToText("Luben Karavelov").assertIsDisplayed()
         scrollToText("Texto de la licencia").assertIsDisplayed()

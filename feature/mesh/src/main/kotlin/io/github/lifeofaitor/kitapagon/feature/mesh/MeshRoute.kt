@@ -1,10 +1,7 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -25,24 +22,19 @@ fun MeshRoute(session: MeshSession) {
     val context = LocalContext.current
     val status by session.status.collectAsStateWithLifecycle()
     var nickname by rememberNickname()
-    var wasPermissionDenied by rememberSaveable { mutableStateOf(false) }
     val (chat, chatActions) = rememberChat(session)
-    val bluetooth = rememberMeshBluetooth(session) { turnOn(context, session, nickname) }
+    val bluetooth = rememberBluetoothState(session)
     val sdkInt = Build.VERSION.SDK_INT
     val isLocationOff = rememberLocationOffForTheSearch(sdkInt)
-    val askForPermissions =
-        rememberPermissionRequest(sdkInt) { granted ->
-            wasPermissionDenied = !granted
-            if (granted) bluetooth.turnOnTheMesh()
-        }
+    val meshTurnOn = rememberMeshTurnOn(session, sdkInt, bluetooth) { turnOn(context, session, nickname) }
     MeshScreen(
-        state = MeshScreenState(status, nickname, bluetooth.state, wasPermissionDenied, chat, sdkInt, isLocationOff),
+        state = MeshScreenState(status, nickname, bluetooth, meshTurnOn.progress, chat, sdkInt, isLocationOff),
         actions =
             MeshScreenActions(
                 onNicknameChange = { nickname = it },
-                onTurnOn = askForPermissions,
+                onTurnOn = meshTurnOn.turnOn,
                 onTurnOff = { turnOff(context, session) },
-                bluetooth = BluetoothActions(bluetooth.askToTurnOn) { openBluetoothSettings(context) },
+                bluetooth = BluetoothActions(meshTurnOn.askForBluetooth) { openBluetoothSettings(context) },
                 onOpenLocationSettings = { openLocationSettings(context) },
                 chat = chatActions,
             ),
@@ -71,21 +63,6 @@ private fun rememberChat(session: MeshSession): Pair<MeshChatState, MeshChatActi
     return MeshChatState(nearbyPhones, messages, draft) to actions
 }
 
-/** Asks for every permission the mesh uses and answers whether the required ones are granted. */
-@Composable
-private fun rememberPermissionRequest(
-    sdkInt: Int,
-    onAnswer: (requiredGranted: Boolean) -> Unit,
-): () -> Unit {
-    val context = LocalContext.current
-    val requested = (MeshPermissions.required(sdkInt) + MeshPermissions.optional(sdkInt)).toTypedArray()
-    val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-            onAnswer(MeshPermissions.required(sdkInt).all { results[it] == true || isGranted(context, it) })
-        }
-    return { launcher.launch(requested) }
-}
-
 private fun turnOn(
     context: Context,
     session: MeshSession,
@@ -102,8 +79,3 @@ private fun turnOff(
     session.turnOff()
     MeshService.stop(context)
 }
-
-private fun isGranted(
-    context: Context,
-    permission: String,
-): Boolean = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED

@@ -38,7 +38,7 @@ data class MeshScreenState(
     val status: MeshStatus,
     val nickname: String,
     val bluetooth: BluetoothState,
-    val wasPermissionDenied: Boolean,
+    val turnOnProgress: TurnOnProgress,
     val chat: MeshChatState = MeshChatState(),
     val sdkInt: Int = Build.VERSION.SDK_INT,
     /** Up to Android 11 the search finds no phone with the location switched off; only others can find this one. */
@@ -239,10 +239,10 @@ private fun MeshOff(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
-    if (state.wasPermissionDenied) {
+    if (state.turnOnProgress == TurnOnProgress.PERMISSION_DENIED) {
         Text(stringResource(R.string.mesh_permission_denied), color = MaterialTheme.colorScheme.error)
     }
-    BluetoothBeforeTurningOn(state.bluetooth, actions.bluetooth.onOpenSettings)
+    BluetoothBeforeTurningOn(state, actions.bluetooth.onOpenSettings)
     if (state.isLocationOff) LocationOff(R.string.mesh_location_off_before, actions.onOpenLocationSettings)
     Button(
         onClick = actions.onTurnOn,
@@ -270,11 +270,12 @@ private fun Warnings(sdkInt: Int) {
 // switched off again: the app never switches it off itself, because the person may use it for something else.
 @Composable
 private fun BluetoothBeforeTurningOn(
-    bluetooth: BluetoothState,
+    state: MeshScreenState,
     onOpenBluetoothSettings: () -> Unit,
 ) {
+    val bluetooth = state.bluetooth
     when {
-        !bluetooth.isOn && bluetooth.wasTurnOnRefused -> {
+        !bluetooth.isOn && state.turnOnProgress == TurnOnProgress.BLUETOOTH_REFUSED -> {
             Text(stringResource(R.string.mesh_bluetooth_refused), color = MaterialTheme.colorScheme.error)
         }
 

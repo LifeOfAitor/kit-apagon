@@ -35,6 +35,7 @@ private fun readyStateOf(
     generatedOn = archive.metadata(DATE_METADATA),
     mainPage = archive.mainPage()?.let(::articleTitleOf),
     index = ArticleIndex.of(archive, topicsOrNone(source)),
+    content = WikipediaContent(archive),
 )
 
 // Without its list, the Wikipedia is still searched by title.

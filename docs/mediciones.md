@@ -173,6 +173,53 @@ Conclusiones:
 - No se llegó a medir toda la Wikipedia en español (13,3 GB): durante su descarga el propietario decidió quedarse
   solo con la esencial (decisión 0023).
 
+## 2026-12-06: Mensajes cerca entre el A51 y un iPhone con BitChat (decisión 0009)
+
+Primera prueba de la malla entre dos móviles reales: el A51 con la rama `feature/malla-nodo` (versión de
+depuración) y un iPhone del propietario con BitChat de la App Store. No se consiguió un segundo Android, así que
+Kit Apagón con Kit Apagón y BitChat para Android siguen sin probar.
+
+| Prueba | Resultado |
+|---|---|
+| Se encuentran | Sí. Al encender Mensajes cerca, el A51 se conecta al iPhone en menos de un segundo y el iPhone al A51. El A51 muestra «1 móvil cerca: anon6585». |
+| Del A51 al iPhone | Llega. |
+| Del iPhone al A51 | No llegaba: BitChat para iPhone manda los mensajes públicos sin destinatario, y la app solo aceptaba el destinatario de difusión. Corregido el mismo día; después, llega. |
+| Mensaje largo del iPhone (más de 200 letras) | Llega comprimido (124 bytes) y se muestra entero, con la firma válida. |
+| Apodo de 29 bytes en el A51 | El iPhone muestra el apodo y sus mensajes. |
+
+- El A51 negocia con el iPhone paquetes de hasta 517 bytes. Por eso la presentación con el apodo largo, de unos
+  185 bytes, pudo llegar entera: la prueba no demuestra que el iPhone recomponga los trozos que manda el A51.
+- El iPhone cambia su dirección Bluetooth cada pocos minutos; el A51 lo vuelve a encontrar y se conecta solo.
+- Para ver los paquetes se registraron los bytes recibidos en una versión de depuración temporal, que no llegó al
+  repositorio: la app no registra mensajes.
+- Sin medir todavía: el consumo de batería con la malla encendida y los mensajes largos desde el A51, que la app
+  aún limita a 99 bytes.
+
+## 2026-12-07: batería con Mensajes cerca encendido (A51)
+
+Versión de depuración de la rama `feature/malla-nodo`. El A51 no deja leer la corriente real sin root, y su modelo de
+consumo no tiene valores para el Bluetooth, así que Android no calcula mAh para la radio. Se midió lo que sí es real:
+el tiempo de uso de cada recurso, con `dumpsys batterystats`. Para que Android lo registrara con el móvil conectado
+al ordenador, se simuló que no cargaba (`dumpsys battery unplug`, deshecho al terminar con `dumpsys battery reset`).
+Dos tramos con la pantalla apagada y sin ningún móvil cerca:
+
+| | Malla encendida (22 min) | Sin malla (20 min) |
+|---|---|---|
+| Pantalla encendida | 29 s | 2 s |
+| Búsqueda Bluetooth de la app | 38 s en 23 ráfagas (2,9 %) | 0 s |
+| Radio Bluetooth recibiendo | 67 s (5,1 %) | 35 s (2,9 %) |
+| Radio Bluetooth emitiendo | 1,6 s (0,1 %) | 0 s |
+| CPU de la app | 1,95 s | 0,32 s |
+| Bloqueos de suspensión de la app | ninguno | ninguno |
+
+- Con la app cerrada, la malla busca en ráfagas cortas, como prevé la decisión 0020: un 2,9 % del tiempo.
+- La app no impide que el móvil duerma: no mantiene ningún bloqueo de suspensión.
+- La malla añade unos 32 s de recepción y 1,6 s de emisión cada 20 minutos. Con los consumos típicos de un chip
+  Bluetooth de bajo consumo serían menos de 1 mAh por hora, menos del 0,03 % de los 4000 mAh del A51. Es una
+  estimación con valores supuestos, no una medida.
+- Sin medir todavía: el consumo con otro móvil conectado, y el gasto real con el móvil desenchufado varias horas
+  (por ejemplo, una noche con la malla encendida y otra sin ella), que confirmaría la estimación.
+
 ## 2026-12-07: la app en Android 8, en el emulador
 
 Primera prueba de la app en un Android 8 de verdad: el emulador de Android Studio con la imagen «Google APIs» de

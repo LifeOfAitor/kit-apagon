@@ -8,7 +8,10 @@ package io.github.lifeofaitor.kitapagon.core.mesh
 class MeshPacket(
     val header: PacketHeader,
     val sender: PeerId,
-    /** [PeerId.BROADCAST] for everyone, or null when the packet has no recipient, such as an announcement. */
+    /**
+     * [PeerId.BROADCAST] for everyone, or null when the packet has no recipient: an announcement, or a public
+     * message from BitChat for iPhone.
+     */
     val recipient: PeerId?,
     /** The phones a version 2 packet must pass through, chosen by the sender; empty if it floods the mesh. */
     val route: List<PeerId>,
@@ -18,6 +21,10 @@ class MeshPacket(
 ) {
     internal fun withSignature(signature: ByteArray): MeshPacket =
         MeshPacket(header, sender, recipient, route, body, signature.copyOf())
+
+    /** The same packet with another time to live, as a relay sends it on. */
+    internal fun withTimeToLive(timeToLive: Int): MeshPacket =
+        MeshPacket(header.copy(timeToLive = timeToLive), sender, recipient, route, body, signature)
 
     /** The packet as its sender signed it: without signature, with the time to live at 0 and unmarked. */
     internal fun unsigned(): MeshPacket =

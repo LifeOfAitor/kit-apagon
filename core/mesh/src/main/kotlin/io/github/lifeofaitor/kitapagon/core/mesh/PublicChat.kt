@@ -60,8 +60,11 @@ class PublicChat(
         signature = null,
     )
 
+    // BitChat for iPhone sends its public messages without a recipient; this phone writes the broadcast one, which
+    // iPhone also accepts. Both are messages to everyone (seen between real phones on 2026-12-06).
     private fun isPublicMessage(packet: MeshPacket): Boolean =
-        packet.header.type == MessageTypes.MESSAGE && packet.recipient == PeerId.BROADCAST
+        packet.header.type == MessageTypes.MESSAGE &&
+            (packet.recipient == null || packet.recipient == PeerId.BROADCAST)
 
     private fun isFresh(timestampMillis: Long): Boolean =
         clockMillis() - timestampMillis in -MAX_FUTURE_MILLIS..MAX_AGE_MILLIS

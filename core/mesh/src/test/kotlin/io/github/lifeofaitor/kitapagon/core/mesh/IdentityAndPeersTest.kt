@@ -108,10 +108,12 @@ class IdentityAndPeersTest {
         directory.onAnnouncement(aliceChat.announcement())
         val goodbye = aliceChat.leave()
 
-        directory.onLeave(MeshPacket(goodbye.header, goodbye.sender, null, emptyList(), goodbye.body, null))
+        assertFalse(
+            directory.onLeave(MeshPacket(goodbye.header, goodbye.sender, null, emptyList(), goodbye.body, null)),
+        )
         assertNotNull(directory.peer(alice.peerId))
 
-        directory.onLeave(goodbye)
+        assertTrue(directory.onLeave(goodbye))
         assertNull(directory.peer(alice.peerId))
     }
 

@@ -15,7 +15,18 @@
     <string name="mesh_turn_on">Encender</string>
     <string name="mesh_turn_off">Apagar</string>
     <string name="mesh_on">Encendido. Te presentas como «%1$s».</string>
-    <string name="mesh_not_searching_yet">Todavía no busca otros móviles: esa parte llega en la próxima versión de la app.</string>
+    <string name="mesh_nearby_none">Todavía no hay ningún móvil cerca. Mensajes cerca sigue buscando.</string>
+    <plurals name="mesh_nearby">
+        <item quantity="one">%1$d móvil cerca: %2$s</item>
+        <item quantity="other">%1$d móviles cerca: %2$s</item>
+    </plurals>
+    <string name="mesh_messages_title">Mensajes</string>
+    <string name="mesh_messages_none">Todavía no hay mensajes.</string>
+    <string name="mesh_message_you">Tú</string>
+    <string name="mesh_draft_label">Escribe un mensaje</string>
+    <string name="mesh_draft_public">Lo que envíes lo puede leer cualquiera que esté cerca.</string>
+    <string name="mesh_draft_too_long">El mensaje es demasiado largo.</string>
+    <string name="mesh_send">Enviar</string>
     <string name="mesh_permission_denied">Sin ese permiso no se pueden buscar móviles cercanos. Puedes darlo en los ajustes de la app.</string>
     <string name="mesh_bluetooth_off_before">El Bluetooth está desactivado. Al pulsar Encender, el móvil te pedirá activarlo.</string>
     <string name="mesh_bluetooth_refused">Mensajes cerca necesita el Bluetooth activado.</string>
@@ -23,6 +34,9 @@
     <string name="mesh_turn_bluetooth_on">Activar el Bluetooth</string>
     <string name="mesh_bluetooth_can_turn_off">Activaste el Bluetooth para Mensajes cerca. Si no lo usas para nada más, puedes desactivarlo para ahorrar batería.</string>
     <string name="mesh_open_bluetooth_settings">Ajustes de Bluetooth</string>
+    <string name="mesh_location_off_before">La ubicación del móvil está desactivada. En esta versión de Android, buscar móviles por Bluetooth necesita la ubicación activada, aunque Kit Apagón no la usa. Sin ella, este móvil no encuentra a nadie: solo pueden encontrarlo los demás.</string>
+    <string name="mesh_location_off_while_on">La ubicación está desactivada: este móvil no busca a los demás, solo pueden encontrarlo ellos.</string>
+    <string name="mesh_open_location_settings">Ajustes de ubicación</string>
     <string name="mesh_bluetooth_unavailable">Este móvil no tiene Bluetooth de bajo consumo, así que no puede usar Mensajes cerca.</string>
     <string name="mesh_notification_channel">Mensajes cerca</string>
     <string name="mesh_notification_title">Mensajes cerca está encendido</string>

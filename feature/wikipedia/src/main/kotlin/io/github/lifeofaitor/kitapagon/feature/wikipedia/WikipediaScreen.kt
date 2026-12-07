@@ -70,11 +70,10 @@ private fun WikipediaBody(
     onExternalLink: () -> Unit,
 ) {
     val archive = state.archive
-    val content = viewModel.content
     val openArticle = state.openArticle
     when {
-        archive is ArchiveState.Ready && content != null && openArticle != null -> {
-            Article(content, openArticle, onExternalLink, onClose = viewModel::closeArticle)
+        archive is ArchiveState.Ready && openArticle != null -> {
+            Article(archive.content, openArticle, onExternalLink, onClose = viewModel::closeArticle)
         }
 
         archive is ArchiveState.Ready -> {

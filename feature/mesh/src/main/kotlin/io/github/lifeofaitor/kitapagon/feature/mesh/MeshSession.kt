@@ -2,10 +2,13 @@ package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import io.github.lifeofaitor.kitapagon.core.mesh.MeshIdentity
 import io.github.lifeofaitor.kitapagon.core.mesh.PublicMessage
-import io.github.lifeofaitor.kitapagon.feature.mesh.radio.MeshRadio
 import io.github.lifeofaitor.kitapagon.feature.mesh.radio.MeshRadioListener
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.random.Random
@@ -59,11 +62,20 @@ class MeshSession {
         appOpen.value = isOpen
     }
 
-    /** The radio of the service while Bluetooth is on; null while the mesh is off or waits for Bluetooth. */
-    internal var radio: MeshRadio? = null
+    private val outgoing =
+        MutableSharedFlow<String>(
+            extraBufferCapacity = MAX_PENDING_MESSAGES,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
+
+    /**
+     * The messages written on the screen, for the radio of the service. With no radio listening, because the mesh is
+     * off or waits for Bluetooth, they are dropped: nobody could hear them.
+     */
+    internal val messagesToSend: SharedFlow<String> = outgoing.asSharedFlow()
 
     fun sendPublicMessage(text: String) {
-        radio?.sendPublicMessage(text)
+        outgoing.tryEmit(text)
     }
 
     // The radio stops on its own thread, so anything it reports after the mesh was turned off is ignored.
@@ -97,6 +109,9 @@ class MeshSession {
     private companion object {
         // Enough to follow what happens nearby while keeping a modest phone's memory in check.
         const val MAX_MESSAGES = 200
+
+        // Written by hand, so a handful waits at most until the radio takes them.
+        const val MAX_PENDING_MESSAGES = 8
     }
 }
 

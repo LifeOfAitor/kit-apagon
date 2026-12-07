@@ -28,6 +28,7 @@ internal class RadioSupervisor(
     private val session: MeshSession,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var radio: MeshRadio? = null
     private var batteryPercent = FULL_BATTERY
     private var isCharging = false
 
@@ -58,7 +59,8 @@ internal class RadioSupervisor(
         // battery comes back at once, so the radio starts with the right profile instead of changing it later.
         val battery = ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         battery?.let(::readBattery)
-        scope.launch { session.isAppOpen.drop(1).collect { session.radio?.update(conditions()) } }
+        scope.launch { session.isAppOpen.drop(1).collect { radio?.update(conditions()) } }
+        scope.launch { session.messagesToSend.collect { radio?.sendPublicMessage(it) } }
         startRadio()
     }
 
@@ -70,7 +72,7 @@ internal class RadioSupervisor(
 
     private fun onBattery(intent: Intent) {
         readBattery(intent)
-        session.radio?.update(conditions())
+        radio?.update(conditions())
     }
 
     private fun readBattery(intent: Intent) {
@@ -87,19 +89,19 @@ internal class RadioSupervisor(
     }
 
     private fun onLocationChanged() {
-        if (isLocationOn(context)) session.radio?.restartSearch()
+        if (isLocationOn(context)) radio?.restartSearch()
     }
 
     private fun startRadio() {
         val on = session.status.value as? MeshStatus.On
-        if (session.radio == null && on != null && isBluetoothOn(context)) {
-            session.radio = MeshRadio(context, on.identity, session.radioListener).also { it.start(conditions()) }
+        if (radio == null && on != null && isBluetoothOn(context)) {
+            radio = MeshRadio(context, on.identity, session.radioListener).also { it.start(conditions()) }
         }
     }
 
     private fun stopRadio(sayGoodbye: Boolean) {
-        session.radio?.stop(sayGoodbye)
-        session.radio = null
+        radio?.stop(sayGoodbye)
+        radio = null
     }
 
     private fun conditions() =

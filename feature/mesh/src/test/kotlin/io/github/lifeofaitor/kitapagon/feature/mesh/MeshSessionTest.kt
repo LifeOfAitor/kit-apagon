@@ -2,6 +2,10 @@ package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import io.github.lifeofaitor.kitapagon.core.mesh.PeerId
 import io.github.lifeofaitor.kitapagon.core.mesh.PublicMessage
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -117,6 +121,23 @@ class MeshSessionTest {
         assertEquals(emptyList<String>(), session.nearbyPhones.value)
         assertEquals(emptyList<PublicMessage>(), session.publicMessages.value)
     }
+
+    // An unconfined test dispatcher is still marked experimental; it lets the radio listen before anything is sent.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun theMessagesWrittenReachTheRadioOnlyWhileARadioListens() =
+        runTest {
+            val session = MeshSession()
+            session.sendPublicMessage("Nadie lo oye")
+
+            val sent = mutableListOf<String>()
+            backgroundScope.launch(
+                UnconfinedTestDispatcher(testScheduler),
+            ) { session.messagesToSend.collect(sent::add) }
+            session.sendPublicMessage("Hola")
+
+            assertEquals(listOf("Hola"), sent)
+        }
 
     @Test
     fun keepsOnlyTheLastTwoHundredMessages() {

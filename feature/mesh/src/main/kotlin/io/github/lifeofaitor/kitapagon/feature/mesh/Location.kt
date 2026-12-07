@@ -1,11 +1,13 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import android.content.Context
+import android.content.Intent
 import android.location.LocationManager
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.core.location.LocationManagerCompat
+import io.github.lifeofaitor.kitapagon.core.ui.system.openSettings
 
 /**
  * Up to Android 11 a Bluetooth search finds no phone while the location of the phone is switched off, although the
@@ -22,4 +24,5 @@ internal fun rememberLocationOffForTheSearch(sdkInt: Int): Boolean {
 }
 
 /** The app cannot switch the location on: without Google Play services, only the settings can. */
-internal fun openLocationSettings(context: Context) = openSettings(context, Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+internal fun openLocationSettings(context: Context) =
+    openSettings(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))

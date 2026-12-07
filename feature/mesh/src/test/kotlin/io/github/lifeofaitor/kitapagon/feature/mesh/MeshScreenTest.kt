@@ -50,7 +50,7 @@ class MeshScreenTest {
         sdkInt: Int = 34,
         nickname: String = "Vecino 4821",
         bluetooth: BluetoothState = BluetoothState(isAvailable = true, isOn = true),
-    ) = MeshScreenState(MeshStatus.Off, nickname, bluetooth, wasPermissionDenied = false, sdkInt = sdkInt)
+    ) = MeshScreenState(MeshStatus.Off, nickname, bluetooth, TurnOnProgress.IDLE, sdkInt = sdkInt)
 
     private val ana = MeshSession().apply { turnOn("Ana") }.status.value as MeshStatus.On
 
@@ -118,7 +118,7 @@ class MeshScreenTest {
 
     @Test
     fun saysWhenAPermissionWasRefused() {
-        show(off().copy(wasPermissionDenied = true))
+        show(off().copy(turnOnProgress = TurnOnProgress.PERMISSION_DENIED))
 
         composeRule.onNodeWithText("Sin ese permiso", substring = true).performScrollTo().assertIsDisplayed()
     }
@@ -146,7 +146,11 @@ class MeshScreenTest {
 
     @Test
     fun saysBluetoothIsNeededWhenTheRequestWasRefused() {
-        show(off(bluetooth = BluetoothState(isAvailable = true, isOn = false, wasTurnOnRefused = true)))
+        show(
+            off(
+                bluetooth = BluetoothState(isAvailable = true, isOn = false),
+            ).copy(turnOnProgress = TurnOnProgress.BLUETOOTH_REFUSED),
+        )
 
         composeRule.onNodeWithText("necesita el Bluetooth activado", substring = true).performScrollTo()
         composeRule.onNodeWithText("te pedirá activarlo", substring = true).assertDoesNotExist()

@@ -99,13 +99,41 @@ class MapScreenContentTest {
         composeRule.onNodeWithText(FAKE_MAP_TEXT).assertIsDisplayed()
     }
 
+    @Test
+    fun explainsWhyThePhoneCannotDrawTheMapAndOffersTheList() {
+        showContent(readyState(), canDrawMap = false)
+
+        composeRule.onNodeWithText("Este móvil no puede dibujar el mapa", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText(FAKE_MAP_TEXT).assertDoesNotExist()
+        composeRule.onNodeWithText("Ver la lista").performClick()
+        assertEquals(listOf("show list"), requestedActions)
+    }
+
+    @Test
+    fun showsTheDetailsOfAPlaceChosenInTheListEvenWhenThePhoneCannotDrawTheMap() {
+        showContent(readyState(), PlacesInteraction(selectedPlace = PHARMACY), canDrawMap = false)
+
+        composeRule.onNodeWithText("Aroia Larrea").assertIsDisplayed()
+        composeRule.onNodeWithText("Este móvil no puede dibujar el mapa", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun keepsTheListWhenThePhoneCannotDrawTheMap() {
+        showContent(readyState(), PlacesInteraction(viewMode = MapViewMode.LIST), canDrawMap = false)
+
+        composeRule.onNodeWithText("Aroia Larrea").assertIsDisplayed()
+        composeRule.onNodeWithText("Este móvil no puede dibujar el mapa", substring = true).assertDoesNotExist()
+    }
+
     private fun showContent(
         state: MapScreenState,
         interaction: PlacesInteraction = PlacesInteraction(),
+        canDrawMap: Boolean = true,
     ) {
+        val actions = recordingActions()
         composeRule.setContent {
-            MapScreenContent(state = state, interaction = interaction, actions = recordingActions()) { _, _: Place? ->
-                Text(FAKE_MAP_TEXT)
+            MapScreenContent(state = state, interaction = interaction, actions = actions) { _, _: Place? ->
+                MapIfThePhoneCanDrawIt(canDrawMap, actions.onShowList) { Text(FAKE_MAP_TEXT) }
             }
         }
     }

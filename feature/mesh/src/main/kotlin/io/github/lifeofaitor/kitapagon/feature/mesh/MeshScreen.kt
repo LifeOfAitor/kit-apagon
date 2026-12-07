@@ -1,6 +1,7 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,8 @@ data class MeshScreenState(
     val wasPermissionDenied: Boolean,
     val chat: MeshChatState = MeshChatState(),
     val sdkInt: Int = Build.VERSION.SDK_INT,
+    /** Up to Android 11 the search finds no phone with the location switched off; only others can find this one. */
+    val isLocationOff: Boolean = false,
 )
 
 /** What the person can do on the screen. */
@@ -48,6 +51,7 @@ class MeshScreenActions(
     val onTurnOn: () -> Unit,
     val onTurnOff: () -> Unit,
     val bluetooth: BluetoothActions,
+    val onOpenLocationSettings: () -> Unit,
     val chat: MeshChatActions,
 )
 
@@ -78,7 +82,7 @@ fun MeshScreen(
                     .closesTheKeyboardOnTap(keyboardCloser)
                     .padding(horizontal = Spacing.large),
         ) {
-            if (state.status is MeshStatus.On && isChatOpen) ChatHeader(state.status, state.bluetooth.isOn, actions)
+            if (state.status is MeshStatus.On && isChatOpen) ChatHeader(state, state.status, actions)
             ScrollingPart(state, actions, isChatOpen, Modifier.weight(1f))
             if (isChatOpen) {
                 MessageComposer(
@@ -94,13 +98,13 @@ fun MeshScreen(
 
 /**
  * What stays at the top of an open chat, however long it gets: the 112 reminder (decision 0024), the button to
- * turn the mesh off and, if Bluetooth went off, the way to turn it on again, without which nothing is sent. It is
- * kept short, because with the keyboard open a small phone has little room left.
+ * turn the mesh off and what is missing for the mesh to work fully. It is kept short, because with the keyboard
+ * open a small phone has little room left.
  */
 @Composable
 private fun ChatHeader(
+    state: MeshScreenState,
     status: MeshStatus.On,
-    isBluetoothOn: Boolean,
     actions: MeshScreenActions,
 ) {
     Column(
@@ -120,14 +124,38 @@ private fun ChatHeader(
             }
         }
         EmergencyNumberReminder()
-        if (!isBluetoothOn) {
-            Text(stringResource(R.string.mesh_bluetooth_off_while_on), color = MaterialTheme.colorScheme.error)
-            Button(
-                onClick = actions.bluetooth.onTurnOn,
-                modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-            ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
-        }
+        SwitchedOffWhileOn(state, actions)
     }
+}
+
+// Without Bluetooth nothing is sent, so it is asked for again; without the location, up to Android 11, this phone
+// still receives from the phones that find it, so only the settings are offered.
+@Composable
+private fun SwitchedOffWhileOn(
+    state: MeshScreenState,
+    actions: MeshScreenActions,
+) {
+    if (!state.bluetooth.isOn) {
+        Text(stringResource(R.string.mesh_bluetooth_off_while_on), color = MaterialTheme.colorScheme.error)
+        Button(
+            onClick = actions.bluetooth.onTurnOn,
+            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+        ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
+    } else if (state.isLocationOff) {
+        LocationOff(R.string.mesh_location_off_while_on, actions.onOpenLocationSettings)
+    }
+}
+
+@Composable
+private fun LocationOff(
+    @StringRes explanation: Int,
+    onOpenLocationSettings: () -> Unit,
+) {
+    Text(stringResource(explanation), color = MaterialTheme.colorScheme.error)
+    Button(
+        onClick = onOpenLocationSettings,
+        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+    ) { Text(stringResource(R.string.mesh_open_location_settings)) }
 }
 
 // A tap outside the message being written closes the keyboard, as in any chat. Buttons, the text field and
@@ -194,6 +222,7 @@ private fun MeshOff(
         Text(stringResource(R.string.mesh_permission_denied), color = MaterialTheme.colorScheme.error)
     }
     BluetoothBeforeTurningOn(state.bluetooth, actions.bluetooth.onOpenSettings)
+    if (state.isLocationOff) LocationOff(R.string.mesh_location_off_before, actions.onOpenLocationSettings)
     Button(
         onClick = actions.onTurnOn,
         enabled = isNicknameValid,

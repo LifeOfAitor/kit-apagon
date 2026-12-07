@@ -39,6 +39,7 @@ class MeshScreenTest {
                         onTurnOn = { events += "on" },
                         onTurnOff = { events += "off" },
                         bluetooth = BluetoothActions({ events += "bluetooth" }) { events += "settings" },
+                        onOpenLocationSettings = { events += "location settings" },
                         chat = MeshChatActions({ events += "draft:$it" }) { events += "send" },
                     ),
             )
@@ -178,6 +179,35 @@ class MeshScreenTest {
         composeRule.onNodeWithText("Activar el Bluetooth").assertIsDisplayed().performClick()
 
         assertEquals(listOf("bluetooth"), events)
+    }
+
+    @Test
+    fun withTheLocationOffItSaysThisPhoneWillNotFindAnyoneAndOpensTheLocationSettings() {
+        show(off(sdkInt = 30).copy(isLocationOff = true))
+
+        composeRule.onNodeWithText("La ubicación del móvil está desactivada", substring = true).performScrollTo()
+        composeRule.onNodeWithText("solo pueden encontrarlo los demás", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Ajustes de ubicación").performScrollTo().performClick()
+
+        assertEquals(listOf("location settings"), events)
+    }
+
+    @Test
+    fun withTheLocationOnItSaysNothingAboutIt() {
+        show(off(sdkInt = 30))
+
+        composeRule.onNodeWithText("permiso de ubicación", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Ajustes de ubicación").assertDoesNotExist()
+    }
+
+    @Test
+    fun whileOnWithTheLocationOffTheHeaderSaysOnlyOthersCanFindThisPhone() {
+        show(on().copy(isLocationOff = true))
+
+        composeRule.onNodeWithText("solo pueden encontrarlo ellos", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Ajustes de ubicación").assertIsDisplayed().performClick()
+
+        assertEquals(listOf("location settings"), events)
     }
 
     @Test

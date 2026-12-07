@@ -29,19 +29,21 @@ fun MeshRoute(session: MeshSession) {
     val (chat, chatActions) = rememberChat(session)
     val bluetooth = rememberMeshBluetooth(session) { turnOn(context, session, nickname) }
     val sdkInt = Build.VERSION.SDK_INT
+    val isLocationOff = rememberLocationOffForTheSearch(sdkInt)
     val askForPermissions =
         rememberPermissionRequest(sdkInt) { granted ->
             wasPermissionDenied = !granted
             if (granted) bluetooth.turnOnTheMesh()
         }
     MeshScreen(
-        state = MeshScreenState(status, nickname, bluetooth.state, wasPermissionDenied, chat, sdkInt),
+        state = MeshScreenState(status, nickname, bluetooth.state, wasPermissionDenied, chat, sdkInt, isLocationOff),
         actions =
             MeshScreenActions(
                 onNicknameChange = { nickname = it },
                 onTurnOn = askForPermissions,
                 onTurnOff = { turnOff(context, session) },
                 bluetooth = BluetoothActions(bluetooth.askToTurnOn) { openBluetoothSettings(context) },
+                onOpenLocationSettings = { openLocationSettings(context) },
                 chat = chatActions,
             ),
     )

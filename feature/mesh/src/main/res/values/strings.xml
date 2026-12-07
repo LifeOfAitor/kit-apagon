@@ -34,6 +34,9 @@
     <string name="mesh_turn_bluetooth_on">Activar el Bluetooth</string>
     <string name="mesh_bluetooth_can_turn_off">Activaste el Bluetooth para Mensajes cerca. Si no lo usas para nada más, puedes desactivarlo para ahorrar batería.</string>
     <string name="mesh_open_bluetooth_settings">Ajustes de Bluetooth</string>
+    <string name="mesh_location_off_before">La ubicación del móvil está desactivada. En esta versión de Android, buscar móviles por Bluetooth necesita la ubicación activada, aunque Kit Apagón no la usa. Sin ella, este móvil no encuentra a nadie: solo pueden encontrarlo los demás.</string>
+    <string name="mesh_location_off_while_on">La ubicación está desactivada: este móvil no busca a los demás, solo pueden encontrarlo ellos.</string>
+    <string name="mesh_open_location_settings">Ajustes de ubicación</string>
     <string name="mesh_bluetooth_unavailable">Este móvil no tiene Bluetooth de bajo consumo, así que no puede usar Mensajes cerca.</string>
     <string name="mesh_notification_channel">Mensajes cerca</string>
     <string name="mesh_notification_title">Mensajes cerca está encendido</string>

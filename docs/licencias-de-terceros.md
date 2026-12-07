@@ -16,7 +16,7 @@ una licencia permitida y genera la lista completa que muestra la app en Acerca d
 | AndroidX Core KTX | 1.19.1 | Apache-2.0 | Utilidades de Android |
 | AndroidX Lifecycle (Runtime Compose, ViewModel Compose y ViewModel Navigation 3) | 2.11.1 | Apache-2.0 | Ciclo de vida y estado de las pantallas |
 | AndroidX Navigation 3 (runtime y ui) | 1.2.1 | Apache-2.0 | Navegación entre pantallas |
-| MapLibre Native para Android | 13.7.1 | BSD-2-Clause | Dibujo del mapa |
+| MapLibre Native para Android, variante OpenGL ES (`android-sdk-opengl`) | 13.7.1 | BSD-2-Clause | Dibujo del mapa |
 | MapLibre Java (geojson y turf), incluida por MapLibre | 6.0.1 | MIT | Geometrías del mapa. Sus metadatos publicados dicen Apache-2.0, pero el archivo LICENSE de su repositorio es MIT (comprobado el 2026-11-29) |
 | MapLibre Gestures, incluida por MapLibre | 0.0.4 | BSD-2-Clause | Gestos sobre el mapa |
 | OkHttp | 5.5.1 | Apache-2.0 | Descargar la lista de municipios y los paquetes (`core:package-download`, decisión 0017). Sustituye a la 4.12.0 que pide MapLibre, que solo usa clases y métodos que siguen igual en la 5.5.1 (comprobado el 2026-11-28); la app tiene la red desactivada para el mapa |

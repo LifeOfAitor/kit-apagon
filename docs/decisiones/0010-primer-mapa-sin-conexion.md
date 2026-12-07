@@ -20,8 +20,9 @@ concretar cómo se integra el mapa en la app. Ver `docs/investigacion/07-mapa-si
 
 ## Decisión
 
-1. **MapLibre Native para Android 13.7.1**, variante OpenGL ES (`android-sdk`), que es la más
-   compatible con móviles antiguos. Se pasará a la 13.8.x cuando lleve al menos dos semanas publicada.
+1. **MapLibre Native para Android 13.7.1**, variante OpenGL ES (`android-sdk-opengl`), que es la más
+   compatible con móviles antiguos. Corregido el 2026-12-07: desde la versión 12, `android-sdk` es la variante
+   Vulkan, y en el emulador de Android 8, sin Vulkan, la app se cerraba al abrir el mapa. Se pasará a la 13.8.x cuando lleve al menos dos semanas publicada.
    Regla general a partir de ahora: al añadir o actualizar una librería que llega al usuario, se elige
    la última versión estable con al menos dos semanas desde su publicación.
 2. **Permisos:** se eliminan del manifiesto final los permisos de ubicación que añade MapLibre. Se

@@ -4,16 +4,13 @@ import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.ActivityNotFoundException
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -23,10 +20,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** What the mesh screen knows about Bluetooth. */
@@ -89,42 +82,9 @@ internal fun isBluetoothOn(context: Context): Boolean =
 private fun hasBluetoothLowEnergy(context: Context): Boolean =
     context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)
 
-/**
- * Whether Bluetooth is on, kept up to date while the screen is shown: it listens to the system and checks again
- * when the screen comes back, because the person may switch it from the quick settings at any moment.
- */
 @Composable
-private fun rememberBluetoothOn(): State<Boolean> {
-    val context = LocalContext.current
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val isOn = remember { mutableStateOf(isBluetoothOn(context)) }
-    DisposableEffect(context, lifecycle) {
-        val receiver =
-            object : BroadcastReceiver() {
-                override fun onReceive(
-                    receiverContext: Context,
-                    intent: Intent,
-                ) {
-                    isOn.value = isBluetoothOn(context)
-                }
-            }
-        val filter = IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
-        // Exported because only the system can send this protected broadcast, and before Android 13 a receiver
-        // that is not exported requires a permission the sending system process may not hold. The receiver reads
-        // the adapter again instead of trusting the broadcast, so a forged one could change nothing.
-        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
-        val observer =
-            LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) isOn.value = isBluetoothOn(context)
-            }
-        lifecycle.addObserver(observer)
-        onDispose {
-            context.unregisterReceiver(receiver)
-            lifecycle.removeObserver(observer)
-        }
-    }
-    return isOn
-}
+private fun rememberBluetoothOn(): State<Boolean> =
+    rememberSystemSwitch(BluetoothAdapter.ACTION_STATE_CHANGED, ::isBluetoothOn)
 
 /**
  * Asks the system to turn Bluetooth on with its own dialog: since Android 13 an app cannot switch it by itself.
@@ -147,12 +107,4 @@ private fun rememberBluetoothTurnOnRequest(onAnswer: (isOn: Boolean) -> Unit): (
 }
 
 /** Opens the Bluetooth settings, or the general ones on a phone that does not have a separate screen for it. */
-internal fun openBluetoothSettings(context: Context) {
-    try {
-        context.startActivity(settingsIntent(Settings.ACTION_BLUETOOTH_SETTINGS))
-    } catch (_: ActivityNotFoundException) {
-        context.startActivity(settingsIntent(Settings.ACTION_SETTINGS))
-    }
-}
-
-private fun settingsIntent(action: String): Intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+internal fun openBluetoothSettings(context: Context) = openSettings(context, Settings.ACTION_BLUETOOTH_SETTINGS)

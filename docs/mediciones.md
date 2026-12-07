@@ -213,3 +213,26 @@ pasadas de cada una: vista inicial y tras cinco dobles toques sobre el centro.
 - El mapa se dibuja bien con OpenGL ES, también al moverlo y al acercarlo.
 - OpenGL ES usa entre 25 y 38 MB menos de memoria que Vulkan en el mismo móvil. El riesgo de memoria del mapa baja,
   pero no desaparece: pasa de 200 MB en una pantalla de 1080 x 2400.
+
+### Más pruebas del mapa con OpenGL ES
+
+| Prueba | Dónde | Resultado |
+|---|---|---|
+| Salir a la pantalla de inicio del móvil y volver | A51 | El mapa se vuelve a dibujar |
+| Cambiar entre «Mapa» y «Lista» cinco veces | A51 | Bien |
+| Salir del mapa y volver a entrar 90 veces | A51 | Sin cierres. La memoria sube de 275 a unos 320 MB en las 30 primeras entradas (versión de depuración) y ahí se queda: no es una fuga |
+| Aviso de memoria crítica del sistema y mover el mapa | A51 | Bien |
+| El sistema cierra la app en segundo plano y se vuelve a ella | A51 | Vuelve al mapa y lo dibuja |
+| Girar la pantalla con el mapa abierto | Emulador de Android 8 | Bien |
+| Versión de publicación (R8): guía, Wikipedia, mapa, lista, Actualizaciones, «Acerca de» y Mensajes cerca | Emulador de Android 8 | Bien |
+| Móvil con OpenGL ES 2.0 y sin la 3.0 | Emulador de Android 8 con `-feature -GLESDynamicVersion` | Antes, el mapa salía en blanco, sin lugares y sin explicación. Ahora la app avisa y ofrece la lista; los datos de cada lugar se ven igual |
+
+- **OpenGL ES 3.0:** MapLibre dibuja con sombreadores `#version 300 es` y pide una configuración gráfica con
+  OpenGL ES 3.0. Android solo garantiza la 2.0, y algunos móviles muy baratos se quedan ahí (por ejemplo, los
+  de chip gráfico Mali-400). En ellos MapLibre no se cierra, pero deja el mapa en blanco. La app pregunta al
+  móvil antes de dibujarlo.
+- **Sin probar:** la versión de 32 bits (armeabi-v7a). Ni el A51 con crDroid ni el emulador de este Mac pueden
+  ejecutar aplicaciones de 32 bits. Hace falta un móvil prestado, por ejemplo uno con Android Go. Tampoco se ha
+  probado un móvil real sin OpenGL ES 3.0: solo el emulador limitado a la 2.0.
+- MapLibre avisa en el registro de que le faltan caracteres de alfabetos no latinos para algunos nombres. Es lo
+  previsto en la decisión 0010: solo se incluyen las letras latinas.

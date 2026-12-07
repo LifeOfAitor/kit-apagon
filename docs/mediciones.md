@@ -172,3 +172,29 @@ Conclusiones:
   descompresor zstd y lo añadido desde entonces.
 - No se llegó a medir toda la Wikipedia en español (13,3 GB): durante su descarga el propietario decidió quedarse
   solo con la esencial (decisión 0023).
+
+## 2026-12-07: la app en Android 8, en el emulador
+
+Primera prueba de la app en un Android 8 de verdad: el emulador de Android Studio con la imagen «Google APIs» de
+Android 8.0 (API 26, arm64), 2 GB de RAM, 2 núcleos y pantalla de 720 × 1280 a 320 dpi (360 × 640 dp). Es un
+Android 8 real, así que detecta lo que Robolectric no ve: los tests de Robolectric usan el Java del ordenador. No
+vale para la velocidad, porque el procesador es el del Mac, ni para la malla, porque no tiene Bluetooth.
+
+| Pantalla | Resultado |
+|---|---|
+| Portada, guía (temas, un tema y sus fuentes) | Bien |
+| Wikipedia: temas, búsqueda con el teclado abierto y un artículo | Bien, con el visor web de Android 8 (Chrome 58, de 2017); los marcos vacíos de las imágenes se ocultan |
+| Elegir y descargar un municipio (Albarracín, 5,1 MB) | Bien |
+| Mapa | **La app se cerraba al abrirlo.** Corregido el mismo día; después, bien, con sus lugares y su lista |
+| Actualizaciones y «Acerca de» | Bien |
+| Mensajes cerca | Dice que el móvil no tiene Bluetooth de bajo consumo, como debe |
+
+- **El fallo del mapa:** desde la versión 12 de MapLibre, el paquete `android-sdk` dibuja con Vulkan, y el emulador
+  de Android 8 no lo tiene: «No Vulkan compatible GPU found». Muchos móviles baratos y antiguos tampoco lo tienen,
+  o lo tienen con fallos. La decisión 0010 pedía la variante OpenGL ES, que ahora se publica como
+  `android-sdk-opengl`; la app pasa a usarla, y un test comprueba que no vuelve la de Vulkan. En el A51, que sí
+  tiene Vulkan, no se había notado.
+- La variante OpenGL ES ocupa menos: su librería nativa pesa 10,5 MB en arm64 y 7,7 MB en armeabi-v7a, frente a
+  12,4 y 9,2 MB de la de Vulkan (sin comprimir). El APK de publicación para arm64 queda en 17,9 MB.
+- Con el mapa de Albarracín abierto, la app ocupa 101 MB de memoria (PSS total).
+- Detalle menor: al borrar una búsqueda en la Wikipedia, la lista de temas reaparece a media altura en vez de arriba.

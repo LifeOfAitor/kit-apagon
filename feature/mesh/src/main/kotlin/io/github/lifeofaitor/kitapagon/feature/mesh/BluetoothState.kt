@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.feature.mesh
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lifeofaitor.kitapagon.core.ui.system.openSettings
 
 /** What the mesh screen knows about Bluetooth. */
 data class BluetoothState(
@@ -47,4 +49,4 @@ private fun rememberBluetoothOn(): State<Boolean> =
     rememberSystemSwitch(BluetoothAdapter.ACTION_STATE_CHANGED, ::isBluetoothOn)
 
 /** Opens the Bluetooth settings, or the general ones on a phone that does not have a separate screen for it. */
-internal fun openBluetoothSettings(context: Context) = openSettings(context, Settings.ACTION_BLUETOOTH_SETTINGS)
+internal fun openBluetoothSettings(context: Context) = openSettings(context, Intent(Settings.ACTION_BLUETOOTH_SETTINGS))

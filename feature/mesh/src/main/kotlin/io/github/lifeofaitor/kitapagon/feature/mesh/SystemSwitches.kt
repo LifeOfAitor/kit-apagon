@@ -1,11 +1,9 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
-import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -56,17 +54,3 @@ internal fun rememberSystemSwitch(
     }
     return state
 }
-
-/** Opens a screen of the settings, or the general one on a phone that does not have that screen. */
-internal fun openSettings(
-    context: Context,
-    action: String,
-) {
-    try {
-        context.startActivity(settingsIntent(action))
-    } catch (_: ActivityNotFoundException) {
-        context.startActivity(settingsIntent(Settings.ACTION_SETTINGS))
-    }
-}
-
-private fun settingsIntent(action: String): Intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

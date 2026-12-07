@@ -20,8 +20,12 @@ concretar cómo se integra el mapa en la app. Ver `docs/investigacion/07-mapa-si
 
 ## Decisión
 
-1. **MapLibre Native para Android 13.7.1**, variante OpenGL ES (`android-sdk`), que es la más
-   compatible con móviles antiguos. Se pasará a la 13.8.x cuando lleve al menos dos semanas publicada.
+1. **MapLibre Native para Android 13.7.1**, variante OpenGL ES (`android-sdk-opengl`), que es la más
+   compatible con móviles antiguos. Corregido el 2026-12-07: desde la versión 12, `android-sdk` es la variante
+   Vulkan, y en el emulador de Android 8, sin Vulkan, la app se cerraba al abrir el mapa. La variante OpenGL ES
+   necesita OpenGL ES 3.0, pero Android solo garantiza la 2.0: sin la 3.0, MapLibre deja el mapa en blanco sin
+   avisar. La app lo comprueba antes de dibujarlo y, si falta, lo explica y ofrece la lista de lugares.
+   Se pasará a la 13.8.x cuando lleve al menos dos semanas publicada.
    Regla general a partir de ahora: al añadir o actualizar una librería que llega al usuario, se elige
    la última versión estable con al menos dos semanas desde su publicación.
 2. **Permisos:** se eliminan del manifiesto final los permisos de ubicación que añade MapLibre. Se
@@ -52,4 +56,6 @@ concretar cómo se integra el mapa en la app. Ver `docs/investigacion/07-mapa-si
 - Se registran en `docs/licencias-de-terceros.md`: MapLibre (BSD-2), sus dependencias, el estilo de
   Protomaps (BSD-3), las fuentes Noto Sans (OFL-1.1) y los iconos (MIT).
 - Nombres en alfabetos distintos del latino no se mostrarán en el mapa.
+- Los móviles sin OpenGL ES 3.0, algunos muy baratos con chips gráficos antiguos como el Mali-400, no ven el
+  mapa: solo la lista de lugares, con sus datos.
 - Navigation 3 es más nueva y tiene menos ejemplos publicados que Navigation Compose.

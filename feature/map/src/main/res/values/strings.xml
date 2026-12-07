@@ -9,6 +9,8 @@
     <string name="map_attribution">© OpenStreetMap (ODbL) · Protomaps</string>
     <string name="map_view_map">Mapa</string>
     <string name="map_view_list">Lista</string>
+    <string name="map_cannot_draw">Este móvil no puede dibujar el mapa porque su chip gráfico es demasiado antiguo. Los lugares del municipio están en la lista.</string>
+    <string name="map_show_list">Ver la lista</string>
     <string name="map_places_damaged">Los lugares de este mapa están dañados y no se pueden mostrar. El mapa sigue funcionando.</string>
 
     <string name="place_pharmacy">Farmacia</string>

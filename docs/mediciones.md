@@ -172,3 +172,67 @@ Conclusiones:
   descompresor zstd y lo añadido desde entonces.
 - No se llegó a medir toda la Wikipedia en español (13,3 GB): durante su descarga el propietario decidió quedarse
   solo con la esencial (decisión 0023).
+
+## 2026-12-07: la app en Android 8, en el emulador
+
+Primera prueba de la app en un Android 8 de verdad: el emulador de Android Studio con la imagen «Google APIs» de
+Android 8.0 (API 26, arm64), 2 GB de RAM, 2 núcleos y pantalla de 720 × 1280 a 320 dpi (360 × 640 dp). Es un
+Android 8 real, así que detecta lo que Robolectric no ve: los tests de Robolectric usan el Java del ordenador. No
+vale para la velocidad, porque el procesador es el del Mac, ni para la malla, porque no tiene Bluetooth.
+
+| Pantalla | Resultado |
+|---|---|
+| Portada, guía (temas, un tema y sus fuentes) | Bien |
+| Wikipedia: temas, búsqueda con el teclado abierto y un artículo | Bien, con el visor web de Android 8 (Chrome 58, de 2017); los marcos vacíos de las imágenes se ocultan |
+| Elegir y descargar un municipio (Albarracín, 5,1 MB) | Bien |
+| Mapa | **La app se cerraba al abrirlo.** Corregido el mismo día; después, bien, con sus lugares y su lista |
+| Actualizaciones y «Acerca de» | Bien |
+| Mensajes cerca | Dice que el móvil no tiene Bluetooth de bajo consumo, como debe |
+
+- **El fallo del mapa:** desde la versión 12 de MapLibre, el paquete `android-sdk` dibuja con Vulkan, y el emulador
+  de Android 8 no lo tiene: «No Vulkan compatible GPU found». Muchos móviles baratos y antiguos tampoco lo tienen,
+  o lo tienen con fallos. La decisión 0010 pedía la variante OpenGL ES, que ahora se publica como
+  `android-sdk-opengl`; la app pasa a usarla, y un test comprueba que no vuelve la de Vulkan. En el A51, que sí
+  tiene Vulkan, no se había notado.
+- La variante OpenGL ES ocupa menos: su librería nativa pesa 10,5 MB en arm64 y 7,7 MB en armeabi-v7a, frente a
+  12,4 y 9,2 MB de la de Vulkan (sin comprimir). El APK de publicación para arm64 queda en 17,9 MB.
+- Con el mapa de Albarracín abierto, la app ocupa 101 MB de memoria (PSS total).
+- Detalle menor: al borrar una búsqueda en la Wikipedia, la lista de temas reaparece a media altura en vez de arriba.
+
+### El mapa con OpenGL ES en el A51
+
+El mismo día, en el Galaxy A51, versión de publicación de las dos variantes con el mismo municipio descargado. Tres
+pasadas de cada una: vista inicial y tras cinco dobles toques sobre el centro.
+
+| Medida | Vulkan (`main`) | OpenGL ES |
+|---|---|---|
+| Memoria, vista inicial | 243-244 MB (PSS), 138 MB gráficos, 69-72 MB nativa | 206 MB (PSS), 122-126 MB gráficos, 47-52 MB nativa |
+| Memoria, a nivel de calle | 243-245 MB (PSS), 137 MB gráficos, 70-72 MB nativa | 217-218 MB (PSS), 120-121 MB gráficos, 63-64 MB nativa |
+| Tamaño del APK, arm64-v8a | 19,7 MB | 17,9 MB |
+
+- El mapa se dibuja bien con OpenGL ES, también al moverlo y al acercarlo.
+- OpenGL ES usa entre 25 y 38 MB menos de memoria que Vulkan en el mismo móvil. El riesgo de memoria del mapa baja,
+  pero no desaparece: pasa de 200 MB en una pantalla de 1080 x 2400.
+
+### Más pruebas del mapa con OpenGL ES
+
+| Prueba | Dónde | Resultado |
+|---|---|---|
+| Salir a la pantalla de inicio del móvil y volver | A51 | El mapa se vuelve a dibujar |
+| Cambiar entre «Mapa» y «Lista» cinco veces | A51 | Bien |
+| Salir del mapa y volver a entrar 90 veces | A51 | Sin cierres. La memoria sube de 275 a unos 320 MB en las 30 primeras entradas (versión de depuración) y ahí se queda: no es una fuga |
+| Aviso de memoria crítica del sistema y mover el mapa | A51 | Bien |
+| El sistema cierra la app en segundo plano y se vuelve a ella | A51 | Vuelve al mapa y lo dibuja |
+| Girar la pantalla con el mapa abierto | Emulador de Android 8 | Bien |
+| Versión de publicación (R8): guía, Wikipedia, mapa, lista, Actualizaciones, «Acerca de» y Mensajes cerca | Emulador de Android 8 | Bien |
+| Móvil con OpenGL ES 2.0 y sin la 3.0 | Emulador de Android 8 con `-feature -GLESDynamicVersion` | Antes, el mapa salía en blanco, sin lugares y sin explicación. Ahora la app avisa y ofrece la lista; los datos de cada lugar se ven igual |
+
+- **OpenGL ES 3.0:** MapLibre dibuja con sombreadores `#version 300 es` y pide una configuración gráfica con
+  OpenGL ES 3.0. Android solo garantiza la 2.0, y algunos móviles muy baratos se quedan ahí (por ejemplo, los
+  de chip gráfico Mali-400). En ellos MapLibre no se cierra, pero deja el mapa en blanco. La app pregunta al
+  móvil antes de dibujarlo.
+- **Sin probar:** la versión de 32 bits (armeabi-v7a). Ni el A51 con crDroid ni el emulador de este Mac pueden
+  ejecutar aplicaciones de 32 bits. Hace falta un móvil prestado, por ejemplo uno con Android Go. Tampoco se ha
+  probado un móvil real sin OpenGL ES 3.0: solo el emulador limitado a la 2.0.
+- MapLibre avisa en el registro de que le faltan caracteres de alfabetos no latinos para algunos nombres. Es lo
+  previsto en la decisión 0010: solo se incluyen las letras latinas.

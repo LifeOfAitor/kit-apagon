@@ -15,7 +15,7 @@ class Fragment private constructor(
     private val data: ByteArray,
 ) {
     /** The identifier as text, to tell the pieces of one packet from those of another. */
-    val identifierText: String get() = identifier.toHex()
+    val identifierText: String get() = identifier.toHexString()
 
     val size: Int get() = data.size
 

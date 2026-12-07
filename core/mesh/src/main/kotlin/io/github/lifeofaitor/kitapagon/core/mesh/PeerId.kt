@@ -15,7 +15,7 @@ class PeerId private constructor(
 
     override fun hashCode(): Int = bytes.contentHashCode()
 
-    override fun toString(): String = bytes.toHex()
+    override fun toString(): String = bytes.toHexString()
 
     companion object {
         const val SIZE_IN_BYTES = 8

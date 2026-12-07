@@ -34,7 +34,7 @@ class DuplicateFilter(
         /** The same text for every copy of a packet, whichever relay it came through. */
         internal fun keyOf(packet: MeshPacket): String {
             val digest = MessageDigest.getInstance("SHA-256").digest(packet.body.wireBytes)
-            val digestPrefix = digest.copyOf(DIGEST_PREFIX_BYTES).toHex()
+            val digestPrefix = digest.copyOf(DIGEST_PREFIX_BYTES).toHexString()
             return "${packet.sender}-${packet.header.timestampMillis}-${packet.header.type}-$digestPrefix"
         }
     }

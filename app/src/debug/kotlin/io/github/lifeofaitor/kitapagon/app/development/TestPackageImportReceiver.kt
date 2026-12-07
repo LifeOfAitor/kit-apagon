@@ -62,5 +62,4 @@ private fun removeMaps(packageDirectory: File) {
         .forEach(File::delete)
 }
 
-private fun sha256Of(file: File): String =
-    MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+private fun sha256Of(file: File): String = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).toHexString()

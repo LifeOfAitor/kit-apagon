@@ -198,3 +198,18 @@ vale para la velocidad, porque el procesador es el del Mac, ni para la malla, po
   12,4 y 9,2 MB de la de Vulkan (sin comprimir). El APK de publicación para arm64 queda en 17,9 MB.
 - Con el mapa de Albarracín abierto, la app ocupa 101 MB de memoria (PSS total).
 - Detalle menor: al borrar una búsqueda en la Wikipedia, la lista de temas reaparece a media altura en vez de arriba.
+
+### El mapa con OpenGL ES en el A51
+
+El mismo día, en el Galaxy A51, versión de publicación de las dos variantes con el mismo municipio descargado. Tres
+pasadas de cada una: vista inicial y tras cinco dobles toques sobre el centro.
+
+| Medida | Vulkan (`main`) | OpenGL ES |
+|---|---|---|
+| Memoria, vista inicial | 243-244 MB (PSS), 138 MB gráficos, 69-72 MB nativa | 206 MB (PSS), 122-126 MB gráficos, 47-52 MB nativa |
+| Memoria, a nivel de calle | 243-245 MB (PSS), 137 MB gráficos, 70-72 MB nativa | 217-218 MB (PSS), 120-121 MB gráficos, 63-64 MB nativa |
+| Tamaño del APK, arm64-v8a | 19,7 MB | 17,9 MB |
+
+- El mapa se dibuja bien con OpenGL ES, también al moverlo y al acercarlo.
+- OpenGL ES usa entre 25 y 38 MB menos de memoria que Vulkan en el mismo móvil. El riesgo de memoria del mapa baja,
+  pero no desaparece: pasa de 200 MB en una pantalla de 1080 x 2400.

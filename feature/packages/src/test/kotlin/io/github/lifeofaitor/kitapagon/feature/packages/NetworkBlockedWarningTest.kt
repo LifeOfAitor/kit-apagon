@@ -73,7 +73,6 @@ class NetworkBlockedWarningTest {
         composeRule.setContent {
             UpdatesContent(
                 UpdatesScreenState(municipalities = emptyList()),
-                UpdatesState(),
                 UpdatesActions({}, {}, {}),
                 isNetworkBlocked = true,
             )

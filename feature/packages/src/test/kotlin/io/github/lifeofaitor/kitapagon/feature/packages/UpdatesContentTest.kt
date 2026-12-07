@@ -148,8 +148,7 @@ class UpdatesContentTest {
     ) {
         composeRule.setContent {
             UpdatesContent(
-                state,
-                updates,
+                state.copy(municipalityUpdates = updates),
                 UpdatesActions(
                     onCheckForUpdates = { requested += "check" },
                     onUpdate = { requested += "update ${it.id}" },

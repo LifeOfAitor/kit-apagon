@@ -32,7 +32,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import java.io.IOException
 import kotlin.math.roundToInt
 
@@ -80,7 +79,6 @@ class WikipediaScreenTest {
 
     // With the three buttons of the navigation, the notice of a link to another website was drawn under them.
     @Test
-    @Config(sdk = [36])
     fun theNoticeOfALinkToAnotherWebsiteStaysAboveTheNavigationBar() {
         show(TestWikipedia())
         waitForText("Empezar por: Portada")

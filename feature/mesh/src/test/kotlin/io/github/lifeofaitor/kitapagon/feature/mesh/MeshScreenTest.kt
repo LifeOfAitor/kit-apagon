@@ -39,7 +39,7 @@ class MeshScreenTest {
                         onTurnOn = { events += "on" },
                         onTurnOff = { events += "off" },
                         bluetooth = BluetoothActions({ events += "bluetooth" }) { events += "settings" },
-                        onOpenLocationSettings = { events += "location settings" },
+                        settings = SettingsActions({ events += "location settings" }) { events += "app settings" },
                         chat = MeshChatActions({ events += "draft:$it" }) { events += "send" },
                     ),
             )
@@ -116,11 +116,22 @@ class MeshScreenTest {
         assertEquals(listOf("on"), events)
     }
 
+    // After two refusals Android no longer asks, so the permission can only be given in the settings of the app.
     @Test
-    fun saysWhenAPermissionWasRefused() {
+    fun whenAPermissionWasRefusedItOpensTheSettingsOfTheApp() {
         show(off().copy(turnOnProgress = TurnOnProgress.PERMISSION_DENIED))
 
         composeRule.onNodeWithText("Sin ese permiso", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Ajustes de la app").performScrollTo().performClick()
+
+        assertEquals(listOf("app settings"), events)
+    }
+
+    @Test
+    fun withoutARefusalThereIsNoButtonToTheSettingsOfTheApp() {
+        show(off())
+
+        composeRule.onNodeWithText("Ajustes de la app").assertDoesNotExist()
     }
 
     @Test

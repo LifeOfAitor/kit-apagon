@@ -71,8 +71,14 @@ class MeshScreenActions(
     val onTurnOn: () -> Unit,
     val onTurnOff: () -> Unit,
     val bluetooth: BluetoothActions,
-    val onOpenLocationSettings: () -> Unit,
+    val settings: SettingsActions,
     val chat: MeshChatActions,
+)
+
+/** The screens of the system settings that the mesh screen opens; those of Bluetooth go with the rest of Bluetooth. */
+class SettingsActions(
+    val onOpenLocation: () -> Unit,
+    val onOpenApp: () -> Unit,
 )
 
 /** What the person can do about Bluetooth from the screen; the app never switches it off by itself. */
@@ -162,7 +168,7 @@ private fun SwitchedOffWhileOn(
             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
         ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
     } else if (state.isLocationOff) {
-        LocationOff(R.string.mesh_location_off_while_on, actions.onOpenLocationSettings)
+        LocationOff(R.string.mesh_location_off_while_on, actions.settings.onOpenLocation)
     }
 }
 
@@ -239,11 +245,16 @@ private fun MeshOff(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
+    // After two refusals Android no longer asks, so the permission can only be given in the settings of the app.
     if (state.turnOnProgress == TurnOnProgress.PERMISSION_DENIED) {
         Text(stringResource(R.string.mesh_permission_denied), color = MaterialTheme.colorScheme.error)
+        OutlinedButton(
+            onClick = actions.settings.onOpenApp,
+            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+        ) { Text(stringResource(R.string.mesh_open_app_settings)) }
     }
     BluetoothBeforeTurningOn(state, actions.bluetooth.onOpenSettings)
-    if (state.isLocationOff) LocationOff(R.string.mesh_location_off_before, actions.onOpenLocationSettings)
+    if (state.isLocationOff) LocationOff(R.string.mesh_location_off_before, actions.settings.onOpenLocation)
     Button(
         onClick = actions.onTurnOn,
         enabled = isNicknameValid,

@@ -73,7 +73,8 @@ private fun WikipediaBody(
     val openArticle = state.openArticle
     when {
         archive is ArchiveState.Ready && openArticle != null -> {
-            Article(archive.content, openArticle, onExternalLink, onClose = viewModel::closeArticle)
+            val backLabel = backLabelOf(state, archive.index)
+            Article(archive.content, openArticle, backLabel, onExternalLink, onClose = viewModel::closeArticle)
         }
 
         archive is ArchiveState.Ready -> {
@@ -94,13 +95,29 @@ private fun WikipediaBody(
 private fun Article(
     content: WikipediaContent,
     path: String,
+    backLabel: String,
     onExternalLink: () -> Unit,
     onClose: () -> Unit,
 ) {
     OutlinedButton(onClick = onClose, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-        Text(stringResource(R.string.wikipedia_back_to_search))
+        Text(backLabel)
     }
     ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
+}
+
+// Closing the article goes back to the search when something is written, and otherwise to the page of the index.
+@Composable
+private fun backLabelOf(
+    state: WikipediaState,
+    index: ArticleIndex,
+): String {
+    val page = state.indexPage
+    val topic = (page as? IndexPage.Topic)?.let { index.topics.getOrNull(it.position) }
+    return when {
+        state.query.isNotBlank() || page == null -> stringResource(R.string.wikipedia_back_to_search)
+        topic != null -> stringResource(R.string.wikipedia_back_to_topic, topic.name)
+        else -> stringResource(R.string.wikipedia_back_to_all_articles)
+    }
 }
 
 // Amber, the colour of the warnings: the red stays for the 112.

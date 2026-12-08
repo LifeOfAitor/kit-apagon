@@ -106,11 +106,23 @@ class WikipediaScreenTest {
         scrollToText(ALL_ARTICLES).performClick()
         waitForText("Ácido")
         scrollToText("Quemadura").performClick()
-        waitForText("Volver a la búsqueda")
-        composeRule.onNodeWithText("Volver a la búsqueda").performClick()
+        waitForText("Volver a la lista de artículos")
+        composeRule.onNodeWithText("Volver a la lista de artículos").performClick()
 
         waitForText("Todos los artículos, de la A a la Z")
         scrollToText("Ácido").assertIsDisplayed()
+    }
+
+    @Test
+    fun anArticleOpenedFromATopicSaysItGoesBackToThatTopic() {
+        show(TestWikipedia())
+        waitForText("Temas")
+
+        topicRow("Agua", "2 artículos").performClick()
+        waitForText("Volver a los temas")
+        scrollToText("Agua potable").performClick()
+
+        waitForText("Volver a «Agua»")
     }
 
     @Test

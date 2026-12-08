@@ -4,11 +4,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -47,10 +51,13 @@ fun WikipediaScreen(
     val scope = rememberCoroutineScope()
     val externalLinkMessage = stringResource(R.string.wikipedia_external_link)
     // The column below keeps clear of the bars and the keyboard by itself; the scaffold adding the bars again left an
-    // empty band at the top.
+    // empty band at the top. So the notices have to keep clear of them too.
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbars) },
+        snackbarHost = {
+            val bottomAndSides = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+            SnackbarHost(snackbars, Modifier.windowInsetsPadding(bottomAndSides))
+        },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         Column(

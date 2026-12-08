@@ -36,7 +36,10 @@ data class MyMunicipalitiesState(
     val deletionFailed: Boolean = false,
 )
 
-/** The things the list needs from the app, wired by hand (decision 0008). */
+/**
+ * The things the list needs from the app, wired by hand (decision 0008). [installedPackagesChanges]
+ * emits again after each [uninstall], as [InstalledPackagesChanges] does, so the list is read again.
+ */
 class MyMunicipalitiesSources(
     val listInstalled: () -> List<InstalledPackage>,
     val uninstall: (PackageId) -> Boolean,
@@ -56,12 +59,9 @@ class MyMunicipalitiesViewModel(
     private val mutableState = MutableStateFlow(MyMunicipalitiesState())
     val state: StateFlow<MyMunicipalitiesState> = mutableState.asStateFlow()
 
-    // Changes after each deletion, so the list is read again.
-    private val deletions = MutableStateFlow(0)
-
     init {
         viewModelScope.launch {
-            combine(sources.installedPackagesChanges, sources.shownPackageId, deletions) { _, shownId, _ -> shownId }
+            combine(sources.installedPackagesChanges, sources.shownPackageId) { _, shownId -> shownId }
                 .collectLatest { shownId ->
                     val municipalities = withContext(ioDispatcher) { sources.listInstalled().asMunicipalities(shownId) }
                     mutableState.update { it.copy(municipalities = municipalities) }
@@ -82,7 +82,6 @@ class MyMunicipalitiesViewModel(
         viewModelScope.launch {
             val deleted = withContext(ioDispatcher) { sources.uninstall(municipality.id) }
             mutableState.update { it.copy(deletionFailed = !deleted) }
-            deletions.update { it + 1 }
         }
     }
 }

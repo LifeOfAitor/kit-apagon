@@ -42,6 +42,19 @@ class EssentialWikipediaInTheAppTest {
     }
 
     // It is written without pictures, and each one left an empty frame of its size at the top of the article.
+    // mwoffliner hides the title of the main page, and the app shows it again.
+    @Test
+    fun theMainPageOfTheEssentialWikipediaShowsItsTitle() {
+        BundledEssentialWikipedia(assets).open().use { archive ->
+            val firstAid = WikipediaContent(archive).respond(WikipediaAddresses.of("Primeros_auxilios"))
+
+            val page = String((firstAid as WikipediaResponse.Found).bytes, Charsets.UTF_8)
+            val style = page.indexOf("<style id=\"title-shown\">")
+            assertTrue(page.contains("<h1 id=\"firstHeading\""))
+            assertTrue(style >= 0 && style < page.indexOf("</head>"))
+        }
+    }
+
     @Test
     fun theArticlesOfTheEssentialWikipediaHideTheFramesOfTheirMissingPictures() {
         BundledEssentialWikipedia(assets).open().use { archive ->

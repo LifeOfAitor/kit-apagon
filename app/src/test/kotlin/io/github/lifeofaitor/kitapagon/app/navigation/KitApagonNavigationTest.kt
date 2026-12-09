@@ -109,6 +109,18 @@ class KitApagonNavigationTest {
     }
 
     @Test
+    fun opensTheBatteryTipsFromTheHomeScreenAndBackReturnsHome() {
+        showNavigation()
+        composeRule.onNodeWithText(OPEN_BATTERY_TIPS_TEXT).performClick()
+        composeRule.onNodeWithText(BATTERY_TIPS_TEXT).assertIsDisplayed()
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNodeWithText(HOME_TEXT).assertIsDisplayed()
+    }
+
+    @Test
     fun opensTheWikipediaFromTheHomeScreenAndBackReturnsHome() {
         showNavigation()
         composeRule.onNodeWithText(OPEN_WIKIPEDIA_TEXT).performClick()
@@ -154,9 +166,10 @@ class KitApagonNavigationTest {
                 FakeScreen(
                     HOME_TEXT,
                     OPEN_MAP_TEXT to navigation.onOpenMap,
-                    OPEN_GUIDE_TEXT to navigation.onOpenGuide,
+                    OPEN_GUIDE_TEXT to navigation.reading.onOpenGuide,
+                    OPEN_BATTERY_TIPS_TEXT to navigation.reading.onOpenBatteryTips,
                     OPEN_MESH_TEXT to navigation.onOpenMesh,
-                    OPEN_WIKIPEDIA_TEXT to navigation.onOpenWikipedia,
+                    OPEN_WIKIPEDIA_TEXT to navigation.reading.onOpenWikipedia,
                     OPEN_UPDATES_TEXT to navigation.onOpenUpdates,
                     OPEN_ABOUT_TEXT to navigation.onOpenAbout,
                 )
@@ -169,13 +182,16 @@ class KitApagonNavigationTest {
                 )
             },
             municipalities = fakeMunicipalityScreens(),
-            reading =
-                ReadingScreens(
-                    guide = { FakeScreen(GUIDE_TEXT) },
-                    wikipedia = { FakeScreen(WIKIPEDIA_TEXT) },
-                ),
+            reading = fakeReadingScreens(),
             mesh = { FakeScreen(MESH_TEXT) },
             support = SupportScreens(updates = { FakeScreen(UPDATES_TEXT) }, about = { FakeScreen(ABOUT_TEXT) }),
+        )
+
+    private fun fakeReadingScreens() =
+        ReadingScreens(
+            guide = { FakeScreen(GUIDE_TEXT) },
+            batteryTips = { FakeScreen(BATTERY_TIPS_TEXT) },
+            wikipedia = { FakeScreen(WIKIPEDIA_TEXT) },
         )
 
     private fun fakeMunicipalityScreens() =
@@ -210,6 +226,8 @@ class KitApagonNavigationTest {
         const val ABOUT_TEXT = "fake about"
         const val OPEN_GUIDE_TEXT = "open guide"
         const val GUIDE_TEXT = "fake guide"
+        const val OPEN_BATTERY_TIPS_TEXT = "open battery tips"
+        const val BATTERY_TIPS_TEXT = "fake battery tips"
         const val OPEN_MESH_TEXT = "open mesh"
         const val MESH_TEXT = "fake mesh"
         const val OPEN_WIKIPEDIA_TEXT = "open wikipedia"

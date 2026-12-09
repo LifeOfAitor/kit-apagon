@@ -1,4 +1,4 @@
-package io.github.lifeofaitor.kitapagon.feature.mesh
+package io.github.lifeofaitor.kitapagon.core.ui.system
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -21,7 +21,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  * from the quick settings at any moment.
  */
 @Composable
-internal fun rememberSystemSwitch(
+fun rememberSystemSwitch(
     changeAction: String,
     isOn: (Context) -> Boolean,
 ): State<Boolean> {

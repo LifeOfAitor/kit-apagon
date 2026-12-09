@@ -5,11 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -48,10 +52,13 @@ fun WikipediaScreen(
     val scope = rememberCoroutineScope()
     val externalLinkMessage = stringResource(R.string.wikipedia_external_link)
     // The column below keeps clear of the bars and the keyboard by itself; the scaffold adding the bars again left an
-    // empty band at the top.
+    // empty band at the top. So the notices have to keep clear of them too.
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbars) },
+        snackbarHost = {
+            val bottomAndSides = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+            SnackbarHost(snackbars, Modifier.windowInsetsPadding(bottomAndSides))
+        },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         Column(
@@ -73,7 +80,8 @@ private fun WikipediaBody(
     val openArticle = state.openArticle
     when {
         archive is ArchiveState.Ready && openArticle != null -> {
-            Article(archive.content, openArticle, onExternalLink, onClose = viewModel::closeArticle)
+            val backLabel = backLabelOf(state, archive.index)
+            Article(archive.content, openArticle, backLabel, onExternalLink, onClose = viewModel::closeArticle)
         }
 
         archive is ArchiveState.Ready -> {
@@ -96,14 +104,30 @@ private fun WikipediaBody(
 private fun Article(
     content: WikipediaContent,
     path: String,
+    backLabel: String,
     onExternalLink: () -> Unit,
     onClose: () -> Unit,
 ) {
     NotOfficialNotice()
     OutlinedButton(onClick = onClose, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-        Text(stringResource(R.string.wikipedia_back_to_search))
+        Text(backLabel)
     }
     ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
+}
+
+// Closing the article goes back to the search when something is written, and otherwise to the page of the index.
+@Composable
+private fun backLabelOf(
+    state: WikipediaState,
+    index: ArticleIndex,
+): String {
+    val page = state.indexPage
+    val topic = (page as? IndexPage.Topic)?.let { index.topics.getOrNull(it.position) }
+    return when {
+        state.query.isNotBlank() || page == null -> stringResource(R.string.wikipedia_back_to_search)
+        topic != null -> stringResource(R.string.wikipedia_back_to_topic, topic.name)
+        else -> stringResource(R.string.wikipedia_back_to_all_articles)
+    }
 }
 
 // Amber, the colour of the warnings: the red stays for the 112.

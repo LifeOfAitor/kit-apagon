@@ -186,7 +186,11 @@ private fun WikipediaRoute(appContainer: AppContainer) {
     WikipediaScreen(
         viewModel =
             viewModel {
-                WikipediaViewModel({ appContainer.essentialWikipedias.newest().source }, Dispatchers.IO)
+                WikipediaViewModel(
+                    { appContainer.essentialWikipedias.newest().source },
+                    Dispatchers.IO,
+                    createSavedStateHandle(),
+                )
             },
     )
 }

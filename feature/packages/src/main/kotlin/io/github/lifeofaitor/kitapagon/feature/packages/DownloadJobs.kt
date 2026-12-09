@@ -74,20 +74,22 @@ internal class DownloadJobProgress(
     private val worker: ListenableWorker,
     private val notificationOf: (percent: Int) -> ForegroundInfo,
 ) : InstallObserver {
-    private val throttle = PercentThrottle()
+    private val screenThrottle = ProgressThrottle(minimumStepPercent = 1)
+    private val notificationThrottle = ProgressThrottle(minimumStepPercent = NOTIFICATION_STEP_PERCENT)
 
     override fun shouldStop(): Boolean = worker.isStopped
 
     override fun onProgress(progress: DownloadProgress) {
-        val percent = throttle.newPercentOrNull(progress) ?: return
-        worker.setProgressAsync(PackageDownloadWorker.progressData(progress))
-        updateNotification(percent)
+        screenThrottle.newPercentOrNull(progress)?.let {
+            worker.setProgressAsync(PackageDownloadWorker.progressData(progress))
+        }
+        updateNotification(progress)
     }
 
     // From Android 12 the urgent job is not a foreground service, and its notification does not exist.
-    private fun updateNotification(percent: Int) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && percent % NOTIFICATION_STEP_PERCENT == 0) {
-            worker.setForegroundAsync(notificationOf(percent))
+    private fun updateNotification(progress: DownloadProgress) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            notificationThrottle.newPercentOrNull(progress)?.let { worker.setForegroundAsync(notificationOf(it)) }
         }
     }
 

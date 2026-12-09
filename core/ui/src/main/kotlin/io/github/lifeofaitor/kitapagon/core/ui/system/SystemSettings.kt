@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.core.ui.system
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 
 /**
@@ -14,6 +15,12 @@ fun openSettings(
     screen: Intent,
 ) {
     if (!startIfPossible(context, screen)) startIfPossible(context, Intent(Settings.ACTION_SETTINGS))
+}
+
+/** Opens the settings of this app, where its permissions and its access to the network are given. */
+fun openAppSettings(context: Context) {
+    val packageUri = Uri.fromParts("package", context.packageName, null)
+    openSettings(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
 }
 
 private fun startIfPossible(

@@ -65,8 +65,8 @@ data class PlacesInteraction(
 /**
  * Shows the municipality the person chose, or the first installed one if that one is not installed
  * (decision 0017). It loads it again each time [installedPackagesChanges] emits, which happens first
- * when the packages can be listed and then each time a download installs one, and each time
- * [shownPackageId] changes.
+ * when the packages can be listed and then each time a download installs one or the person deletes
+ * one, and each time [shownPackageId] changes.
  */
 class MapViewModel(
     private val installedPackages: InstalledPackages,

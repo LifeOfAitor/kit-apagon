@@ -1,5 +1,10 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
+import android.net.Uri
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -11,26 +16,35 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.IOException
+import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 class WikipediaScreenTest {
@@ -93,6 +107,31 @@ class WikipediaScreenTest {
         waitForText("Hipotermia")
     }
 
+    // With the three buttons of the navigation, the notice of a link to another website was drawn under them.
+    @Test
+    fun theNoticeOfALinkToAnotherWebsiteStaysAboveTheNavigationBar() {
+        show(TestWikipedia())
+        waitForText("Empezar por: Portada")
+        composeRule.onNodeWithText("Buscar un artículo por su título").performTextInput("hipot")
+        waitForText("Hipotermia")
+        composeRule.onNodeWithText("Hipotermia").performClick()
+        waitForText("Volver a la búsqueda")
+
+        giveTheScreenANavigationBar()
+        val webView =
+            composeRule.activity.window.decorView
+                .firstWebView()
+        composeRule.runOnUiThread {
+            shadowOf(webView).webViewClient.shouldOverrideUrlLoading(webView, requestFor("https://example.org"))
+        }
+        waitForText("Ese enlace lleva a internet y no se abre desde aquí.")
+
+        val notice = composeRule.onNodeWithText("Ese enlace lleva a internet", substring = true)
+        val noticeBottom = notice.getBoundsInRoot().bottom
+        val screenBottom = composeRule.onRoot().getBoundsInRoot().bottom
+        assertTrue(noticeBottom <= screenBottom - NAVIGATION_BAR_HEIGHT)
+    }
+
     @Test
     fun theStartListsTheTopicsWithHowManyArticlesEachHas() {
         show(TestWikipedia())
@@ -152,6 +191,38 @@ class WikipediaScreenTest {
         composeRule.onNodeWithText("no es una fuente oficial", substring = true).assertIsDisplayed()
     }
 
+    private fun giveTheScreenANavigationBar() {
+        val content = composeRule.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+        val heightInPixels = (NAVIGATION_BAR_HEIGHT.value * content.resources.displayMetrics.density).roundToInt()
+        val insets =
+            WindowInsetsCompat
+                .Builder()
+                .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, heightInPixels))
+                .build()
+        composeRule.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(content, insets) }
+        composeRule.waitForIdle()
+    }
+
+    private fun View.firstWebView(): WebView =
+        this as? WebView ?: (this as ViewGroup).children.firstNotNullOf { child ->
+            (child as? WebView) ?: (child as? ViewGroup)?.let { runCatching { it.firstWebView() }.getOrNull() }
+        }
+
+    private fun requestFor(url: String): WebResourceRequest =
+        object : WebResourceRequest {
+            override fun getUrl(): Uri = Uri.parse(url)
+
+            override fun isForMainFrame() = true
+
+            override fun isRedirect() = false
+
+            override fun hasGesture() = true
+
+            override fun getMethod() = "GET"
+
+            override fun getRequestHeaders(): Map<String, String> = emptyMap()
+        }
+
     private fun show(source: WikipediaSource) {
         val viewModel = WikipediaViewModel({ source }, Dispatchers.IO)
         composeRule.setContent { WikipediaScreen(viewModel) }
@@ -183,5 +254,6 @@ class WikipediaScreenTest {
         const val ALL_ARTICLES = "Todos los artículos, de la A a la Z"
         const val LARGEST_FONT_SCALE_OF_ANDROID_10 = 1.3f
         val HEIGHT_ABOVE_THE_KEYBOARD_SIDEWAYS = 140.dp
+        val NAVIGATION_BAR_HEIGHT = 48.dp
     }
 }

@@ -1,8 +1,5 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -14,7 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
 import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
-import io.github.lifeofaitor.kitapagon.core.ui.system.openSettings
+import io.github.lifeofaitor.kitapagon.core.ui.system.openAppSettings
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -24,13 +21,8 @@ internal fun NetworkBlockedWarning() {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         Notice(stringResource(R.string.network_blocked), NoticeKind.WARNING)
-        Button(onClick = {
-            openSettings(context, appSettingsOf(context.packageName))
-        }, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
+        Button(onClick = { openAppSettings(context) }, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
             Text(stringResource(R.string.network_blocked_open_settings))
         }
     }
 }
-
-private fun appSettingsOf(packageName: String) =
-    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))

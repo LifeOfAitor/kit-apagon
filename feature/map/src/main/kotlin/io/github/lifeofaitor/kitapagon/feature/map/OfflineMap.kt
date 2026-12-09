@@ -9,8 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -41,10 +44,12 @@ internal fun OfflineMap(
             MapStyleTemplate.bindToMapFile(context.assets.readMapStyle(theme), state.mapFile)
         }
     val mapView = rememberMapViewFollowingLifecycle()
+    var camera by rememberSaveable(state.mapFile, stateSaver = MapCamera.Saver) { mutableStateOf<MapCamera?>(null) }
     ReleaseMapMemoryWhenTheSystemIsLow(mapView)
     ReportTappedPlaces(mapView, state.places, onPlaceTapped)
+    RememberTheCamera(mapView) { camera = it }
     LaunchedEffect(mapView, styleJson, state.places) {
-        mapView.getMapAsync { map -> map.showPackage(context, styleJson, state) }
+        mapView.getMapAsync { map -> map.showPackage(context, styleJson, state, camera) }
     }
     LaunchedEffect(mapView, selectedPlace) {
         selectedPlace?.let { place -> mapView.getMapAsync { map -> map.centreOn(place) } }
@@ -153,6 +158,7 @@ private fun MapLibreMap.showPackage(
     context: Context,
     styleJson: String,
     state: MapScreenState.Ready,
+    startingCamera: MapCamera?,
 ) {
     uiSettings.isLogoEnabled = false
     uiSettings.isAttributionEnabled = false
@@ -162,7 +168,10 @@ private fun MapLibreMap.showPackage(
     setMaxZoomPreference(MAXIMUM_ZOOM)
     setStyle(Style.Builder().fromJson(styleJson)) { style ->
         PlacesLayer.addTo(style, context, state.places)
-        moveCamera(CameraUpdateFactory.newLatLngBounds(packageArea, 0))
+        val start =
+            startingCamera?.let { CameraUpdateFactory.newCameraPosition(it.toCameraPosition()) }
+                ?: CameraUpdateFactory.newLatLngBounds(packageArea, 0)
+        moveCamera(start)
     }
 }
 

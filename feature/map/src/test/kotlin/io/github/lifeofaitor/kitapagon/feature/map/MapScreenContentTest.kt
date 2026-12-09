@@ -1,17 +1,28 @@
 package io.github.lifeofaitor.kitapagon.feature.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.feature.map.TestPlaces.IRUN
 import io.github.lifeofaitor.kitapagon.feature.map.TestPlaces.PHARMACY
 import io.github.lifeofaitor.kitapagon.feature.map.TestPlaces.readyState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -125,6 +136,49 @@ class MapScreenContentTest {
         composeRule.onNodeWithText("Este móvil no puede dibujar el mapa", substring = true).assertDoesNotExist()
     }
 
+    @Test
+    fun keepsTheSelectedPlaceInTheVisiblePartOfTheMap() {
+        showSelectedPharmacy()
+
+        val mapBottom = composeRule.onNodeWithTag(MAP_TAG).getBoundsInRoot().bottom
+        val detailsTop = composeRule.onNodeWithText("Aroia Larrea").getBoundsInRoot().top
+        assertTrue("the details cover the map: $mapBottom > $detailsTop", mapBottom <= detailsTop)
+    }
+
+    // A phone held sideways with the largest text leaves very little height for the details.
+    @Test
+    fun reachesTheCallAndTheSourceOfAPlaceWhenTheHeightIsShort() {
+        showSelectedPharmacy(heightOfTheScreen = SHORT_SCREEN_HEIGHT_DP)
+
+        composeRule.onNodeWithText("Llamar al +34 943 000 000").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Fuente: OpenStreetMap", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun leavesAtLeastAThirdOfTheHeightToTheMapWhenThePlaceIsOpen() {
+        showSelectedPharmacy(heightOfTheScreen = SHORT_SCREEN_HEIGHT_DP)
+
+        val map = composeRule.onNodeWithTag(MAP_TAG).getBoundsInRoot()
+        val screenBottom = composeRule.onRoot().getBoundsInRoot().bottom
+        val mapHeight = map.bottom - map.top
+        val mapAndDetailsHeight = screenBottom - map.top
+        assertTrue("the map keeps $mapHeight of $mapAndDetailsHeight", mapHeight * 3 >= mapAndDetailsHeight)
+    }
+
+    private fun showSelectedPharmacy(heightOfTheScreen: Int? = null) {
+        val actions = recordingActions()
+        val screenModifier = heightOfTheScreen?.let { Modifier.height(it.dp) } ?: Modifier.fillMaxSize()
+        composeRule.setContent {
+            Box(modifier = screenModifier) {
+                MapScreenContent(
+                    state = readyState(),
+                    interaction = PlacesInteraction(selectedPlace = PHARMACY),
+                    actions = actions,
+                ) { _, _: Place? -> Box(modifier = Modifier.fillMaxSize().testTag(MAP_TAG)) }
+            }
+        }
+    }
+
     private fun showContent(
         state: MapScreenState,
         interaction: PlacesInteraction = PlacesInteraction(),
@@ -152,5 +206,7 @@ class MapScreenContentTest {
 
     private companion object {
         const val FAKE_MAP_TEXT = "fake map"
+        const val MAP_TAG = "map"
+        const val SHORT_SCREEN_HEIGHT_DP = 300
     }
 }

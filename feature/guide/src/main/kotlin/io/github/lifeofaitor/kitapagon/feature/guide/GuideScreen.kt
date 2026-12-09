@@ -40,8 +40,9 @@ fun GuideScreen(
     BackHandler(enabled = openTopicIndex != null) { openTopicIndex = null }
     val openTopic = openTopicIndex?.let { index -> (guide as? Loaded.Ready)?.value?.topics?.getOrNull(index) }
     Surface(modifier = modifier.fillMaxSize()) {
-        // A topic opens at its beginning, not where the list was scrolled to.
-        key(openTopicIndex) {
+        // A topic opens at its beginning, not where the list was scrolled to. After Android closed the app, the
+        // guide is read again: the list it had is made once it is read, or its position would not fit.
+        key(openTopicIndex, guide is Loaded.Ready) {
             var sourcesShown by rememberSaveable { mutableStateOf(false) }
             DocumentList {
                 item { SectionTitle(openTopic?.title ?: stringResource(R.string.guide_title)) }

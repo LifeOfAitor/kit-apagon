@@ -95,7 +95,7 @@ private fun CategoryFilters(
 @Composable
 private fun ListIntroduction() {
     Text(
-        text = stringResource(R.string.places_unavailable_without_location),
+        text = stringResource(R.string.places_not_sorted_by_distance),
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(Spacing.medium),
     )

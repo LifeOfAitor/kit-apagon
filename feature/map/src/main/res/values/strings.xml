@@ -13,6 +13,17 @@
     <string name="map_show_list">Ver la lista</string>
     <string name="map_places_damaged">Los lugares de este mapa están dañados y no se pueden mostrar. El mapa sigue funcionando.</string>
 
+    <string name="my_position_where_am_i">Dónde estoy</string>
+    <string name="my_position_turn_off">Apagar</string>
+    <string name="my_position_searching">Buscando dónde estás. Al aire libre se encuentra antes.</string>
+    <string name="my_position_found">Estás en el punto azul, con un margen de unos %1$d m.</string>
+    <string name="my_position_outside_the_map">Estás fuera del mapa de %1$s.</string>
+    <string name="my_position_location_off">La ubicación del móvil está apagada. Enciéndela para ver dónde estás.</string>
+    <string name="my_position_open_location_settings">Ajustes de ubicación</string>
+    <string name="my_position_permission_missing">Para ver dónde estás, la app necesita el permiso de ubicación. Tu posición no sale del móvil ni se guarda.</string>
+    <string name="my_position_only_approximate">Con la ubicación aproximada el error es de kilómetros. Para verte en el mapa, permite la ubicación exacta. Tu posición no sale del móvil ni se guarda.</string>
+    <string name="my_position_open_app_settings">Ajustes de la app</string>
+
     <string name="place_pharmacy">Farmacia</string>
     <string name="place_health_centre">Centro sanitario</string>
     <string name="place_drinking_water">Agua potable</string>
@@ -32,7 +43,7 @@
     <string name="places_all">Todos</string>
     <string name="places_group_title">%1$s (%2$d)</string>
     <string name="places_none_in_package">Este mapa no tiene lugares de ese tipo.</string>
-    <string name="places_unavailable_without_location">La lista no está ordenada por cercanía porque la app todavía no usa tu ubicación.</string>
+    <string name="places_not_sorted_by_distance">La lista no está ordenada por cercanía.</string>
 
     <string name="place_opening_hours">Horario: %1$s</string>
     <string name="place_call">Llamar al %1$s</string>

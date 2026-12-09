@@ -4,8 +4,8 @@
 
     <!--
         Up to Android 11, Bluetooth needs these two, and searching for Bluetooth devices counts as using the
-        location: the app never reads it (decision 0020). The app manifest keeps this location permission
-        limited to those versions, against the one MapLibre declares for every version.
+        location: the mesh never reads it (decision 0020). The map asks for the location on every version to
+        show where the phone is (decision 0025), and the app manifest keeps that wider declaration.
     -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"

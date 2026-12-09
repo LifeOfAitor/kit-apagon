@@ -3,17 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        MapLibre declares location permissions for every Android version, and the map never uses them
-        (principle 8, decision 0010). The coarse one is removed. The fine one is kept only up to Android 11,
-        where Android requires it to search for Bluetooth devices for the mesh; the app never reads the
-        location (decision 0020).
+        The map shows where the phone is on every Android version (decision 0025), so the precise location
+        is declared without the Android 11 limit that the mesh alone would need (decision 0020).
     -->
     <uses-permission
-        android:name="android.permission.ACCESS_COARSE_LOCATION"
-        tools:node="remove" />
-    <uses-permission
         android:name="android.permission.ACCESS_FINE_LOCATION"
-        android:maxSdkVersion="30"
         tools:node="replace" />
 
     <!--

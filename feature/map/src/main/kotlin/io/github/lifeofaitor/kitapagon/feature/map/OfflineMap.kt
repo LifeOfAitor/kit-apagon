@@ -20,6 +20,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicPoint
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -35,6 +36,7 @@ internal fun OfflineMap(
     state: MapScreenState.Ready,
     selectedPlace: Place?,
     onPlaceTapped: (Place) -> Unit,
+    myPosition: MyPositionOnTheMap,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -48,12 +50,14 @@ internal fun OfflineMap(
     ReleaseMapMemoryWhenTheSystemIsLow(mapView)
     ReportTappedPlaces(mapView, state.places, onPlaceTapped)
     RememberTheCamera(mapView) { camera = it }
+    val currentPosition by rememberUpdatedState(myPosition.position)
     LaunchedEffect(mapView, styleJson, state.places) {
-        mapView.getMapAsync { map -> map.showPackage(context, styleJson, state, camera) }
+        mapView.getMapAsync { map -> map.showPackage(context, styleJson, state, camera) { currentPosition } }
     }
     LaunchedEffect(mapView, selectedPlace) {
-        selectedPlace?.let { place -> mapView.getMapAsync { map -> map.centreOn(place) } }
+        selectedPlace?.let { place -> mapView.getMapAsync { map -> map.centreOn(place.location) } }
     }
+    ShowMyPosition(mapView, myPosition)
     AndroidView(factory = { mapView }, modifier = modifier.fillMaxSize())
 }
 
@@ -159,6 +163,7 @@ private fun MapLibreMap.showPackage(
     styleJson: String,
     state: MapScreenState.Ready,
     startingCamera: MapCamera?,
+    myPosition: () -> MyPosition?,
 ) {
     uiSettings.isLogoEnabled = false
     uiSettings.isAttributionEnabled = false
@@ -168,6 +173,7 @@ private fun MapLibreMap.showPackage(
     setMaxZoomPreference(MAXIMUM_ZOOM)
     setStyle(Style.Builder().fromJson(styleJson)) { style ->
         PlacesLayer.addTo(style, context, state.places)
+        MyPositionLayer.addTo(style, myPosition())
         val start =
             startingCamera?.let { CameraUpdateFactory.newCameraPosition(it.toCameraPosition()) }
                 ?: CameraUpdateFactory.newLatLngBounds(packageArea, 0)
@@ -175,13 +181,11 @@ private fun MapLibreMap.showPackage(
     }
 }
 
-private fun MapLibreMap.centreOn(place: Place) {
-    animateCamera(
-        CameraUpdateFactory.newLatLngZoom(LatLng(place.location.latitude, place.location.longitude), PLACE_ZOOM),
-    )
+internal fun MapLibreMap.centreOn(point: GeographicPoint) {
+    animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(point.latitude, point.longitude), PLACE_ZOOM))
 }
 
-// Close enough to see the streets around a place, as tested on the A51 (docs/mediciones.md).
+// Close enough to see the streets around a place or the phone, as tested on the A51 (docs/mediciones.md).
 private const val PLACE_ZOOM = 16.0
 
 // Packages contain tiles up to zoom 14 (decision 0006); MapLibre enlarges them up to this level.

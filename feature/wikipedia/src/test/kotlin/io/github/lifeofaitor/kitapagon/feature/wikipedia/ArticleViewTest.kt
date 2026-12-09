@@ -1,12 +1,10 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import android.view.View
-import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.core.view.children
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,11 +61,6 @@ class ArticleViewTest {
         }
 
     private fun webView(): WebView = composeRule.activity.findViewById<View>(android.R.id.content).firstWebView()
-
-    private fun View.firstWebView(): WebView =
-        this as? WebView ?: (this as ViewGroup).children.firstNotNullOf { child ->
-            (child as? WebView) ?: (child as? ViewGroup)?.let { runCatching { it.firstWebView() }.getOrNull() }
-        }
 
     private companion object {
         // About 50 KB of addresses, more than the view keeps.

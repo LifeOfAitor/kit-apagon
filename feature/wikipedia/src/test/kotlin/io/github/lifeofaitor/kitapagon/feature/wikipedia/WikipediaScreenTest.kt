@@ -216,11 +216,6 @@ class WikipediaScreenTest {
         composeRule.waitForIdle()
     }
 
-    private fun View.firstWebView(): WebView =
-        this as? WebView ?: (this as ViewGroup).children.firstNotNullOf { child ->
-            (child as? WebView) ?: (child as? ViewGroup)?.let { runCatching { it.firstWebView() }.getOrNull() }
-        }
-
     private fun requestFor(url: String): WebResourceRequest =
         object : WebResourceRequest {
             override fun getUrl(): Uri = Uri.parse(url)

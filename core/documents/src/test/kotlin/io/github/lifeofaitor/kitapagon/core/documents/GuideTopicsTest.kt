@@ -61,4 +61,34 @@ class GuideTopicsTest {
         assertFailsWith<IllegalArgumentException> { GuideTopics.topicOf(emptyHeading) }
         assertFailsWith<IllegalArgumentException> { GuideTopics.topicOf("# Tema\n\n# Otro título\n\n- Uno. [a]\n") }
     }
+
+    @Test
+    fun readsTipsWithoutSources() {
+        val tips =
+            GuideTopics.tipsOf(
+                """
+                # Ahorrar batería
+
+                ## Durante el apagón
+
+                - Baja el brillo de la pantalla.
+                """.trimIndent(),
+            )
+
+        val lines = listOf(GuideLine("Baja el brillo de la pantalla.", sourceIds = emptyList()))
+        assertEquals(GuideTopic("Ahorrar batería", listOf(GuideSection("Durante el apagón", lines))), tips)
+    }
+
+    @Test
+    fun aTipThatCitesASourceBelongsInTheGuide() {
+        assertFailsWith<IllegalArgumentException> {
+            GuideTopics.tipsOf("# Ahorrar batería\n\n- Baja el brillo de la pantalla. [fuente-a]")
+        }
+    }
+
+    @Test
+    fun tipsNeedATitleAndAtLeastOneLine() {
+        assertFailsWith<IllegalArgumentException> { GuideTopics.tipsOf("- Baja el brillo de la pantalla.") }
+        assertFailsWith<IllegalArgumentException> { GuideTopics.tipsOf("# Ahorrar batería\n\n## Durante el apagón") }
+    }
 }

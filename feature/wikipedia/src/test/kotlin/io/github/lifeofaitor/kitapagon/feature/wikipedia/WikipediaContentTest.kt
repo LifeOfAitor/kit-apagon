@@ -33,10 +33,11 @@ class WikipediaContentTest {
 
     // The test file does not say it has no pictures; the essential Wikipedia does (EssentialWikipediaInTheAppTest).
     @Test
-    fun theArticlesOfAnArchiveWithPicturesAreServedAsTheyAre() {
+    fun theArticlesOfAnArchiveWithPicturesOnlyGetTheirTitleShown() {
         val article = found("Hipotermia")
+        val original = archive.content(checkNotNull(archive.entry("Hipotermia")))
 
-        assertArrayEquals(archive.content(checkNotNull(archive.entry("Hipotermia"))), article.bytes)
+        assertArrayEquals(ArticleStyles.addedTo(original, ArticleStyles.TITLE_SHOWN), article.bytes)
         assertFalse(String(article.bytes, Charsets.UTF_8).contains(PicturePlaceholders.HIDING_STYLE))
     }
 

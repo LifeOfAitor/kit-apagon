@@ -16,6 +16,10 @@ data class GeographicBounds(
                 west < east &&
                 south < north
 
+    /** Whether [point] lies inside the rectangle or on its edge. */
+    operator fun contains(point: GeographicPoint): Boolean =
+        point.latitude in south..north && point.longitude in west..east
+
     private companion object {
         val LONGITUDE_RANGE = -180.0..180.0
         val LATITUDE_RANGE = -90.0..90.0

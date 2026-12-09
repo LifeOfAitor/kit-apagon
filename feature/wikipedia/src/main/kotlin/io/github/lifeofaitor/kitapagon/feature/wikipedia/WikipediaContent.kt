@@ -25,7 +25,9 @@ class WikipediaContent(
     private val archive: ZimArchive,
 ) {
     // Read on the first request, which comes from a thread of the view and not from the main one.
-    private val hidesPicturePlaceholders by lazy { archive.leavesOutPictures() }
+    private val addedStyles by lazy {
+        ArticleStyles.TITLE_SHOWN + if (archive.leavesOutPictures()) PicturePlaceholders.HIDING_STYLE else ""
+    }
 
     fun respond(url: String): WikipediaResponse {
         val path = WikipediaAddresses.pathOf(url) ?: return WikipediaResponse.Refused
@@ -40,7 +42,7 @@ class WikipediaContent(
     private fun bytesToServe(
         bytes: ByteArray,
         mimeType: String,
-    ): ByteArray = if (mimeType == HTML && hidesPicturePlaceholders) PicturePlaceholders.hiddenIn(bytes) else bytes
+    ): ByteArray = if (mimeType == HTML) ArticleStyles.addedTo(bytes, addedStyles) else bytes
 
     private companion object {
         const val HTML = "text/html"

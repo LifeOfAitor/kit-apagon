@@ -95,14 +95,6 @@ class PackageDownloadWorker(
     }
 }
 
-/** Each report is a write to the database of WorkManager, so only a new percentage is reported. */
-internal class PercentThrottle {
-    private var reportedPercent = -1
-
-    fun newPercentOrNull(progress: DownloadProgress): Int? =
-        progress.percent().takeIf { it != reportedPercent }?.also { reportedPercent = it }
-}
-
 /** What WorkManager does after an attempt: a cut connection or a busy server is tried again a few times. */
 internal sealed interface WorkerOutcome {
     data object Success : WorkerOutcome

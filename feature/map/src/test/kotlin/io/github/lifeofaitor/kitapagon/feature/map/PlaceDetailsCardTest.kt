@@ -26,7 +26,7 @@ class PlaceDetailsCardTest {
         composeRule.onNodeWithText("Aroia Larrea").assertIsDisplayed()
         composeRule.onNodeWithText("Farmacia").assertIsDisplayed()
         composeRule.onNodeWithText("Donostia kalea 25").assertIsDisplayed()
-        composeRule.onNodeWithText("Horario: Mo-Fr 09:00-20:00").assertIsDisplayed()
+        composeRule.onNodeWithText("Horario:\nDe lunes a viernes, de 9:00 a 20:00").assertIsDisplayed()
     }
 
     @Test

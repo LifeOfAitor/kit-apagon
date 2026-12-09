@@ -40,10 +40,7 @@ internal fun LazyListScope.topicContent(
     sourcesShown: Boolean,
     onToggleSources: () -> Unit,
 ) {
-    topic.sections.forEach { section ->
-        section.heading?.let { heading -> item { Subheading(heading) } }
-        items(section.lines) { line -> AdviceLine(line.text) }
-    }
+    topicLines(topic)
     val sources = guide.sourcesOf(topic)
     item { SourcesToggle(sources.size, sourcesShown, onToggleSources) }
     if (sourcesShown) {
@@ -51,6 +48,14 @@ internal fun LazyListScope.topicContent(
         items(sources, key = { it.id }) { SourceText(it) }
     }
     item { ReviewDate(guide.sources.reviewed) }
+}
+
+/** The lines of a topic under their headings, also used for the battery tips. */
+internal fun LazyListScope.topicLines(topic: GuideTopic) {
+    topic.sections.forEach { section ->
+        section.heading?.let { heading -> item { Subheading(heading) } }
+        items(section.lines) { line -> AdviceLine(line.text) }
+    }
 }
 
 // A mark in the colour of the app instead of a typed bullet, and room between lines, so each piece of advice reads

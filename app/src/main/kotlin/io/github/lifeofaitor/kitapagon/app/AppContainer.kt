@@ -18,6 +18,7 @@ import io.github.lifeofaitor.kitapagon.feature.mesh.MeshSession
 import io.github.lifeofaitor.kitapagon.feature.packages.EssentialWikipediaUpdateSources
 import io.github.lifeofaitor.kitapagon.feature.packages.EssentialWikipediaWorkerFactory
 import io.github.lifeofaitor.kitapagon.feature.packages.IndexPublicKey
+import io.github.lifeofaitor.kitapagon.feature.packages.InstalledPackagesChanges
 import io.github.lifeofaitor.kitapagon.feature.packages.MunicipalityListLoader
 import io.github.lifeofaitor.kitapagon.feature.packages.MyMunicipalitiesSources
 import io.github.lifeofaitor.kitapagon.feature.packages.NetworkAccess
@@ -33,9 +34,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import java.io.File
 
 /**
@@ -79,18 +77,10 @@ class AppContainer(
             applicationScope,
         )
 
-    /**
-     * Emits once when the packages can be listed, after putting back any package whose replacement
-     * was cut and discarding the downloads nobody will finish, and again each time a download
-     * installs one. If WorkManager failed, the map would still show what is installed.
-     */
-    val installedPackagesChanges: Flow<Any?> =
-        flow {
-            packageStorage.finishInterruptedOperations()
-            packageDownloads.packagesBeingDownloaded()?.let(packageStorage::discardDownloadsExcept)
-            emit(Unit)
-            packageDownloads.installedCount.catch { }.collect { installed -> emit(installed) }
-        }.flowOn(Dispatchers.IO)
+    // Lazy because WorkManager must not start while the application is still being created.
+    private val packageChanges by lazy { InstalledPackagesChanges(packageStorage, packageDownloads, Dispatchers.IO) }
+
+    val installedPackagesChanges: Flow<Any?> get() = packageChanges.changes
 
     val networkAccess = NetworkAccess(applicationContext.getSystemService(ConnectivityManager::class.java))
 
@@ -121,14 +111,15 @@ class AppContainer(
         )
     }
 
-    val myMunicipalitiesSources =
+    val myMunicipalitiesSources by lazy {
         MyMunicipalitiesSources(
             listInstalled = installedPackages::list,
-            uninstall = packageStorage::uninstall,
+            uninstall = packageChanges::uninstall,
             show = shownMunicipality::show,
             shownPackageId = shownMunicipality.id,
             installedPackagesChanges = installedPackagesChanges,
         )
+    }
 
     companion object {
         // Also used by scripts/install-test-package.sh.

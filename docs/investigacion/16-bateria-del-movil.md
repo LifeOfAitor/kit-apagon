@@ -1,6 +1,7 @@
 # Investigación: consejos para que dure la batería del móvil
 
-Fecha: 2026-12-09. Estado: primera revisión, pendiente de una decisión del propietario.
+Fecha: 2026-12-09. Estado: decidida el mismo día (decisión 0026): consejos de sentido común sin fuente oficial,
+en su propia pantalla.
 
 ## Pregunta
 

@@ -1,11 +1,13 @@
 package io.github.lifeofaitor.kitapagon.feature.map
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +28,10 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceSource
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
-/** Everything known about a place, with the origin of the data always visible (decision 0011). */
+/**
+ * Everything known about a place and the origin of the data (decision 0011). It scrolls when the
+ * screen is short, so the call and the origin are always within reach.
+ */
 @Composable
 internal fun PlaceDetailsCard(
     place: Place,
@@ -34,9 +39,10 @@ internal fun PlaceDetailsCard(
     onCallPhone: (String) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val scrollState = remember(place) { ScrollState(initial = 0) }
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(Spacing.medium),
+            modifier = Modifier.verticalScroll(scrollState).padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.small),
         ) {
             PlaceTitleRow(place, onClose)

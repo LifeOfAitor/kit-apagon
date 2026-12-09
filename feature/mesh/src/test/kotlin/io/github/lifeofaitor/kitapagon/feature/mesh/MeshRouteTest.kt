@@ -100,7 +100,9 @@ class MeshRouteTest {
         composeRule.onNodeWithText("necesita el Bluetooth activado", substring = true).performScrollTo()
     }
 
+    // On a small phone of 640dp: in the default test window, shorter than any phone, the header would scroll.
     @Test
+    @Config(qualifiers = "w360dp-h640dp")
     fun switchingBluetoothOffWhileOnShowsTheWarningAndItCanBeTurnedOnAgain() {
         switchBluetooth(on = true)
         show()

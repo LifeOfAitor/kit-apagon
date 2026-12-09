@@ -137,9 +137,6 @@ fun GeographicBounds.union(other: GeographicBounds): GeographicBounds =
         north = maxOf(north, other.north),
     )
 
-fun GeographicBounds.contains(point: GeographicPoint): Boolean =
-    point.longitude in west..east && point.latitude in south..north
-
 /** The smallest rectangle containing every one, or null for none. */
 fun Iterable<GeographicBounds>.unionOrNull(): GeographicBounds? = reduceOrNull(GeographicBounds::union)
 

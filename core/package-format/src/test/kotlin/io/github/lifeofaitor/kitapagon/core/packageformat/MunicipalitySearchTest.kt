@@ -50,8 +50,29 @@ class MunicipalitySearchTest {
         val ids = idsFor("ar")
 
         assertEquals(listOf("ES-31025", "ES-31013"), ids)
-        assertEquals(listOf("ES-20069", "ES-05190"), idsFor("san"))
+        assertEquals(listOf("ES-05190", "ES-20069"), idsFor("san"))
         assertEquals(listOf("ES-48020"), idsFor("Bilbao"))
+    }
+
+    // In OpenStreetMap, Villamayor de Gállego carries as an alternative name the official name of its neighbour, and
+    // it came out first because it goes first in alphabetical order.
+    @Test
+    fun atTheSameRankTheOfficialNameGoesBeforeAnAlternativeName() {
+        val neighbours =
+            MunicipalitySearch(
+                municipalityList(
+                    provinces = listOf(provinceEntry("50", "Zaragoza")),
+                    municipalities =
+                        listOf(
+                            municipalityEntry("ES-50903", "Villamayor de Gállego", listOf("Villanueva de Gállego")),
+                            municipalityEntry("ES-50288", "Villanueva de Gállego", emptyList()),
+                        ),
+                ),
+            )
+
+        val ids = neighbours.search("Villanueva de Gallego").map { it.municipality.id.value }
+
+        assertEquals(listOf("ES-50288", "ES-50903"), ids)
     }
 
     @Test

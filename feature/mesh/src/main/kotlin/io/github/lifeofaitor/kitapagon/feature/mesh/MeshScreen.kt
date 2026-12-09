@@ -71,8 +71,14 @@ class MeshScreenActions(
     val onTurnOn: () -> Unit,
     val onTurnOff: () -> Unit,
     val bluetooth: BluetoothActions,
-    val onOpenLocationSettings: () -> Unit,
+    val settings: SettingsActions,
     val chat: MeshChatActions,
+)
+
+/** The screens of the system settings that the mesh screen opens; those of Bluetooth go with the rest of Bluetooth. */
+class SettingsActions(
+    val onOpenLocation: () -> Unit,
+    val onOpenApp: () -> Unit,
 )
 
 /** What the person can do about Bluetooth from the screen; the app never switches it off by itself. */
@@ -95,23 +101,27 @@ fun MeshScreen(
     val mode = state.mode
     val keyboardCloser = remember { FocusRequester() }
     Surface(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier =
-                Modifier
-                    .safeDrawingPadding()
-                    .closesTheKeyboardOnTap(keyboardCloser)
-                    .padding(horizontal = Spacing.large),
-        ) {
-            if (mode is MeshScreenMode.Chat) ChatHeader(state, mode.on, actions)
-            ScrollingPart(state, mode, actions, Modifier.weight(1f))
-            if (mode is MeshScreenMode.Chat) {
-                MessageComposer(
-                    draft = state.chat.draft,
-                    actions = actions.chat,
-                    canSend = state.bluetooth.isOn,
-                    modifier = Modifier.padding(bottom = Spacing.medium),
-                )
-            }
+        val screenModifier =
+            Modifier
+                .safeDrawingPadding()
+                .closesTheKeyboardOnTap(keyboardCloser)
+                .padding(horizontal = Spacing.large)
+        if (mode is MeshScreenMode.Chat) {
+            ChatLayout(
+                header = { ChatHeader(state, mode.on, actions) },
+                messages = { ScrollingPart(state, mode, actions) },
+                composer = {
+                    MessageComposer(
+                        draft = state.chat.draft,
+                        actions = actions.chat,
+                        canSend = state.bluetooth.isOn,
+                        modifier = Modifier.padding(bottom = Spacing.medium),
+                    )
+                },
+                modifier = screenModifier,
+            )
+        } else {
+            ScrollingPart(state, mode, actions, screenModifier)
         }
     }
 }
@@ -128,7 +138,10 @@ private fun ChatHeader(
     actions: MeshScreenActions,
 ) {
     Column(
-        modifier = Modifier.padding(top = Spacing.large, bottom = Spacing.small),
+        modifier =
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(top = Spacing.large, bottom = Spacing.small),
         verticalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
         Row(
@@ -162,7 +175,7 @@ private fun SwitchedOffWhileOn(
             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
         ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
     } else if (state.isLocationOff) {
-        LocationOff(R.string.mesh_location_off_while_on, actions.onOpenLocationSettings)
+        LocationOff(R.string.mesh_location_off_while_on, actions.settings.onOpenLocation)
     }
 }
 
@@ -204,7 +217,7 @@ private fun ScrollingPart(
     ) { MeshScreenBody(state, mode, actions) }
 }
 
-// The open chat keeps its title and the 112 reminder in the header, which does not scroll.
+// The open chat keeps its title and the 112 reminder in the header, above the messages.
 @Composable
 private fun MeshScreenBody(
     state: MeshScreenState,
@@ -239,11 +252,16 @@ private fun MeshOff(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
+    // After two refusals Android no longer asks, so the permission can only be given in the settings of the app.
     if (state.turnOnProgress == TurnOnProgress.PERMISSION_DENIED) {
         Text(stringResource(R.string.mesh_permission_denied), color = MaterialTheme.colorScheme.error)
+        OutlinedButton(
+            onClick = actions.settings.onOpenApp,
+            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
+        ) { Text(stringResource(R.string.mesh_open_app_settings)) }
     }
     BluetoothBeforeTurningOn(state, actions.bluetooth.onOpenSettings)
-    if (state.isLocationOff) LocationOff(R.string.mesh_location_off_before, actions.onOpenLocationSettings)
+    if (state.isLocationOff) LocationOff(R.string.mesh_location_off_before, actions.settings.onOpenLocation)
     Button(
         onClick = actions.onTurnOn,
         enabled = isNicknameValid,

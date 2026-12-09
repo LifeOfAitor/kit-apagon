@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.lifeofaitor.kitapagon.app.about.AboutScreen
 import io.github.lifeofaitor.kitapagon.app.about.AboutTexts
@@ -98,6 +99,7 @@ private fun MapRoute(
                 MapViewModel(
                     appContainer.installedPackages,
                     Dispatchers.IO,
+                    createSavedStateHandle(),
                     appContainer.installedPackagesChanges,
                     appContainer.shownMunicipality.id,
                 )

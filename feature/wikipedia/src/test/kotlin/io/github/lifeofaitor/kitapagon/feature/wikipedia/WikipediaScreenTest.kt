@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
@@ -122,7 +123,7 @@ class WikipediaScreenTest {
     }
 
     private fun show(source: WikipediaSource) {
-        val viewModel = WikipediaViewModel({ source }, Dispatchers.IO)
+        val viewModel = WikipediaViewModel({ source }, Dispatchers.IO, SavedStateHandle())
         composeRule.setContent { WikipediaScreen(viewModel) }
     }
 

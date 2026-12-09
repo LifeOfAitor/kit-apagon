@@ -40,7 +40,9 @@ internal class FakePackageDownloads : PackageDownloads {
         cancelled += job
     }
 
-    override val installedCount: Flow<Int> = MutableStateFlow(0)
+    val installations = MutableStateFlow(0)
+
+    override val installedCount: Flow<Int> = installations
 
     override suspend fun packagesBeingDownloaded(): Set<PackageId> = started.map { it.info.id }.toSet()
 

@@ -77,6 +77,30 @@ class MapViewModelTest {
         }
 
     @Test
+    fun leavesAMunicipalityAsSoonAsItIsDeleted() =
+        runTest(testDispatcher) {
+            installMap(validHeader(IRUN_AREA))
+            installMap(validHeader(IRUN_AREA), BILBAO)
+            val installedPackagesChanges = MutableStateFlow(0)
+            val viewModel =
+                MapViewModel(
+                    InstalledPackages(temporaryFolder.root),
+                    testDispatcher,
+                    installedPackagesChanges,
+                    flowOf(BILBAO),
+                )
+            viewModel.state.test {
+                assertEquals(MapScreenState.Loading, awaitItem())
+                assertEquals(BILBAO, (awaitItem() as MapScreenState.Ready).packageId)
+
+                packageDirectory(BILBAO).deleteRecursively()
+                installedPackagesChanges.value = 1
+
+                assertEquals(IRUN, (awaitItem() as MapScreenState.Ready).packageId)
+            }
+        }
+
+    @Test
     fun showsTheMunicipalityChosenAndItsName() =
         runTest(testDispatcher) {
             installMap(validHeader(IRUN_AREA))

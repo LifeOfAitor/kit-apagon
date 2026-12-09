@@ -1,6 +1,7 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,7 +35,7 @@ import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import kotlinx.coroutines.launch
 
 /**
- * The essential Wikipedia of the app (decisions 0022 and 0023): a search by title and the article, always under the
+ * The essential Wikipedia of the app (decisions 0022 and 0023): a search by title and the article, always with the
  * notice that it is not an official source.
  */
 @Composable
@@ -57,7 +58,6 @@ fun WikipediaScreen(
             modifier = Modifier.padding(padding).safeDrawingPadding().padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
-            NotOfficialNotice()
             WikipediaBody(state, viewModel) { scope.launch { snackbars.showSnackbar(externalLinkMessage) } }
         }
     }
@@ -81,10 +81,12 @@ private fun WikipediaBody(
         }
 
         archive is ArchiveState.Unavailable -> {
+            NotOfficialNotice()
             Text(stringResource(R.string.wikipedia_unavailable), color = MaterialTheme.colorScheme.error)
         }
 
         else -> {
+            NotOfficialNotice()
             Text(stringResource(R.string.wikipedia_opening))
         }
     }
@@ -97,6 +99,7 @@ private fun Article(
     onExternalLink: () -> Unit,
     onClose: () -> Unit,
 ) {
+    NotOfficialNotice()
     OutlinedButton(onClick = onClose, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
         Text(stringResource(R.string.wikipedia_back_to_search))
     }
@@ -117,17 +120,13 @@ private fun Search(
 ) {
     val page = state.indexPage
     BackHandler(enabled = page != null) { viewModel.closeIndexPage() }
-    OutlinedTextField(
-        value = state.query,
-        onValueChange = viewModel::search,
-        label = { Text(stringResource(R.string.wikipedia_search_label)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        modifier = Modifier.fillMaxWidth(),
-    )
-    // Each page of the index opens at its beginning, not where the previous one was scrolled to.
+    // Each page of the index opens at its beginning, not where the previous one was scrolled to. One list that
+    // scrolls as a whole, so that sideways with the keyboard open the notice scrolls away instead of squeezing the
+    // field, which stays at the top.
     key(page) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+            item { NotOfficialNotice() }
+            stickyHeader(key = SEARCH_FIELD_KEY) { SearchField(state.query, viewModel::search) }
             when {
                 state.query.isNotBlank() -> results(state.results, viewModel::open)
                 page != null -> indexPage(archive.index, page, viewModel)
@@ -136,3 +135,21 @@ private fun Search(
         }
     }
 }
+
+// The list scrolls under the field, so it needs the background of the screen.
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        label = { Text(stringResource(R.string.wikipedia_search_label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background),
+    )
+}
+
+private const val SEARCH_FIELD_KEY = "search field"

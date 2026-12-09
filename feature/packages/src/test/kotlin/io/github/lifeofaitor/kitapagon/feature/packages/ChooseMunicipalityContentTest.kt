@@ -1,10 +1,24 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadProgress
 import io.github.lifeofaitor.kitapagon.core.packageformat.municipalityList
@@ -13,6 +27,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class ChooseMunicipalityContentTest {
@@ -38,6 +54,32 @@ class ChooseMunicipalityContentTest {
         composeRule.onNodeWithText("Escribe el nombre de tu municipio", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Nombre del municipio").performTextInput("iru")
         assertEquals(listOf("search iru"), requested)
+    }
+
+    // A phone sideways with the largest text of Android 10, as on the Moto G7 Plus: the keyboard that opens when the
+    // field is touched leaves little more than the field, and the title and the warning above it squeezed it and
+    // clipped what was typed.
+    @Test
+    @Config(qualifiers = "w640dp-h360dp")
+    fun sidewaysWithTheKeyboardOpenTheSearchFieldKeepsItsWholeHeight() {
+        RuntimeEnvironment.setFontScale(LARGEST_FONT_SCALE_OF_ANDROID_10)
+        var heightAboveTheKeyboard by mutableStateOf(Dp.Unspecified)
+        composeRule.setContent {
+            ChooseMunicipalityContent(
+                ChooseMunicipalityState(list = ready, query = "iru", matches = listOf(IRUN_MATCH)),
+                actions,
+                Modifier.height(heightAboveTheKeyboard),
+                isNetworkBlocked = true,
+            )
+        }
+        val field = composeRule.onNode(hasSetTextAction())
+
+        field.performClick()
+        heightAboveTheKeyboard = HEIGHT_ABOVE_THE_KEYBOARD_SIDEWAYS
+
+        field.assertHeightIsAtLeast(OutlinedTextFieldDefaults.MinHeight).assertIsDisplayed()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Irun"))
+        composeRule.onNodeWithText("Irun").assertIsDisplayed()
     }
 
     @Test
@@ -71,6 +113,23 @@ class ChooseMunicipalityContentTest {
         composeRule.onNodeWithText("Descargar").performClick()
         composeRule.onNodeWithText("Elegir otro").performClick()
         assertEquals(listOf("download", "choose another"), requested)
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h300dp")
+    fun sidewaysWithLargeTextTheDownloadButtonCanBeReached() {
+        RuntimeEnvironment.setFontScale(LARGEST_FONT_SCALE_OF_ANDROID_10)
+        show(
+            ChooseMunicipalityState(
+                list = ready,
+                selection = Selection.ReadyToDownload(IRUN_MATCH, downloadableIrun()),
+            ),
+            isNetworkBlocked = true,
+        )
+
+        composeRule.onNodeWithText("Descargar").performScrollTo().performClick()
+
+        assertEquals(listOf("download"), requested)
     }
 
     @Test
@@ -118,8 +177,11 @@ class ChooseMunicipalityContentTest {
         assertEquals("0,1 MB", spanishSizeOf(54_792))
     }
 
-    private fun show(state: ChooseMunicipalityState) {
-        composeRule.setContent { ChooseMunicipalityContent(state, actions) }
+    private fun show(
+        state: ChooseMunicipalityState,
+        isNetworkBlocked: Boolean = false,
+    ) {
+        composeRule.setContent { ChooseMunicipalityContent(state, actions, isNetworkBlocked = isNetworkBlocked) }
     }
 
     private val actions =
@@ -131,4 +193,9 @@ class ChooseMunicipalityContentTest {
             onDownload = { requested += "download" },
             onCancelDownload = { requested += "cancel" },
         )
+
+    private companion object {
+        const val LARGEST_FONT_SCALE_OF_ANDROID_10 = 1.3f
+        val HEIGHT_ABOVE_THE_KEYBOARD_SIDEWAYS = 140.dp
+    }
 }

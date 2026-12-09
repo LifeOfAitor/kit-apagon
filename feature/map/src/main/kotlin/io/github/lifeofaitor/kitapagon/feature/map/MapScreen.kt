@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.feature.map
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -248,6 +249,10 @@ private fun ViewModeButton(
     }
 }
 
+/**
+ * The details of a place go below the map, never over it, so the map centres the place in the part
+ * that can be seen. They take at most [DETAILS_MAXIMUM_SHARE] of the height and scroll beyond it.
+ */
 @Composable
 private fun MapWithDetails(
     state: MapScreenState.Ready,
@@ -255,21 +260,29 @@ private fun MapWithDetails(
     actions: MapScreenActions,
     readyMapContent: @Composable (MapScreenState.Ready, Place?) -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        readyMapContent(state, selectedPlace)
-        Column(modifier = Modifier.align(Alignment.BottomStart).padding(Spacing.small)) {
-            selectedPlace?.let { place ->
-                PlaceDetailsCard(place, onClose = actions.onCloseDetails, onCallPhone = actions.onCallPhone)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val detailsMaximumHeight = maxHeight * DETAILS_MAXIMUM_SHARE
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                readyMapContent(state, selectedPlace)
+                MapAttribution(modifier = Modifier.align(Alignment.BottomStart).padding(Spacing.small))
             }
-            MapAttribution()
+            selectedPlace?.let { place ->
+                PlaceDetailsCard(
+                    place = place,
+                    onClose = actions.onCloseDetails,
+                    onCallPhone = actions.onCallPhone,
+                    modifier = Modifier.heightIn(max = detailsMaximumHeight).padding(Spacing.small),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun MapAttribution() {
+private fun MapAttribution(modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.padding(top = Spacing.small),
+        modifier = modifier,
         color = MaterialTheme.colorScheme.surface.copy(alpha = ATTRIBUTION_BACKGROUND_OPACITY),
         shape = MaterialTheme.shapes.small,
     ) {
@@ -301,3 +314,6 @@ private fun CenteredMessage(
 }
 
 private const val ATTRIBUTION_BACKGROUND_OPACITY = 0.8f
+
+// With the phone sideways and the largest text, a third of the height still shows where the place is.
+private const val DETAILS_MAXIMUM_SHARE = 2f / 3f

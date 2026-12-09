@@ -1,10 +1,18 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,11 +21,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.io.IOException
 
 @RunWith(AndroidJUnit4::class)
@@ -45,6 +57,25 @@ class WikipediaScreenTest {
         waitForText("Agua potable")
         composeRule.onNodeWithText("Buscar un artículo por su título").performTextReplacement("zzz")
         waitForText("Ningún artículo de la Wikipedia esencial tiene ese título.")
+    }
+
+    // A phone sideways with the largest text of Android 10, as on the Moto G7 Plus: the keyboard that opens when the
+    // field is touched leaves little more than the field, and the notice above it squeezed the field until it could
+    // not be seen.
+    @Test
+    @Config(qualifiers = "w640dp-h360dp")
+    fun sidewaysWithTheKeyboardOpenTheSearchFieldKeepsItsWholeHeight() {
+        RuntimeEnvironment.setFontScale(LARGEST_FONT_SCALE_OF_ANDROID_10)
+        var heightAboveTheKeyboard by mutableStateOf(Dp.Unspecified)
+        val viewModel = WikipediaViewModel({ TestWikipedia() }, Dispatchers.IO)
+        composeRule.setContent { WikipediaScreen(viewModel, Modifier.height(heightAboveTheKeyboard)) }
+        waitForText("Buscar un artículo por su título")
+        val field = composeRule.onNode(hasSetTextAction())
+
+        field.performClick()
+        heightAboveTheKeyboard = HEIGHT_ABOVE_THE_KEYBOARD_SIDEWAYS
+
+        field.assertHeightIsAtLeast(OutlinedTextFieldDefaults.MinHeight).assertIsDisplayed()
     }
 
     @Test
@@ -150,5 +181,7 @@ class WikipediaScreenTest {
 
     private companion object {
         const val ALL_ARTICLES = "Todos los artículos, de la A a la Z"
+        const val LARGEST_FONT_SCALE_OF_ANDROID_10 = 1.3f
+        val HEIGHT_ABOVE_THE_KEYBOARD_SIDEWAYS = 140.dp
     }
 }

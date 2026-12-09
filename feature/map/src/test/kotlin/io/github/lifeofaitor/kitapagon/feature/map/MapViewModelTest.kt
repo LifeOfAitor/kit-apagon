@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.map
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackageInfoWriter
 import io.github.lifeofaitor.kitapagon.core.packageformat.InstalledPackages
@@ -53,7 +54,7 @@ class MapViewModelTest {
     @Test
     fun reportsThatNoPackageIsInstalled() =
         runTest(testDispatcher) {
-            createViewModel().state.test {
+            viewModelOf().state.test {
                 assertEquals(MapScreenState.Loading, awaitItem())
                 assertEquals(MapScreenState.NoPackageInstalled, awaitItem())
             }
@@ -64,7 +65,7 @@ class MapViewModelTest {
         runTest(testDispatcher) {
             val installedPackagesChanges = MutableStateFlow(0)
             val viewModel =
-                MapViewModel(InstalledPackages(temporaryFolder.root), testDispatcher, installedPackagesChanges)
+                viewModelOf(changes = installedPackagesChanges)
             viewModel.state.test {
                 assertEquals(MapScreenState.Loading, awaitItem())
                 assertEquals(MapScreenState.NoPackageInstalled, awaitItem())
@@ -83,12 +84,7 @@ class MapViewModelTest {
             installMap(validHeader(IRUN_AREA), BILBAO)
             val installedPackagesChanges = MutableStateFlow(0)
             val viewModel =
-                MapViewModel(
-                    InstalledPackages(temporaryFolder.root),
-                    testDispatcher,
-                    installedPackagesChanges,
-                    flowOf(BILBAO),
-                )
+                viewModelOf(changes = installedPackagesChanges, shown = flowOf(BILBAO))
             viewModel.state.test {
                 assertEquals(MapScreenState.Loading, awaitItem())
                 assertEquals(BILBAO, (awaitItem() as MapScreenState.Ready).packageId)
@@ -137,7 +133,7 @@ class MapViewModelTest {
             installMap(validHeader(IRUN_AREA))
             installMap(validHeader(IRUN_AREA), BILBAO)
             val shown = MutableStateFlow<PackageId?>(IRUN)
-            val viewModel = MapViewModel(InstalledPackages(temporaryFolder.root), testDispatcher, flowOf(Unit), shown)
+            val viewModel = viewModelOf(shown = shown)
             advanceUntilIdle()
             viewModel.selectPlace(PHARMACY)
 
@@ -149,11 +145,41 @@ class MapViewModelTest {
         }
 
     @Test
+    fun whatWasDoneWithThePlacesComesBackAfterAndroidClosesTheApp() =
+        runTest(testDispatcher) {
+            installMap(validHeader(IRUN_AREA))
+            installPlaces(PlacesFileWriter.write(listOf(PHARMACY, HOSPITAL)))
+            val keptByAndroid = SavedStateHandle()
+            val before = viewModelOf(keptByAndroid).also { advanceUntilIdle() }
+            before.showList()
+            before.filterListBy(PlaceCategory.PHARMACY)
+            before.showPlaceOnMap(PHARMACY)
+
+            val after = viewModelOf(keptByAndroid).also { advanceUntilIdle() }
+
+            assertEquals(before.interaction.value, after.interaction.value)
+        }
+
+    @Test
+    fun whatWasKeptForAnotherMunicipalityIsLeftOut() =
+        runTest(testDispatcher) {
+            installMap(validHeader(IRUN_AREA))
+            installMap(validHeader(IRUN_AREA), BILBAO)
+            val keptByAndroid = SavedStateHandle()
+            viewModelOf(keptByAndroid).also { advanceUntilIdle() }.showList()
+
+            val bilbao = viewModelOf(keptByAndroid, shown = flowOf(BILBAO))
+            advanceUntilIdle()
+
+            assertEquals(PlacesInteraction(), bilbao.interaction.value)
+        }
+
+    @Test
     fun showsTheInstalledPackageWithTheBoundsFromItsHeader() =
         runTest(testDispatcher) {
             val mapFile = installMap(validHeader(IRUN_AREA))
 
-            createViewModel().state.test {
+            viewModelOf().state.test {
                 assertEquals(MapScreenState.Loading, awaitItem())
                 assertEquals(MapScreenState.Ready(IRUN, mapFile, IRUN_AREA), awaitItem())
             }
@@ -164,7 +190,7 @@ class MapViewModelTest {
         runTest(testDispatcher) {
             installMap("not a map".toByteArray())
 
-            createViewModel().state.test {
+            viewModelOf().state.test {
                 assertEquals(MapScreenState.Loading, awaitItem())
                 assertEquals(MapScreenState.PackageDamaged(IRUN), awaitItem())
             }
@@ -197,7 +223,7 @@ class MapViewModelTest {
     @Test
     fun openingTheListClosesTheDetailsOfThePlace() =
         runTest(testDispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = viewModelOf()
             viewModel.selectPlace(PHARMACY)
 
             viewModel.showList()
@@ -208,7 +234,7 @@ class MapViewModelTest {
     @Test
     fun aPlaceChosenInTheListOpensOnTheMap() =
         runTest(testDispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = viewModelOf()
             viewModel.showList()
             viewModel.filterListBy(PlaceCategory.PHARMACY)
 
@@ -222,7 +248,7 @@ class MapViewModelTest {
     @Test
     fun closingTheDetailsKeepsTheMapOpen() =
         runTest(testDispatcher) {
-            val viewModel = createViewModel()
+            val viewModel = viewModelOf()
             viewModel.selectPlace(PHARMACY)
 
             viewModel.clearSelectedPlace()
@@ -233,15 +259,18 @@ class MapViewModelTest {
 
     private suspend fun awaitReadyState(shownPackageId: Flow<PackageId?> = flowOf(null)): MapScreenState.Ready {
         var ready: MapScreenState.Ready? = null
-        MapViewModel(InstalledPackages(temporaryFolder.root), testDispatcher, flowOf(Unit), shownPackageId).state.test {
+        viewModelOf(shown = shownPackageId).state.test {
             assertEquals(MapScreenState.Loading, awaitItem())
             ready = awaitItem() as MapScreenState.Ready
         }
         return checkNotNull(ready)
     }
 
-    private fun createViewModel(): MapViewModel =
-        MapViewModel(InstalledPackages(temporaryFolder.root), ioDispatcher = testDispatcher)
+    private fun viewModelOf(
+        savedState: SavedStateHandle = SavedStateHandle(),
+        changes: Flow<Any?> = flowOf(Unit),
+        shown: Flow<PackageId?> = flowOf(null),
+    ): MapViewModel = MapViewModel(InstalledPackages(temporaryFolder.root), testDispatcher, savedState, changes, shown)
 
     private fun packageDirectory(id: PackageId = IRUN): File = File(temporaryFolder.root, id.value).apply { mkdirs() }
 

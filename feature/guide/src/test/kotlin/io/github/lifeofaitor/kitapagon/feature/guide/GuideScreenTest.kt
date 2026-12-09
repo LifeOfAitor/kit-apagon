@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -62,6 +63,20 @@ class GuideScreenTest {
 
         composeRule.onNodeWithText("Qué hacer en un apagón").assertIsDisplayed()
         composeRule.onNodeWithText(FIRST_TOPIC).assertIsDisplayed()
+    }
+
+    // Android closes the app to free memory and brings it back with the guide read again from the start.
+    @Test
+    fun theGuideComesBackWhereItWasLeft() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { GuideScreen(texts) }
+        waitForText(FIRST_TOPIC)
+        scrollTo(LAST_TOPIC)
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        waitForText(LAST_TOPIC)
+        composeRule.onNodeWithText(LAST_TOPIC).assertIsDisplayed()
     }
 
     // The call is on the home screen; the guide keeps the notice without the button (decision 0024).

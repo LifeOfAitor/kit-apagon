@@ -99,6 +99,7 @@ private fun MapRoute(
                 MapViewModel(
                     appContainer.installedPackages,
                     Dispatchers.IO,
+                    createSavedStateHandle(),
                     appContainer.installedPackagesChanges,
                     appContainer.shownMunicipality.id,
                 )

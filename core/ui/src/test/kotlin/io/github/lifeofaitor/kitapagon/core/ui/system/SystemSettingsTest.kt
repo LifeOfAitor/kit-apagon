@@ -49,12 +49,31 @@ class SystemSettingsTest {
         assertNull(shadowOf(application).nextStartedActivity)
     }
 
-    private fun settingsScreens(vararg actions: String) {
+    @Test
+    fun opensTheSettingsOfThisApp() {
+        settingsScreens(Settings.ACTION_SETTINGS)
+        settingsScreens(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, dataScheme = "package")
+
+        openAppSettings(application)
+
+        val opened = shadowOf(application).nextStartedActivity
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, opened.action)
+        assertEquals("package:${application.packageName}", opened.dataString)
+    }
+
+    private fun settingsScreens(
+        vararg actions: String,
+        dataScheme: String? = null,
+    ) {
         val packageManager = shadowOf(application.packageManager)
         val settings = ComponentName("com.android.settings", "com.android.settings.Settings")
         packageManager.addActivityIfNotPresent(settings)
         actions.forEach { action ->
-            val filter = IntentFilter(action).apply { addCategory(Intent.CATEGORY_DEFAULT) }
+            val filter =
+                IntentFilter(action).apply {
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                    dataScheme?.let(::addDataScheme)
+                }
             packageManager.addIntentFilterForActivity(settings, filter)
         }
     }

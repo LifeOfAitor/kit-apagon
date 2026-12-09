@@ -22,11 +22,15 @@ class MunicipalitySearch(
         list.municipalities.map { municipality ->
             Candidate(
                 municipality,
-                (listOf(municipality.names.official) + municipality.names.alternatives).map(::comparable),
+                comparable(municipality.names.official),
+                municipality.names.alternatives.map(::comparable),
             )
         }
 
-    /** The best matches first: whole name, then start of the name, then start of a word, then any part. */
+    /**
+     * The best matches first: whole name, then start of the name, then start of a word, then any part. At the same
+     * rank, a match by the official name goes before one by an alternative name, which may be wrong or shared.
+     */
     fun search(
         query: String,
         maximumResults: Int = DEFAULT_MAXIMUM_RESULTS,
@@ -34,8 +38,8 @@ class MunicipalitySearch(
         val comparableQuery = comparable(query)
         if (comparableQuery.isEmpty()) return emptyList()
         return candidates
-            .mapNotNull { candidate -> candidate.rankFor(comparableQuery)?.let { rank -> rank to candidate } }
-            .sortedWith(compareBy({ it.first }, { it.second.names.first() }, { it.second.municipality.id.value }))
+            .mapNotNull { candidate -> candidate.closenessTo(comparableQuery)?.let { it to candidate } }
+            .sortedWith(compareBy({ it.first }, { it.second.officialName }, { it.second.municipality.id.value }))
             .take(maximumResults)
             .map { (_, candidate) ->
                 MunicipalityMatch(candidate.municipality, provinceNames[candidate.municipality.provinceCode].orEmpty())
@@ -44,9 +48,18 @@ class MunicipalitySearch(
 
     private class Candidate(
         val municipality: MunicipalityEntry,
-        val names: List<String>,
+        val officialName: String,
+        private val alternativeNames: List<String>,
     ) {
-        fun rankFor(query: String): Int? = names.mapNotNull { name -> rankOf(name, query) }.minOrNull()
+        fun closenessTo(query: String): Closeness? {
+            val byOfficialName = rankOf(officialName, query)?.let { rank -> Closeness(rank, isByOfficialName = true) }
+            val byAlternativeName =
+                alternativeNames
+                    .mapNotNull { name -> rankOf(name, query) }
+                    .minOrNull()
+                    ?.let { rank -> Closeness(rank, isByOfficialName = false) }
+            return listOfNotNull(byOfficialName, byAlternativeName).minOrNull()
+        }
 
         private fun rankOf(
             name: String,
@@ -59,6 +72,15 @@ class MunicipalitySearch(
                 name.contains(query) -> ANY_PART
                 else -> null
             }
+    }
+
+    /** How well a municipality matches a search: the rank of its best name and whether it is the official one. */
+    private data class Closeness(
+        val rank: Int,
+        val isByOfficialName: Boolean,
+    ) : Comparable<Closeness> {
+        override fun compareTo(other: Closeness): Int =
+            compareValuesBy(this, other, { it.rank }, { !it.isByOfficialName })
     }
 
     companion object {

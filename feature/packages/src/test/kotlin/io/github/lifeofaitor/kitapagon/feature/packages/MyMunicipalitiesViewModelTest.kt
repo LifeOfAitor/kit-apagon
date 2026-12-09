@@ -7,7 +7,7 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.installedPackageInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -152,16 +152,21 @@ class MyMunicipalitiesViewModelTest {
 
     private fun createViewModel(): MyMunicipalitiesViewModel {
         val installedPackages = InstalledPackages(temporaryFolder.root)
+        val installedPackagesChanges = MutableStateFlow(0)
         return MyMunicipalitiesViewModel(
             MyMunicipalitiesSources(
                 listInstalled = installedPackages::list,
-                uninstall = { id -> deletionWorks && File(temporaryFolder.root, id.value).deleteRecursively() },
+                uninstall = { id ->
+                    val deleted = deletionWorks && File(temporaryFolder.root, id.value).deleteRecursively()
+                    installedPackagesChanges.update { count -> count + 1 }
+                    deleted
+                },
                 show = { id ->
                     shownRequests += id
                     shownId.value = id
                 },
                 shownPackageId = shownId,
-                installedPackagesChanges = flowOf(Unit),
+                installedPackagesChanges = installedPackagesChanges,
             ),
             testDispatcher,
         )

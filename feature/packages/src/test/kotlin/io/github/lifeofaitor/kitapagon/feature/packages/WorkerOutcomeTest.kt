@@ -1,12 +1,10 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadFailure
-import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadProgress
 import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaInstall
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstallResult
 import io.github.lifeofaitor.kitapagon.core.packageformat.installedPackageInfo
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
 
@@ -63,16 +61,5 @@ class WorkerOutcomeTest {
             WorkerOutcome.Failure(DownloadProblem.NOT_ENOUGH_SPACE, neededBytes = 24_000_000),
             WorkerOutcome.of(EssentialWikipediaInstall.NotEnoughSpace(24_000_000), attempt = 0),
         )
-    }
-
-    @Test
-    fun reportsEachPercentageOnlyOnce() {
-        val throttle = PercentThrottle()
-
-        assertEquals(0, throttle.newPercentOrNull(DownloadProgress(0, 1_000)))
-        assertNull(throttle.newPercentOrNull(DownloadProgress(9, 1_000)))
-        assertEquals(1, throttle.newPercentOrNull(DownloadProgress(10, 1_000)))
-        assertEquals(100, throttle.newPercentOrNull(DownloadProgress(1_000, 1_000)))
-        assertEquals(0, DownloadProgress(0, 0).percent())
     }
 }

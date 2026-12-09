@@ -1,10 +1,12 @@
 package io.github.lifeofaitor.kitapagon.feature.mesh
 
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -185,7 +188,9 @@ class MeshScreenTest {
         assertEquals(listOf("settings"), events)
     }
 
+    // On a small phone of 640dp: in the default test window, shorter than any phone, the header would scroll.
     @Test
+    @Config(qualifiers = "w360dp-h640dp")
     fun whileOnItWarnsThatBluetoothWasSwitchedOffAndAsksToTurnItOn() {
         show(on(BluetoothState(isAvailable = true, isOn = false)))
 
@@ -215,7 +220,9 @@ class MeshScreenTest {
         composeRule.onNodeWithText("Ajustes de ubicación").assertDoesNotExist()
     }
 
+    // On a small phone of 640dp: in the default test window, shorter than any phone, the header would scroll.
     @Test
+    @Config(qualifiers = "w360dp-h640dp")
     fun whileOnWithTheLocationOffTheHeaderSaysOnlyOthersCanFindThisPhone() {
         show(on().copy(isLocationOff = true))
 
@@ -280,6 +287,24 @@ class MeshScreenTest {
         composeRule.onNodeWithContentDescription("Enviar").assertIsDisplayed()
     }
 
+    // A phone sideways with the largest text of Android 10, as on the Moto G7 Plus: the header could fill the screen
+    // and leave no room for a single message.
+    @Test
+    @Config(qualifiers = "w640dp-h360dp")
+    fun sidewaysWithLargeTextTheNewestMessageIsEntirelyVisible() {
+        RuntimeEnvironment.setFontScale(LARGEST_FONT_SCALE_OF_ANDROID_10)
+        val luis = PeerId.of(ByteArray(8) { 0x44 })
+        val messages = (1..40).map { PublicMessage(luis, "Luis", "Mensaje número $it", 0) }
+
+        val bluetoothOff = BluetoothState(isAvailable = true, isOn = false)
+
+        show(on(bluetooth = bluetoothOff, chat = MeshChatState(messages = messages)))
+
+        composeRule.onNodeWithText("Mensaje número 40").assertIsEntirelyVisible()
+        composeRule.onNodeWithText("Apagar").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Enviar").assertIsEntirelyVisible()
+    }
+
     // As in any chat, a tap outside the message being written closes the keyboard; the buttons keep working. On a
     // small phone of 640dp: the default test window is shorter than any phone, and the fixed parts would fill it.
     @Test
@@ -321,5 +346,14 @@ class MeshScreenTest {
         show(on(bluetooth = BluetoothState(isAvailable = true, isOn = false), chat = MeshChatState(draft = "Hola")))
 
         composeRule.onNodeWithContentDescription("Enviar").assertIsNotEnabled()
+    }
+
+    // A scrolling area or the edge of the screen clips what it hides, so the visible bounds are smaller.
+    private fun SemanticsNodeInteraction.assertIsEntirelyVisible() {
+        assertEquals(getUnclippedBoundsInRoot(), getBoundsInRoot())
+    }
+
+    private companion object {
+        const val LARGEST_FONT_SCALE_OF_ANDROID_10 = 1.3f
     }
 }

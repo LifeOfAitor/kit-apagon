@@ -101,23 +101,27 @@ fun MeshScreen(
     val mode = state.mode
     val keyboardCloser = remember { FocusRequester() }
     Surface(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier =
-                Modifier
-                    .safeDrawingPadding()
-                    .closesTheKeyboardOnTap(keyboardCloser)
-                    .padding(horizontal = Spacing.large),
-        ) {
-            if (mode is MeshScreenMode.Chat) ChatHeader(state, mode.on, actions)
-            ScrollingPart(state, mode, actions, Modifier.weight(1f))
-            if (mode is MeshScreenMode.Chat) {
-                MessageComposer(
-                    draft = state.chat.draft,
-                    actions = actions.chat,
-                    canSend = state.bluetooth.isOn,
-                    modifier = Modifier.padding(bottom = Spacing.medium),
-                )
-            }
+        val screenModifier =
+            Modifier
+                .safeDrawingPadding()
+                .closesTheKeyboardOnTap(keyboardCloser)
+                .padding(horizontal = Spacing.large)
+        if (mode is MeshScreenMode.Chat) {
+            ChatLayout(
+                header = { ChatHeader(state, mode.on, actions) },
+                messages = { ScrollingPart(state, mode, actions) },
+                composer = {
+                    MessageComposer(
+                        draft = state.chat.draft,
+                        actions = actions.chat,
+                        canSend = state.bluetooth.isOn,
+                        modifier = Modifier.padding(bottom = Spacing.medium),
+                    )
+                },
+                modifier = screenModifier,
+            )
+        } else {
+            ScrollingPart(state, mode, actions, screenModifier)
         }
     }
 }
@@ -134,7 +138,10 @@ private fun ChatHeader(
     actions: MeshScreenActions,
 ) {
     Column(
-        modifier = Modifier.padding(top = Spacing.large, bottom = Spacing.small),
+        modifier =
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(top = Spacing.large, bottom = Spacing.small),
         verticalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
         Row(
@@ -210,7 +217,7 @@ private fun ScrollingPart(
     ) { MeshScreenBody(state, mode, actions) }
 }
 
-// The open chat keeps its title and the 112 reminder in the header, which does not scroll.
+// The open chat keeps its title and the 112 reminder in the header, above the messages.
 @Composable
 private fun MeshScreenBody(
     state: MeshScreenState,

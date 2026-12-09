@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -15,7 +16,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 
 /**
  * An article of the archive in a web view that only receives what the archive holds (decision 0022). Back goes to
- * the previous article read here, and from the first one, back to the search.
+ * the previous article read here, and from the first one, back to the search. Turning the phone or the return of
+ * the app after Android closed it keeps the articles read and where each one was left.
  */
 @Composable
 internal fun ArticleView(
@@ -27,20 +29,20 @@ internal fun ArticleView(
 ) {
     val missingPage = missingPageOf(stringResource(R.string.wikipedia_article_missing))
     val textZoomPercent = (LocalDensity.current.fontScale * PERCENT).toInt()
-    var view by remember { mutableStateOf<WebView?>(null) }
+    val reading = rememberSaveable(saver = ArticleReading.Saver) { ArticleReading() }
     var canGoBack by remember { mutableStateOf(false) }
-    BackHandler { if (canGoBack) view?.goBack() else onClose() }
+    BackHandler { if (canGoBack) reading.goBack() else onClose() }
     AndroidView(
         factory = { context ->
             WebView(context).apply {
                 configureForOfflineReading(textZoomPercent)
                 webViewClient =
                     WikipediaWebViewClient(content, missingPage, onExternalLink) { canGoBack = it.canGoBack() }
-                loadUrl(WikipediaAddresses.of(path))
-                view = this
+                reading.showIn(this, path)
+                canGoBack = canGoBack()
             }
         },
-        onRelease = WebView::destroy,
+        onRelease = { reading.release() },
         modifier = modifier,
     )
 }

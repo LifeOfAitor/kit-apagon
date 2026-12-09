@@ -34,6 +34,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertTrue
@@ -81,7 +82,7 @@ class WikipediaScreenTest {
     fun sidewaysWithTheKeyboardOpenTheSearchFieldKeepsItsWholeHeight() {
         RuntimeEnvironment.setFontScale(LARGEST_FONT_SCALE_OF_ANDROID_10)
         var heightAboveTheKeyboard by mutableStateOf(Dp.Unspecified)
-        val viewModel = WikipediaViewModel({ TestWikipedia() }, Dispatchers.IO)
+        val viewModel = WikipediaViewModel({ TestWikipedia() }, Dispatchers.IO, SavedStateHandle())
         composeRule.setContent { WikipediaScreen(viewModel, Modifier.height(heightAboveTheKeyboard)) }
         waitForText("Buscar un artículo por su título")
         val field = composeRule.onNode(hasSetTextAction())
@@ -215,11 +216,6 @@ class WikipediaScreenTest {
         composeRule.waitForIdle()
     }
 
-    private fun View.firstWebView(): WebView =
-        this as? WebView ?: (this as ViewGroup).children.firstNotNullOf { child ->
-            (child as? WebView) ?: (child as? ViewGroup)?.let { runCatching { it.firstWebView() }.getOrNull() }
-        }
-
     private fun requestFor(url: String): WebResourceRequest =
         object : WebResourceRequest {
             override fun getUrl(): Uri = Uri.parse(url)
@@ -236,7 +232,7 @@ class WikipediaScreenTest {
         }
 
     private fun show(source: WikipediaSource) {
-        val viewModel = WikipediaViewModel({ source }, Dispatchers.IO)
+        val viewModel = WikipediaViewModel({ source }, Dispatchers.IO, SavedStateHandle())
         composeRule.setContent { WikipediaScreen(viewModel) }
     }
 

@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
@@ -79,8 +80,13 @@ private fun messageOf(
     municipalityName: String,
 ): String =
     when (whereIAm) {
-        WhereIAm.Off, WhereIAm.Searching -> {
-            stringResource(R.string.my_position_searching)
+        // Never shown: while off, the panel has only the button.
+        WhereIAm.Off -> {
+            ""
+        }
+
+        is WhereIAm.Searching -> {
+            searchingMessageOf(whereIAm)
         }
 
         WhereIAm.PermissionMissing -> {
@@ -103,6 +109,16 @@ private fun messageOf(
             }
         }
     }
+
+@Composable
+private fun searchingMessageOf(searching: WhereIAm.Searching): String {
+    val satellites = searching.satellitesHeard
+    return when {
+        satellites > 0 -> pluralStringResource(R.plurals.my_position_searching_with_satellites, satellites, satellites)
+        searching.isTakingLong -> stringResource(R.string.my_position_no_satellites)
+        else -> stringResource(R.string.my_position_searching)
+    }
+}
 
 @Composable
 private fun SettingsButtonFor(

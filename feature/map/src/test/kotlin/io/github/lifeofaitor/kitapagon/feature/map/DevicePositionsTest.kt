@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import android.os.Looper
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
@@ -17,6 +18,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import java.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -101,6 +103,26 @@ class DevicePositionsTest {
             DevicePositions.bestOf(context).test { awaitComplete() }
 
             assertFalse(isListening(LocationManager.GPS_PROVIDER))
+        }
+
+    // The list also has satellites the GPS only expects from its almanac, without any signal.
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.BAKLAVA])
+    fun countsOnlyTheSatellitesTheGpsHears() =
+        runTest {
+            DevicePositions.satellitesHeardBy(context).test {
+                shadowOf(locationManager).simulateGnssStatus(gnssStatusOf(32f, 0f))
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals(1, awaitItem())
+            }
+        }
+
+    @Test
+    fun withoutThePreciseLocationNoSatelliteIsHeard() =
+        runTest {
+            shadowOf(context).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+
+            DevicePositions.satellitesHeardBy(context).test { awaitComplete() }
         }
 
     @Test

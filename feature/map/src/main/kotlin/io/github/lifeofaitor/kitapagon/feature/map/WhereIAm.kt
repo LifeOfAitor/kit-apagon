@@ -13,7 +13,14 @@ internal sealed interface WhereIAm {
 
     data object LocationSwitchedOff : WhereIAm
 
-    data object Searching : WhereIAm
+    /**
+     * No position yet. The satellites the GPS hears tell a slow search, under a roof, from a GPS that hears nothing
+     * at all.
+     */
+    data class Searching(
+        val satellitesHeard: Int,
+        val isTakingLong: Boolean,
+    ) : WhereIAm
 
     data class Found(
         val position: MyPosition,
@@ -25,7 +32,7 @@ internal sealed interface WhereIAm {
             isOn: Boolean,
             permission: LocationPermission,
             isLocationOn: Boolean,
-            position: MyPosition?,
+            search: Search,
             mapArea: GeographicBounds,
         ): WhereIAm =
             when {
@@ -33,9 +40,21 @@ internal sealed interface WhereIAm {
                 permission == LocationPermission.NONE -> PermissionMissing
                 permission == LocationPermission.APPROXIMATE -> OnlyApproximate
                 !isLocationOn -> LocationSwitchedOff
-                position == null -> Searching
-                else -> Found(position, position.point in mapArea)
+                search.position == null -> Searching(search.satellitesHeard, search.isTakingLong)
+                else -> Found(search.position, search.position.point in mapArea)
             }
+    }
+}
+
+/** What a search has so far: the best position, if any, the satellites the GPS hears and whether it is taking long. */
+internal data class Search(
+    val position: MyPosition?,
+    val satellitesHeard: Int,
+    val isTakingLong: Boolean,
+) {
+    companion object {
+        /** How every search starts, so none shows what an earlier one found. */
+        val NOTHING_YET = Search(position = null, satellitesHeard = 0, isTakingLong = false)
     }
 }
 

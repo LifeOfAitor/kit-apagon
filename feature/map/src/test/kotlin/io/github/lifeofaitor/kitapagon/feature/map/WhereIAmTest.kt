@@ -31,8 +31,11 @@ class WhereIAmTest {
     }
 
     @Test
-    fun searchesUntilThereIsAPosition() {
-        assertEquals(WhereIAm.Searching, whereIAm(position = null))
+    fun searchesUntilThereIsAPositionSayingHowManySatellitesTheGpsHears() {
+        assertEquals(
+            WhereIAm.Searching(satellitesHeard = 3, isTakingLong = true),
+            whereIAm(search = Search(position = null, satellitesHeard = 3, isTakingLong = true)),
+        )
     }
 
     @Test
@@ -46,5 +49,6 @@ class WhereIAmTest {
         permission: LocationPermission = LocationPermission.PRECISE,
         isLocationOn: Boolean = true,
         position: MyPosition? = null,
-    ) = WhereIAm.of(isOn, permission, isLocationOn, position, mapArea)
+        search: Search = Search(position, satellitesHeard = 0, isTakingLong = false),
+    ) = WhereIAm.of(isOn, permission, isLocationOn, search, mapArea)
 }

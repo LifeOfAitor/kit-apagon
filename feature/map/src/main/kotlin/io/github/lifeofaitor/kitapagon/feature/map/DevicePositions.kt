@@ -8,6 +8,7 @@ import android.location.LocationManager
 import android.os.SystemClock
 import androidx.annotation.RequiresPermission
 import androidx.core.content.ContextCompat
+import androidx.core.location.GnssStatusCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
@@ -55,6 +56,38 @@ internal object DevicePositions {
             .scan<MyPosition, MyPosition?>(null) { shown, reading -> if (reading.replaces(shown)) reading else shown }
             .filterNotNull()
             .distinctUntilChanged()
+
+    /**
+     * How many satellites the GPS hears, each time it says so. It speaks only while a position is asked for, so this
+     * goes with [bestOf]; a GPS that does not work, or a phone without one, never says anything.
+     */
+    fun satellitesHeardBy(context: Context): Flow<Int> =
+        callbackFlow {
+            val locationManager = context.getSystemService(LocationManager::class.java)
+            val isAllowed =
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                    PackageManager.PERMISSION_GRANTED
+            if (locationManager == null || !isAllowed) {
+                close()
+                return@callbackFlow
+            }
+            val callback =
+                object : GnssStatusCompat.Callback() {
+                    override fun onSatelliteStatusChanged(status: GnssStatusCompat) {
+                        trySend(status.satellitesHeard())
+                    }
+                }
+            try {
+                val mainThread = ContextCompat.getMainExecutor(context)
+                LocationManagerCompat.registerGnssStatusCallback(locationManager, mainThread, callback)
+            } catch (expectedIfThePermissionIsTakenAway: SecurityException) {
+                close()
+            }
+            awaitClose { LocationManagerCompat.unregisterGnssStatusCallback(locationManager, callback) }
+        }.distinctUntilChanged()
+
+    // The list also has the satellites the GPS only expects from its almanac; the ones it hears have a signal.
+    private fun GnssStatusCompat.satellitesHeard(): Int = (0 until satelliteCount).count { getCn0DbHz(it) > 0f }
 
     private fun readingsOf(context: Context): Flow<MyPosition> =
         callbackFlow {

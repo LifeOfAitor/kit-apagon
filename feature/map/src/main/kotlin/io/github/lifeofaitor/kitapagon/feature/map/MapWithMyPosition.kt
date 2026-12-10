@@ -1,6 +1,7 @@
 package io.github.lifeofaitor.kitapagon.feature.map
 
 import android.Manifest
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -20,9 +21,13 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.ui.system.openAppSettings
 import io.github.lifeofaitor.kitapagon.core.ui.system.openLocationSettings
 import io.github.lifeofaitor.kitapagon.core.ui.system.rememberLocationOn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
+import kotlin.time.Duration.Companion.minutes
 
 /** The map with the position of the phone, which is searched for only while the map is on the screen. */
 @Composable
@@ -91,14 +96,26 @@ internal fun rememberWhereIAm(
     val permission = remember(isOn, lifecycleState) { DevicePositions.permissionOf(context) }
     val isLocationOn by rememberLocationOn()
     val isSearching = isOn && permission == LocationPermission.PRECISE && isLocationOn
-    val positions =
-        remember(isSearching) { if (isSearching) searchFrom(DevicePositions.bestOf(context)) else flowOf(null) }
-    val position by positions.collectAsStateWithLifecycle(initialValue = null)
-    return WhereIAm.of(isOn, permission, isLocationOn, position, mapArea)
+    val searches = remember(isSearching) { if (isSearching) searchWith(context) else flowOf(Search.NOTHING_YET) }
+    val search by searches.collectAsStateWithLifecycle(initialValue = Search.NOTHING_YET)
+    return WhereIAm.of(isOn, permission, isLocationOn, search, mapArea)
 }
 
-// Each search starts with no position, so the screen never shows one left over from an earlier search.
-private fun searchFrom(positions: Flow<MyPosition>): Flow<MyPosition?> = positions.onStart<MyPosition?> { emit(null) }
+// Each search starts with nothing, so the screen never shows what an earlier one found.
+private fun searchWith(context: Context): Flow<Search> =
+    combine(
+        DevicePositions.bestOf(context).onStart<MyPosition?> { emit(null) },
+        DevicePositions.satellitesHeardBy(context).onStart { emit(0) },
+        flow {
+            emit(false)
+            delay(LONG_SEARCH)
+            emit(true)
+        },
+    ) { position, satellitesHeard, isTakingLong -> Search(position, satellitesHeard, isTakingLong) }
+
+// Out in the open, a GPS without help from the network usually has a first position well before this; under a roof
+// it may never have one, and the screen should not stay on for nothing.
+private val LONG_SEARCH = 2.minutes
 
 // Android 12 and later require asking for both together; the person may then grant only the approximate one.
 private val LOCATION_PERMISSIONS =

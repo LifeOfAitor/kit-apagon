@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import android.os.Looper
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
@@ -23,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import java.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -54,7 +56,7 @@ class RememberWhereIAmTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(5))
         isOn = true
 
-        composeRule.runOnIdle { assertEquals(WhereIAm.Searching, whereIAm) }
+        composeRule.runOnIdle { assertEquals(STARTED, whereIAm) }
     }
 
     @Test
@@ -70,8 +72,30 @@ class RememberWhereIAmTest {
 
         composeRule.runOnIdle {
             assertTrue(isListening())
-            assertEquals(WhereIAm.Searching, whereIAm)
+            assertEquals(STARTED, whereIAm)
         }
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.BAKLAVA])
+    fun saysHowManySatellitesTheGpsHearsWhileSearching() {
+        showWhereIAm()
+
+        shadowOf(locationManager).simulateGnssStatus(gnssStatusOf(30f, 31f, 28f, 25f))
+
+        composeRule.runOnIdle { assertEquals(WhereIAm.Searching(satellitesHeard = 4, isTakingLong = false), whereIAm) }
+    }
+
+    @Test
+    fun aSearchWithoutAPositionTakesLongAfterTwoMinutes() {
+        composeRule.mainClock.autoAdvance = false
+        showWhereIAm()
+        composeRule.mainClock.advanceTimeBy(TWO_MINUTES_MILLIS - 1_000)
+        composeRule.runOnIdle { assertEquals(STARTED, whereIAm) }
+
+        composeRule.mainClock.advanceTimeBy(2_000)
+
+        composeRule.runOnIdle { assertEquals(WhereIAm.Searching(satellitesHeard = 0, isTakingLong = true), whereIAm) }
     }
 
     @Test
@@ -115,4 +139,9 @@ class RememberWhereIAmTest {
             time = System.currentTimeMillis()
             elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
         }
+
+    private companion object {
+        val STARTED = WhereIAm.Searching(satellitesHeard = 0, isTakingLong = false)
+        const val TWO_MINUTES_MILLIS = 120_000L
+    }
 }

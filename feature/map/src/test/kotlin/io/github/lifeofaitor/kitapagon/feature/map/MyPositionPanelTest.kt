@@ -30,11 +30,27 @@ class MyPositionPanelTest {
 
     @Test
     fun saysItIsSearchingAndCanBeTurnedOff() {
-        show(WhereIAm.Searching)
+        show(WhereIAm.Searching(satellitesHeard = 0, isTakingLong = false))
 
-        composeRule.onNodeWithText("Buscando dónde estás", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("todavía no detecta ningún satélite", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Apagar").performClick()
         assertEquals(listOf("turn off"), taps)
+    }
+
+    @Test
+    fun saysHowManySatellitesTheGpsHears() {
+        show(WhereIAm.Searching(satellitesHeard = 5, isTakingLong = true))
+
+        composeRule.onNodeWithText("El GPS detecta 5 satélites", substring = true).assertIsDisplayed()
+    }
+
+    // Under a roof it is normal; out in the open, the GPS of the phone may not work (seen on the A51 with crDroid).
+    @Test
+    fun saysWhenTheGpsHearsNoSatelliteForALongTime() {
+        show(WhereIAm.Searching(satellitesHeard = 0, isTakingLong = true))
+
+        composeRule.onNodeWithText("no detecta ningún satélite", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("puede que el GPS de este móvil no funcione", substring = true).assertIsDisplayed()
     }
 
     @Test

@@ -15,7 +15,12 @@
 
     <string name="my_position_where_am_i">Dónde estoy</string>
     <string name="my_position_turn_off">Apagar</string>
-    <string name="my_position_searching">Buscando dónde estás. Al aire libre se encuentra antes.</string>
+    <string name="my_position_searching">Buscando dónde estás. El GPS todavía no detecta ningún satélite: al aire libre se encuentra antes.</string>
+    <plurals name="my_position_searching_with_satellites">
+        <item quantity="one">Buscando dónde estás. El GPS detecta %1$d satélite; al aire libre se encuentra antes.</item>
+        <item quantity="other">Buscando dónde estás. El GPS detecta %1$d satélites; al aire libre se encuentra antes.</item>
+    </plurals>
+    <string name="my_position_no_satellites">El GPS no detecta ningún satélite. Bajo techo es normal: sal al aire libre. Si fuera tampoco los detecta en unos minutos, puede que el GPS de este móvil no funcione.</string>
     <string name="my_position_found">Estás en el punto azul, con un margen de unos %1$d m.</string>
     <string name="my_position_outside_the_map">Estás fuera del mapa de %1$s.</string>
     <string name="my_position_location_off">La ubicación del móvil está apagada. Enciéndela para ver dónde estás.</string>

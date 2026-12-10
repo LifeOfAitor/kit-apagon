@@ -310,3 +310,20 @@ para la prueba con la clave de depuración local.
   Wikipedia perdida al cerrarse la app. Se corrigieron entre el 8 y el 9 de diciembre, cada uno con su test y su
   pull request.
 - **Sin medir:** el consumo de batería, porque la batería de este móvil está defectuosa.
+
+## 2026-12-10: prueba en limpio de `main` en el A51
+
+Versión de publicación (R8 activado), firmada solo para la prueba con la clave de depuración local. Antes se
+desinstaló la anterior con todos sus datos.
+
+- **Fallo encontrado y corregido:** después de usar la Wikipedia, la app se cerraba siempre al elegir un
+  municipio, con un fallo nativo. La causa y el arreglo están en la decisión 0027.
+- **Descarga de un municipio de 3,2 MB:** unos 4 s por Wi-Fi, desde tocar "Descargar" hasta ver el mapa. Sin red,
+  la app explica que no puede descargar la lista de municipios y ofrece reintentar.
+- **Vuelve todo como estaba tras cerrarse la app:** la guía (tema y posición), la Wikipedia (artículo, posición y
+  búsqueda) y el mapa (pestaña, filtro y cámara). Se cerró la app con `am kill` estando en segundo plano, como
+  hace Android cuando le falta memoria.
+- **Borrar el municipio que se muestra:** la app avisa de que es el único mapa, y el mapa deja de mostrarlo.
+- **Girar el móvil y letra grande:** el propietario lo probó en el A51 el mismo día, sin problemas.
+- **Sin comprobar en un móvil real:** el aviso de los enlaces externos por encima de la barra de navegación de
+  tres botones. El A51 usa la navegación por gestos.

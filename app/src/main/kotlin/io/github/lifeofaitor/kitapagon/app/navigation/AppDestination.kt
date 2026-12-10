@@ -6,6 +6,7 @@ enum class AppDestination {
     CHOOSE_MUNICIPALITY,
     MY_MUNICIPALITIES,
     GUIDE,
+    BATTERY_TIPS,
     MESH,
     WIKIPEDIA,
     UPDATES,

@@ -48,6 +48,8 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
   un archivo por tema, con la fuente de cada línea; los tests fallan si una línea no tiene fuente o si la
   fuente no está "Revisada" en `docs/FUENTES.md`. Antes de añadir o cambiar una línea se compara con el
   texto original de su fuente (decisión 0019).
+  Única excepción: los consejos para ahorrar batería (`docs/consejos/bateria.md`), de sentido común y sin fuente
+  oficial, en su propia pantalla y con un aviso que lo dice (decisión 0026).
 - Wikipedia dentro de la app, sin otras apps (decisión 0022): un lector de ZIM propio en Kotlin puro
   (`core:zim`) con zstd-jni y búsqueda solo por título. La app trae dentro una Wikipedia esencial de unos
   cientos de artículos (`docs/wikipedia-esencial.md`, 4,3 MB), generada cada mes con mwoffliner y actualizable

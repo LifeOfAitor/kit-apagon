@@ -43,7 +43,7 @@ fun GuideScreen(
         // A topic opens at its beginning, not where the list was scrolled to.
         key(openTopicIndex) {
             var sourcesShown by rememberSaveable { mutableStateOf(false) }
-            DocumentList {
+            DocumentList(guide) {
                 item { SectionTitle(openTopic?.title ?: stringResource(R.string.guide_title)) }
                 item { EmergencyNumberReminder(Modifier.padding(vertical = Spacing.medium)) }
                 loadedItems(guide) { loaded ->

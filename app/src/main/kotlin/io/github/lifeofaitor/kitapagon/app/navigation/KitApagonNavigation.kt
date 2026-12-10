@@ -31,9 +31,13 @@ class SupportScreens(
     val about: @Composable () -> Unit,
 )
 
-/** The texts to read without a connection: the guide, with its official sources, and the essential Wikipedia. */
+/**
+ * The texts to read without a connection: the guide, with its official sources, the battery tips and the essential
+ * Wikipedia, which have none.
+ */
 class ReadingScreens(
     val guide: @Composable () -> Unit,
+    val batteryTips: @Composable () -> Unit,
     val wikipedia: @Composable () -> Unit,
 )
 
@@ -77,6 +81,8 @@ private fun SnapshotStateList<AppDestination>.ScreenOf(
 
         AppDestination.GUIDE -> screens.reading.guide()
 
+        AppDestination.BATTERY_TIPS -> screens.reading.batteryTips()
+
         AppDestination.MESH -> screens.mesh()
 
         AppDestination.WIKIPEDIA -> screens.reading.wikipedia()
@@ -106,12 +112,18 @@ class MunicipalityScreens(
 
 /** Where the home screen can go. */
 class HomeNavigation(
+    val reading: ReadingNavigation,
     val onOpenMap: () -> Unit,
-    val onOpenGuide: () -> Unit,
     val onOpenMesh: () -> Unit,
-    val onOpenWikipedia: () -> Unit,
     val onOpenUpdates: () -> Unit,
     val onOpenAbout: () -> Unit,
+)
+
+/** The texts the home screen opens, as in [ReadingScreens]. */
+class ReadingNavigation(
+    val onOpenGuide: () -> Unit,
+    val onOpenBatteryTips: () -> Unit,
+    val onOpenWikipedia: () -> Unit,
 )
 
 /** Where the map screen can go. */
@@ -128,10 +140,14 @@ class MyMunicipalitiesNavigation(
 
 private fun SnapshotStateList<AppDestination>.homeNavigation() =
     HomeNavigation(
+        reading =
+            ReadingNavigation(
+                onOpenGuide = { add(AppDestination.GUIDE) },
+                onOpenBatteryTips = { add(AppDestination.BATTERY_TIPS) },
+                onOpenWikipedia = { add(AppDestination.WIKIPEDIA) },
+            ),
         onOpenMap = { add(AppDestination.MAP) },
-        onOpenGuide = { add(AppDestination.GUIDE) },
         onOpenMesh = { add(AppDestination.MESH) },
-        onOpenWikipedia = { add(AppDestination.WIKIPEDIA) },
         onOpenUpdates = { add(AppDestination.UPDATES) },
         onOpenAbout = { add(AppDestination.ABOUT) },
     )

@@ -25,6 +25,7 @@ import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.SupportScreens
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
+import io.github.lifeofaitor.kitapagon.feature.guide.BatteryTipsScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideTexts
 import io.github.lifeofaitor.kitapagon.feature.map.MapScreen
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
         reading =
             ReadingScreens(
                 guide = { GuideScreen(GuideTexts(assets)) },
+                batteryTips = { BatteryTipsScreen(GuideTexts(assets)) },
                 wikipedia = { WikipediaRoute(appContainer) },
             ),
         mesh = { MeshRoute(appContainer.meshSession) },
@@ -99,6 +101,7 @@ private fun MapRoute(
                 MapViewModel(
                     appContainer.installedPackages,
                     Dispatchers.IO,
+                    createSavedStateHandle(),
                     appContainer.installedPackagesChanges,
                     appContainer.shownMunicipality.id,
                 )

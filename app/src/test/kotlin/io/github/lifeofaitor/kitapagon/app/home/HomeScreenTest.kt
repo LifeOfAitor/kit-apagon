@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
+import io.github.lifeofaitor.kitapagon.app.navigation.ReadingNavigation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,10 +26,14 @@ class HomeScreenTest {
     private val opened = mutableListOf<String>()
     private val navigation =
         HomeNavigation(
+            reading =
+                ReadingNavigation(
+                    onOpenGuide = { opened += "guide" },
+                    onOpenBatteryTips = { opened += "battery tips" },
+                    onOpenWikipedia = { opened += "wikipedia" },
+                ),
             onOpenMap = { opened += "map" },
-            onOpenGuide = { opened += "guide" },
             onOpenMesh = { opened += "mesh" },
-            onOpenWikipedia = { opened += "wikipedia" },
             onOpenUpdates = { opened += "updates" },
             onOpenAbout = { opened += "about" },
         )
@@ -68,9 +73,27 @@ class HomeScreenTest {
     fun theMapButtonOpensTheMap() {
         showHomeScreen(isDialerUnavailable = false)
 
-        composeRule.onNodeWithText("Mapa").assertHasClickAction().performClick()
+        composeRule
+            .onNodeWithText("Mapa")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
 
         assertEquals(listOf("map"), opened)
+    }
+
+    @Test
+    fun theBatteryTipsOpenFromTheHomeScreenAndSayTheyAreNotOfficial() {
+        showHomeScreen(isDialerUnavailable = false)
+
+        composeRule.onNodeWithText("Consejos para que el móvil aguante más. No es una fuente oficial.").assertExists()
+        composeRule
+            .onNodeWithText("Ahorrar batería")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
+
+        assertEquals(listOf("battery tips"), opened)
     }
 
     @Test

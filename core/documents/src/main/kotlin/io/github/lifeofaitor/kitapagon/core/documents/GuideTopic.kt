@@ -32,7 +32,24 @@ object GuideTopics {
     private val LINE_WITH_SOURCES = Regex("""^(.*?\S)((?:\s+\[[a-z0-9-]+])+)$""")
     private val SOURCE_ID = Regex("""\[([a-z0-9-]+)]""")
 
-    fun topicOf(text: String): GuideTopic {
+    fun topicOf(text: String): GuideTopic = topicOf(text, ::lineWithSourcesOf)
+
+    /**
+     * Reads common-sense tips written like a topic but without sources, such as how to make the battery last
+     * (decision 0026). A line that cites a source belongs in the guide, so it throws IllegalArgumentException.
+     */
+    fun tipsOf(text: String): GuideTopic =
+        topicOf(text) { written ->
+            require(
+                !SOURCE_ID.containsMatchIn(written),
+            ) { "Tips have no sources; this line belongs in the guide: $written" }
+            GuideLine(written, sourceIds = emptyList())
+        }
+
+    private fun topicOf(
+        text: String,
+        lineOf: (String) -> GuideLine,
+    ): GuideTopic {
         val blocks = PlainDocument.blocksOf(text)
         val title = requireNotNull(blocks.firstOrNull() as? DocumentBlock.Title) { "A topic starts with its title." }
         val sections = mutableListOf<GuideSection>()
@@ -57,7 +74,7 @@ object GuideTopics {
         }
     }
 
-    private fun lineOf(written: String): GuideLine {
+    private fun lineWithSourcesOf(written: String): GuideLine {
         val match = requireNotNull(LINE_WITH_SOURCES.matchEntire(written)) { "This line has no source: $written" }
         val (text, sources) = match.destructured
         require('[' !in text) { "The sources go at the end of the line: $written" }

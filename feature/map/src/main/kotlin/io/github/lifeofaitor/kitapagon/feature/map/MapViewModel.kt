@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.map
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicBounds
@@ -21,7 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -66,11 +67,13 @@ data class PlacesInteraction(
  * Shows the municipality the person chose, or the first installed one if that one is not installed
  * (decision 0017). It loads it again each time [installedPackagesChanges] emits, which happens first
  * when the packages can be listed and then each time a download installs one or the person deletes
- * one, and each time [shownPackageId] changes.
+ * one, and each time [shownPackageId] changes. [savedState] keeps the map or list, the open place and
+ * the filter when Android closes the app to free memory.
  */
 class MapViewModel(
     private val installedPackages: InstalledPackages,
     private val ioDispatcher: CoroutineDispatcher,
+    private val savedState: SavedStateHandle,
     installedPackagesChanges: Flow<Any?> = flowOf(Unit),
     shownPackageId: Flow<PackageId?> = flowOf(null),
 ) : ViewModel() {
@@ -91,25 +94,29 @@ class MapViewModel(
     // The place open and the filter of the list belong to the municipality that was shown.
     private fun show(newState: MapScreenState) {
         val previousId = (mutableState.value as? MapScreenState.Ready)?.packageId
-        if (newState is MapScreenState.Ready && newState.packageId != previousId) {
-            mutableInteraction.value = PlacesInteraction()
-        }
         mutableState.value = newState
+        if (newState is MapScreenState.Ready && newState.packageId != previousId) {
+            changeInteraction { savedState.interactionWith(newState) ?: PlacesInteraction() }
+        }
     }
 
-    fun showMap() = mutableInteraction.update { it.copy(viewMode = MapViewMode.MAP) }
+    fun showMap() = changeInteraction { it.copy(viewMode = MapViewMode.MAP) }
 
-    fun showList() = mutableInteraction.update { it.copy(viewMode = MapViewMode.LIST, selectedPlace = null) }
+    fun showList() = changeInteraction { it.copy(viewMode = MapViewMode.LIST, selectedPlace = null) }
 
-    fun selectPlace(place: Place) = mutableInteraction.update { it.copy(selectedPlace = place) }
+    fun selectPlace(place: Place) = changeInteraction { it.copy(selectedPlace = place) }
 
-    fun clearSelectedPlace() = mutableInteraction.update { it.copy(selectedPlace = null) }
+    fun clearSelectedPlace() = changeInteraction { it.copy(selectedPlace = null) }
 
     /** Opens a place chosen in the list on the map, centred and with its details open. */
-    fun showPlaceOnMap(place: Place) =
-        mutableInteraction.update { it.copy(viewMode = MapViewMode.MAP, selectedPlace = place) }
+    fun showPlaceOnMap(place: Place) = changeInteraction { it.copy(viewMode = MapViewMode.MAP, selectedPlace = place) }
 
-    fun filterListBy(category: PlaceCategory?) = mutableInteraction.update { it.copy(listCategory = category) }
+    fun filterListBy(category: PlaceCategory?) = changeInteraction { it.copy(listCategory = category) }
+
+    private fun changeInteraction(transform: (PlacesInteraction) -> PlacesInteraction) {
+        val changed = mutableInteraction.updateAndGet(transform)
+        (mutableState.value as? MapScreenState.Ready)?.let { shown -> savedState.keep(shown.packageId, changed) }
+    }
 
     private fun loadPackage(shownId: PackageId?): MapScreenState {
         val shown = installedPackages.list().shownPackage(shownId) ?: return MapScreenState.NoPackageInstalled
@@ -139,11 +146,11 @@ class MapViewModel(
             ready.copy(arePlacesDamaged = true)
         }
     }
-
-    private fun File.readTextOrNull(): String? =
-        try {
-            readText()
-        } catch (expectedWhenTheFileCannotBeRead: IOException) {
-            null
-        }
 }
+
+private fun File.readTextOrNull(): String? =
+    try {
+        readText()
+    } catch (expectedWhenTheFileCannotBeRead: IOException) {
+        null
+    }

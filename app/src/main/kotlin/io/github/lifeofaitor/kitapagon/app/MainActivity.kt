@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.lifeofaitor.kitapagon.app.about.AboutScreen
 import io.github.lifeofaitor.kitapagon.app.about.AboutTexts
@@ -24,6 +25,7 @@ import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.SupportScreens
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
+import io.github.lifeofaitor.kitapagon.feature.guide.BatteryTipsScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideTexts
 import io.github.lifeofaitor.kitapagon.feature.map.MapScreen
@@ -75,6 +77,7 @@ class MainActivity : ComponentActivity() {
         reading =
             ReadingScreens(
                 guide = { GuideScreen(GuideTexts(assets)) },
+                batteryTips = { BatteryTipsScreen(GuideTexts(assets)) },
                 wikipedia = { WikipediaRoute(appContainer) },
             ),
         mesh = { MeshRoute(appContainer.meshSession) },
@@ -98,6 +101,7 @@ private fun MapRoute(
                 MapViewModel(
                     appContainer.installedPackages,
                     Dispatchers.IO,
+                    createSavedStateHandle(),
                     appContainer.installedPackagesChanges,
                     appContainer.shownMunicipality.id,
                 )
@@ -184,7 +188,11 @@ private fun WikipediaRoute(appContainer: AppContainer) {
     WikipediaScreen(
         viewModel =
             viewModel {
-                WikipediaViewModel({ appContainer.essentialWikipedias.newest().source }, Dispatchers.IO)
+                WikipediaViewModel(
+                    { appContainer.essentialWikipedias.newest().source },
+                    Dispatchers.IO,
+                    createSavedStateHandle(),
+                )
             },
     )
 }

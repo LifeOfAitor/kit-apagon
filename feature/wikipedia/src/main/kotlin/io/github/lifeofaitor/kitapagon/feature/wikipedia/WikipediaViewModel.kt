@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.lifeofaitor.kitapagon.core.zim.ZimArchive
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -48,13 +50,15 @@ data class WikipediaState(
 
 /**
  * Searches the essential Wikipedia by title, gives its index and keeps which page and article are open. [essential]
- * gives the newest one on the phone; it is opened once and stays open while the screen lives.
+ * gives the newest one on the phone; it is opened once and stays open while the screen lives. [savedState] keeps the
+ * search, the page and the article when Android closes the app to free memory.
  */
 class WikipediaViewModel(
     private val essential: () -> WikipediaSource,
     private val ioDispatcher: CoroutineDispatcher,
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(WikipediaState())
+    private val mutableState = MutableStateFlow(savedState.restoredWikipediaState())
     val state: StateFlow<WikipediaState> = mutableState.asStateFlow()
     private var archive: ZimArchive? = null
     private var search: Job? = null
@@ -64,7 +68,7 @@ class WikipediaViewModel(
     }
 
     fun search(query: String) {
-        mutableState.update { it.copy(query = query) }
+        change { it.copy(query = query) }
         search?.cancel()
         val opened = archive ?: return
         search =
@@ -79,13 +83,13 @@ class WikipediaViewModel(
             }
     }
 
-    fun showIndexPage(page: IndexPage) = mutableState.update { it.copy(indexPage = page) }
+    fun showIndexPage(page: IndexPage) = change { it.copy(indexPage = page) }
 
-    fun closeIndexPage() = mutableState.update { it.copy(indexPage = null) }
+    fun closeIndexPage() = change { it.copy(indexPage = null) }
 
-    fun open(path: String) = mutableState.update { it.copy(openArticle = path) }
+    fun open(path: String) = change { it.copy(openArticle = path) }
 
-    fun closeArticle() = mutableState.update { it.copy(openArticle = null) }
+    fun closeArticle() = change { it.copy(openArticle = null) }
 
     override fun onCleared() {
         archive?.close()
@@ -99,9 +103,37 @@ class WikipediaViewModel(
         }
         archive = opened.archive
         mutableState.update { it.copy(archive = opened.ready) }
+        // A search that comes back after Android closed the app needs its results again.
+        search(mutableState.value.query)
+    }
+
+    private fun change(transform: (WikipediaState) -> WikipediaState) {
+        savedState.keep(mutableState.updateAndGet(transform))
     }
 
     private companion object {
         const val MAX_RESULTS = 30
     }
 }
+
+// Android keeps only simple values, so the page of the index is kept as the position of a topic or a mark.
+private fun SavedStateHandle.restoredWikipediaState() =
+    WikipediaState(
+        query = get<String>(QUERY).orEmpty(),
+        indexPage =
+            get<Int>(INDEX_TOPIC)?.let(IndexPage::Topic)
+                ?: IndexPage.AllArticles.takeIf { get<Boolean>(ALL_ARTICLES) == true },
+        openArticle = get<String>(OPEN_ARTICLE),
+    )
+
+private fun SavedStateHandle.keep(state: WikipediaState) {
+    set(QUERY, state.query)
+    set(INDEX_TOPIC, (state.indexPage as? IndexPage.Topic)?.position)
+    set(ALL_ARTICLES, state.indexPage == IndexPage.AllArticles)
+    set(OPEN_ARTICLE, state.openArticle)
+}
+
+private const val QUERY = "query"
+private const val INDEX_TOPIC = "indexTopic"
+private const val ALL_ARTICLES = "allArticles"
+private const val OPEN_ARTICLE = "openArticle"

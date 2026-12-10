@@ -3,21 +3,25 @@ plugins {
 }
 
 // The guide has one copy, docs/guia, which is the one people review and the tests check against the
-// register of sources; the app shows that copy (decision 0019).
-abstract class CopyGuideTexts : DefaultTask() {
+// register of sources; the app shows that copy (decision 0019). The battery tips, which have no sources, are
+// copied the same way from docs/consejos (decision 0026).
+abstract class CopyTexts : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val guide: DirectoryProperty
+    abstract val texts: DirectoryProperty
+
+    @get:Input
+    abstract val assetDirectory: Property<String>
 
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 
     @TaskAction
     fun copy() {
-        val directory = outputDirectory.get().dir("guia").asFile
+        val directory = outputDirectory.get().dir(assetDirectory.get()).asFile
         directory.deleteRecursively()
         directory.mkdirs()
-        guide
+        texts
             .get()
             .asFile
             .listFiles()
@@ -27,15 +31,22 @@ abstract class CopyGuideTexts : DefaultTask() {
     }
 }
 
-val copyGuideTexts =
-    tasks.register<CopyGuideTexts>("copyGuideTexts") {
-        guide.set(rootProject.layout.projectDirectory.dir("docs/guia"))
-        outputDirectory.set(layout.buildDirectory.dir("generated/guide-texts"))
-    }
+fun copyTextsFrom(
+    repositoryDirectory: String,
+    assetDirectory: String,
+) = tasks.register<CopyTexts>("copyTextsOf${assetDirectory.replaceFirstChar(Char::uppercase)}") {
+    texts.set(rootProject.layout.projectDirectory.dir(repositoryDirectory))
+    this.assetDirectory.set(assetDirectory)
+    outputDirectory.set(layout.buildDirectory.dir("generated/texts-$assetDirectory"))
+}
+
+val copyGuideTexts = copyTextsFrom("docs/guia", assetDirectory = "guia")
+val copyTipsTexts = copyTextsFrom("docs/consejos", assetDirectory = "consejos")
 
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(copyGuideTexts, CopyGuideTexts::outputDirectory)
+        variant.sources.assets?.addGeneratedSourceDirectory(copyGuideTexts, CopyTexts::outputDirectory)
+        variant.sources.assets?.addGeneratedSourceDirectory(copyTipsTexts, CopyTexts::outputDirectory)
     }
 }
 

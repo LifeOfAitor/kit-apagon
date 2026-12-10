@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
+import androidx.lifecycle.SavedStateHandle
 import io.github.lifeofaitor.kitapagon.core.zim.ZimFormatException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,10 +32,15 @@ class WikipediaViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun viewModelOf(
+        wikipedia: WikipediaSource = TestWikipedia(),
+        savedState: SavedStateHandle = SavedStateHandle(),
+    ) = WikipediaViewModel({ wikipedia }, testDispatcher, savedState)
+
     @Test
     fun opensTheArchiveWithItsDateAndItsMainPage() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel({ TestWikipedia() }, testDispatcher)
+            val viewModel = viewModelOf()
             assertEquals(ArchiveState.Opening, viewModel.state.value.archive)
 
             advanceUntilIdle()
@@ -48,7 +54,7 @@ class WikipediaViewModelTest {
     @Test
     fun searchesTheTitlesAsTheyAreTyped() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel({ TestWikipedia() }, testDispatcher).also { advanceUntilIdle() }
+            val viewModel = viewModelOf().also { advanceUntilIdle() }
 
             viewModel.search("hipo")
             advanceUntilIdle()
@@ -68,9 +74,40 @@ class WikipediaViewModelTest {
         }
 
     @Test
+    fun whatWasOpenComesBackAfterAndroidClosesTheApp() =
+        runTest(testDispatcher) {
+            val keptByAndroid = SavedStateHandle()
+            val before = viewModelOf(savedState = keptByAndroid).also { advanceUntilIdle() }
+            before.search("hipo")
+            before.showIndexPage(IndexPage.Topic(position = 1))
+            before.open("Hipotermia")
+            advanceUntilIdle()
+
+            val after = viewModelOf(savedState = keptByAndroid).also { advanceUntilIdle() }
+
+            // The archive is opened again, so only what the person chose is compared.
+            assertEquals(before.state.value.copy(archive = after.state.value.archive), after.state.value)
+        }
+
+    @Test
+    fun theListOfAllTheArticlesAndItsClosingComeBackToo() =
+        runTest(testDispatcher) {
+            val keptByAndroid = SavedStateHandle()
+            val viewModel = viewModelOf(savedState = keptByAndroid)
+
+            viewModel.showIndexPage(IndexPage.AllArticles)
+            val withTheList = viewModelOf(savedState = keptByAndroid)
+            viewModel.closeIndexPage()
+            val withoutTheList = viewModelOf(savedState = keptByAndroid)
+
+            assertEquals(IndexPage.AllArticles, withTheList.state.value.indexPage)
+            assertNull(withoutTheList.state.value.indexPage)
+        }
+
+    @Test
     fun opensAnArticleAndGoesBackToTheSearch() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel({ TestWikipedia() }, testDispatcher).also { advanceUntilIdle() }
+            val viewModel = viewModelOf().also { advanceUntilIdle() }
 
             viewModel.open("Hipotermia")
             assertEquals("Hipotermia", viewModel.state.value.openArticle)
@@ -82,7 +119,7 @@ class WikipediaViewModelTest {
     @Test
     fun showsAPageOfTheIndexAndGoesBackToTheStart() =
         runTest(testDispatcher) {
-            val viewModel = WikipediaViewModel({ TestWikipedia() }, testDispatcher).also { advanceUntilIdle() }
+            val viewModel = viewModelOf().also { advanceUntilIdle() }
 
             viewModel.showIndexPage(IndexPage.Topic(1))
             assertEquals(IndexPage.Topic(1), viewModel.state.value.indexPage)
@@ -100,7 +137,7 @@ class WikipediaViewModelTest {
             val lists = listOf<() -> String>({ throw IOException("no list") }, { "## Artículos\n\n- Sin tema" })
 
             lists.forEach { list ->
-                val viewModel = WikipediaViewModel({ TestWikipedia(list = list) }, testDispatcher)
+                val viewModel = viewModelOf(TestWikipedia(list = list))
                 advanceUntilIdle()
 
                 assertEquals(ArticleIndex.EMPTY, (viewModel.state.value.archive as ArchiveState.Ready).index)
@@ -114,7 +151,7 @@ class WikipediaViewModelTest {
     fun aSearchThatCannotReadTheFileFindsNothingInsteadOfClosingTheApp() =
         runTest(testDispatcher) {
             val wikipedia = TestWikipedia()
-            val viewModel = WikipediaViewModel({ wikipedia }, testDispatcher).also { advanceUntilIdle() }
+            val viewModel = viewModelOf(wikipedia).also { advanceUntilIdle() }
 
             wikipedia.loseTheFile()
             viewModel.search("hipo")
@@ -127,7 +164,7 @@ class WikipediaViewModelTest {
     fun saysTheWikipediaIsUnavailableWhenItsStartCannotBeRead() =
         runTest(testDispatcher) {
             val wikipedia = TestWikipedia(losesTheFileOnceOpen = true)
-            val viewModel = WikipediaViewModel({ wikipedia }, testDispatcher)
+            val viewModel = viewModelOf(wikipedia)
             advanceUntilIdle()
 
             assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)
@@ -140,7 +177,7 @@ class WikipediaViewModelTest {
             val failures = listOf(IOException("no file"), ZimFormatException("damaged"))
 
             failures.forEach { failure ->
-                val viewModel = WikipediaViewModel({ TestWikipedia(failure = failure) }, testDispatcher)
+                val viewModel = viewModelOf(TestWikipedia(failure = failure))
                 advanceUntilIdle()
 
                 assertEquals(ArchiveState.Unavailable, viewModel.state.value.archive)

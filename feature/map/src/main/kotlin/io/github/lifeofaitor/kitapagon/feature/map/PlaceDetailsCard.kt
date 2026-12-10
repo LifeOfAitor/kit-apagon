@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import io.github.lifeofaitor.kitapagon.core.packageformat.OpeningHoursInSpanish
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceSource
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
@@ -48,7 +49,10 @@ internal fun PlaceDetailsCard(
             PlaceTitleRow(place, onClose)
             place.details.address?.let { address -> Text(address, style = MaterialTheme.typography.bodyLarge) }
             place.details.openingHours?.let { hours ->
-                Text(stringResource(R.string.place_opening_hours, hours), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.place_opening_hours, OpeningHoursInSpanish.of(hours)),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             }
             place.details.phone?.let { phone -> CallPhoneButton(phone, onCallPhone) }
             Text(text = stringResource(sourceDescriptionOf(place)), style = MaterialTheme.typography.bodySmall)

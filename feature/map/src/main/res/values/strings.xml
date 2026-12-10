@@ -50,7 +50,7 @@
     <string name="places_none_in_package">Este mapa no tiene lugares de ese tipo.</string>
     <string name="places_not_sorted_by_distance">La lista no está ordenada por cercanía.</string>
 
-    <string name="place_opening_hours">Horario: %1$s</string>
+    <string name="place_opening_hours">Horario:\n%1$s</string>
     <string name="place_call">Llamar al %1$s</string>
     <string name="place_dialer_unavailable">Este dispositivo no puede abrir el teléfono.</string>
     <string name="place_close">Cerrar</string>

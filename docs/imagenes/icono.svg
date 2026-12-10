@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <title>Icono de Kit Apagón: un faro</title>
+  <defs>
+    <clipPath id="circle">
+      <circle cx="54" cy="54" r="54" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#circle)">
+    <rect width="108" height="108" fill="#0B2E4F" />
+    <path fill="#F5BD52" d="M52,38.5 L12,31 L12,48 L52,40.5 Z M56,38.5 L96,31 L96,48 L56,40.5 Z" />
+    <path fill="#FFF1C9" d="M48,35 h12 v9 h-12 Z" />
+    <path fill="#DDE3EA" d="M46,35 L54,28 L62,35 Z M44,44 h20 v4 h-20 Z" />
+    <path fill="#DDE3EA" d="M48,48 L60,48 L61.3,57 L46.7,57 Z M45.9,62 L62.1,62 L63.2,70 L44.8,70 Z M44,75 L64,75 L65,82 L43,82 Z" />
+  </g>
+</svg>

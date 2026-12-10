@@ -38,6 +38,7 @@ internal fun MapWithMyPosition(
     onPlaceTapped: (Place) -> Unit,
 ) {
     val whereIAm = rememberWhereIAm(switch.isOn, state.bounds)
+    KeepTheScreenOn(whereIAm.keepsTheScreenOn)
     val found = whereIAm as? WhereIAm.Found
     Box(modifier = Modifier.fillMaxSize()) {
         OfflineMap(

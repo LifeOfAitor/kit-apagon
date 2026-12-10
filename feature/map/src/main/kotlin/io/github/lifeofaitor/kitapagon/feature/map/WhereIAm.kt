@@ -4,6 +4,9 @@ import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicBounds
 
 /** What the map says about where the phone is (decision 0025). */
 internal sealed interface WhereIAm {
+    /** The search stops if the screen goes off by itself, so it stays on while searching, but not for ever. */
+    val keepsTheScreenOn: Boolean get() = this is Searching && !isTakingLong
+
     data object Off : WhereIAm
 
     data object PermissionMissing : WhereIAm

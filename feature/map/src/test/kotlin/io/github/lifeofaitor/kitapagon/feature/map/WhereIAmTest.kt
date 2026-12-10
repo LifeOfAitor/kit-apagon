@@ -3,6 +3,8 @@ package io.github.lifeofaitor.kitapagon.feature.map
 import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicBounds
 import io.github.lifeofaitor.kitapagon.core.packageformat.GeographicPoint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WhereIAmTest {
@@ -36,6 +38,15 @@ class WhereIAmTest {
             WhereIAm.Searching(satellitesHeard = 3, isTakingLong = true),
             whereIAm(search = Search(position = null, satellitesHeard = 3, isTakingLong = true)),
         )
+    }
+
+    @Test
+    fun keepsTheScreenOnOnlyWhileASearchIsNotTakingLong() {
+        assertTrue(WhereIAm.Searching(satellitesHeard = 0, isTakingLong = false).keepsTheScreenOn)
+        assertFalse(WhereIAm.Searching(satellitesHeard = 5, isTakingLong = true).keepsTheScreenOn)
+        assertFalse(WhereIAm.Found(inside, isOnTheMap = true).keepsTheScreenOn)
+        assertFalse(WhereIAm.Off.keepsTheScreenOn)
+        assertFalse(WhereIAm.LocationSwitchedOff.keepsTheScreenOn)
     }
 
     @Test

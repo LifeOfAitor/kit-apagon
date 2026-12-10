@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,16 +17,13 @@ import org.junit.runner.RunWith
 /** Checks the final, merged manifest: libraries must not add permissions the app does not use. */
 @RunWith(AndroidJUnit4::class)
 class DeclaredPermissionsTest {
-    // Android requires the location to search for Bluetooth devices only up to Android 11 (decision 0020).
+    // The map shows where the phone is on every version, and Android 12 requires both together (decision 0025).
     @Test
-    fun theAppDeclaresTheLocationOnlyUpToAndroid11AndNeverTheCoarseOne() {
+    fun theAppDeclaresThePreciseAndTheApproximateLocationOnEveryVersion() {
         val declaredPermissions = declaredPermissions()
 
-        assertEquals(
-            Build.VERSION.SDK_INT <= ANDROID_11,
-            declaredPermissions.contains(Manifest.permission.ACCESS_FINE_LOCATION),
-        )
-        assertFalse(declaredPermissions.contains(Manifest.permission.ACCESS_COARSE_LOCATION))
+        assertTrue(declaredPermissions.contains(Manifest.permission.ACCESS_FINE_LOCATION))
+        assertTrue(declaredPermissions.contains(Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
     // The privacy policy lists every permission of the app, so a library cannot add one unnoticed.
@@ -35,12 +33,13 @@ class DeclaredPermissionsTest {
             setOf(
                 "android.permission.BLUETOOTH",
                 "android.permission.BLUETOOTH_ADMIN",
-                Manifest.permission.ACCESS_FINE_LOCATION,
             )
         val explained =
             setOf(
                 Manifest.permission.INTERNET,
                 Manifest.permission.ACCESS_NETWORK_STATE,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
                 Manifest.permission.FOREGROUND_SERVICE,
                 "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
                 Manifest.permission.WAKE_LOCK,

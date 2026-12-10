@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -43,6 +44,8 @@ fun MapScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val interaction by viewModel.interaction.collectAsStateWithLifecycle()
+    // Kept here, above the map, so "Dónde estoy" stays on while the person looks at the list.
+    val myPositionSwitch = rememberSaveable(saver = MyPositionSwitch.Saver) { MyPositionSwitch() }
     MapScreenContent(
         state = state,
         interaction = interaction,
@@ -50,7 +53,7 @@ fun MapScreen(
         modifier = modifier,
     ) { readyState, selectedPlace ->
         MapIfThePhoneCanDrawIt(canDrawMap = MapDrawingSupport.isAvailable, onShowList = viewModel::showList) {
-            OfflineMap(readyState, selectedPlace, onPlaceTapped = viewModel::selectPlace)
+            MapWithMyPosition(readyState, selectedPlace, myPositionSwitch, onPlaceTapped = viewModel::selectPlace)
         }
     }
 }

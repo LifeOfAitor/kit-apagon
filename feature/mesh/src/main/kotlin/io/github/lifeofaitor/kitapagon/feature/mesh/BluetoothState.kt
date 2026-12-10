@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.system.openSettings
+import io.github.lifeofaitor.kitapagon.core.ui.system.rememberSystemSwitch
 
 /** What the mesh screen knows about Bluetooth. */
 data class BluetoothState(

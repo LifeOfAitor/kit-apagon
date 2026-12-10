@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.system.openAppSettings
+import io.github.lifeofaitor.kitapagon.core.ui.system.openLocationSettings
 
 /**
  * The mesh screen joined to the session, the permissions, Bluetooth and the service. Turning on asks for the

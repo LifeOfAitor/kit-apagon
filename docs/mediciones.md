@@ -326,4 +326,7 @@ desinstaló la anterior con todos sus datos.
 - **Borrar el municipio que se muestra:** la app avisa de que es el único mapa, y el mapa deja de mostrarlo.
 - **Girar el móvil y letra grande:** el propietario lo probó en el A51 el mismo día, sin problemas.
 - **Sin comprobar en un móvil real:** el aviso de los enlaces externos por encima de la barra de navegación de
-  tres botones. El A51 usa la navegación por gestos.
+  tres botones. El A51 usa la navegación por gestos, y el Moto, que usaba tres botones, ya no está disponible.
+  Se comprobó en el emulador (Android 16, navegación de tres botones) con la misma versión de publicación: al
+  tocar el enlace de la licencia al final de un artículo, el aviso queda entero por encima de la barra, que
+  ocupa los 126 px de abajo. Es un problema de márgenes de pantalla, que el emulador calcula igual que un móvil.

@@ -8,7 +8,7 @@ depuración no cuentan: siempre es más lenta y pesada que la de publicación.
 
 | Dispositivo | Sistema | Memoria | Arquitectura | Observaciones |
 |---|---|---|---|---|
-| Samsung Galaxy A51 (SM-A515F) | crDroid, derivado de LineageOS, sobre Android 16 (API 36) | 4 GB | arm64-v8a | No es el sistema de Samsung: cierra menos las apps en segundo plano. No representa a un móvil de gama baja ni sirve para probar los permisos de Android 8 a 11. |
+| Samsung Galaxy A51 (SM-A515F) | crDroid, derivado de LineageOS, sobre Android 16 (API 36) | 4 GB | arm64-v8a | No es el sistema de Samsung: cierra menos las apps en segundo plano. No representa a un móvil de gama baja ni sirve para probar los permisos de Android 8 a 11. Su GPS no funciona con este sistema y no tiene ubicación por red (2026-12-10). |
 
 ## 2026-11-26: esqueleto inicial (pantalla de inicio)
 
@@ -283,3 +283,26 @@ pasadas de cada una: vista inicial y tras cinco dobles toques sobre el centro.
   probado un móvil real sin OpenGL ES 3.0: solo el emulador limitado a la 2.0.
 - MapLibre avisa en el registro de que le faltan caracteres de alfabetos no latinos para algunos nombres. Es lo
   previsto en la decisión 0010: solo se incluyen las letras latinas.
+
+## 2026-12-10: Dónde estoy en el A51 (decisión 0025)
+
+Versión de depuración con los cambios de "Dónde estoy" y de "Ahorrar batería" juntos, la ubicación del móvil
+encendida y el permiso de ubicación exacta concedido. El propietario estaba en un lugar con buena señal de GPS.
+
+- **Sin ubicación por red:** crDroid no trae los servicios de Google ni otro proveedor de ubicación por red. El
+  móvil solo tiene `gps`, `fused` y `passive`, así que no se puede medir la primera posición con red.
+- **El GPS no da posiciones.** En 4 min 18 s encendido no informó de ningún satélite (`dumpsys location`: "sv status
+  messages processed: 0" y "locations = 0"). Con buena señal, un GPS que funciona detecta satélites en segundos,
+  aunque tarde más en dar la posición. En cada arranque, el servicio GPS de Samsung (`gpsd`, chip S.LSI K102) choca
+  con los permisos de SELinux del sistema (`avc: denied { search }`) y da un error de configuración del GPS asistido,
+  que además está apagado (`assisted_gps_enabled=0`). crDroid 16 usa en este móvil piezas de Samsung de Android 13.
+  El fallo es del sistema del móvil, no de la app.
+- **La app hizo lo previsto:** pidió una posición por segundo con la máxima precisión, apagó el GPS al salir a los
+  ajustes de Android y lo volvió a pedir al volver al mapa.
+- **Encontrado en la prueba y corregido:**
+  - la app decía "Buscando" para siempre, sin distinguir una búsqueda lenta de un GPS que no detecta nada. Ahora
+    dice cuántos satélites detecta y, a los dos minutos sin ninguno, que el GPS puede no funcionar;
+  - el A51 apaga la pantalla a los 30 segundos, y al apagarse la búsqueda se para. Ahora la pantalla no se apaga
+    sola mientras busca, como mucho dos minutos.
+- **Sin medir:** el tiempo hasta la primera posición y la batería en una hora. Hace falta un móvil con GPS que
+  funcione.

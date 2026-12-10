@@ -36,11 +36,15 @@ En un apagón la ubicación tiene límites:
    centra el mapa en ella. Si se mueve el mapa, otro toque vuelve a centrarlo. Un botón "Apagar" deja de buscarla.
 2. **Solo con el mapa delante.** La radio se enciende cuando se pide y se apaga al salir del mapa, al cambiar a la
    lista, al bloquear el móvil o al pasar a otra app. Al volver al mapa sigue encendida si no se había apagado.
+   Por eso, mientras busca la primera posición, la pantalla no se apaga sola, como mucho dos minutos: muchos móviles
+   la apagan a los 30 segundos, antes de que el GPS encuentre la posición, y la búsqueda se cortaría.
 3. **GPS, y la red si existe.** La app pide posiciones al GPS y, si el móvil la tiene activada, a la ubicación por
    red, que puede dar una primera posición aproximada mientras el GPS busca. Se muestra siempre la más precisa de
    las recientes. Nada depende de los servicios de Google Play.
 4. **Lo que dice la pantalla:**
-   - mientras busca, que está buscando y que al aire libre se encuentra antes;
+   - mientras busca, cuántos satélites detecta el GPS y que al aire libre se encuentra antes;
+   - si a los dos minutos no detecta ninguno, que bajo techo es normal y que, si al aire libre tampoco, puede que el
+     GPS del móvil no funcione;
    - con la posición, su margen de error en metros, dibujado también como un círculo alrededor del punto;
    - si la posición queda fuera del mapa del municipio, que estás fuera de ese mapa;
    - si la ubicación del móvil está apagada, que hay que encenderla, con un botón a sus ajustes: la app no puede
@@ -52,9 +56,10 @@ En un apagón la ubicación tiene límites:
 6. **Privacidad:** la posición vive solo en memoria mientras el mapa la muestra. No se guarda en el móvil, no sale
    de él y no se recuerda al girarlo ni al cerrarse la app; solo se recuerda si "Dónde estoy" estaba encendido.
 7. **Sin animaciones:** el punto salta a cada posición nueva.
-8. **Medición antes de integrar:** en el A51, el tiempo hasta la primera posición con y sin red, y la batería que
-   gasta en una hora con el mapa abierto y "Dónde estoy" encendido frente a apagado. Se anota en
-   `docs/mediciones.md`.
+8. **Medición antes de integrar:** el tiempo hasta la primera posición con y sin red, y la batería que gasta en una
+   hora con el mapa abierto y "Dónde estoy" encendido frente a apagado. Se anota en `docs/mediciones.md`. En el A51
+   no se puede: su GPS no funciona con crDroid y no tiene ubicación por red (medición del 2026-12-10). Hace falta
+   otro móvil.
 9. **"El más cercano"**, en un paso propio después de este: con la posición conocida, la lista de lugares se ordena
    por distancia.
 
@@ -63,5 +68,7 @@ En un apagón la ubicación tiene límites:
 - La app vuelve a declarar la ubicación aproximada y declara la exacta en todas las versiones. La política de
   privacidad explica para qué.
 - Los móviles de Android 8 a 11 que ya dieron la ubicación para Mensajes cerca no tienen que volver a darla.
-- Bajo techo y sin red el GPS puede no encontrar la posición: la pantalla lo dice en vez de esperar en silencio.
-- Queda pendiente la medición del punto 8 en un móvil real.
+- Bajo techo y sin red el GPS puede no encontrar la posición: la pantalla dice cuántos satélites detecta en vez de
+  esperar en silencio, y distingue una búsqueda lenta de un GPS que no detecta nada.
+- Mientras busca, la pantalla gasta batería hasta dos minutos más de lo normal.
+- Queda pendiente la medición del punto 8 en un móvil con GPS que funcione.

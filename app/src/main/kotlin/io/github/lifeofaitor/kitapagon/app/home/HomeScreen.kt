@@ -1,5 +1,7 @@
 package io.github.lifeofaitor.kitapagon.app.home
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -94,30 +96,37 @@ private fun UpdatesLink(onOpenUpdates: () -> Unit) {
 // What works without a connection, each with what it holds, so the person knows where to go before opening it.
 @Composable
 private fun HomeDestinations(navigation: HomeNavigation) {
+    val reading = navigation.reading
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        NavigationRow(
-            title = stringResource(R.string.home_open_guide),
-            summary = stringResource(R.string.home_guide_summary),
-            icon = CoreUiR.drawable.icon_checklist,
-            onClick = navigation.onOpenGuide,
+        HomeRow(
+            R.string.home_open_guide,
+            R.string.home_guide_summary,
+            CoreUiR.drawable.icon_checklist,
+            reading.onOpenGuide,
         )
-        NavigationRow(
-            title = stringResource(R.string.home_open_map),
-            summary = stringResource(R.string.home_map_summary),
-            icon = CoreUiR.drawable.icon_map,
-            onClick = navigation.onOpenMap,
+        HomeRow(R.string.home_open_map, R.string.home_map_summary, CoreUiR.drawable.icon_map, navigation.onOpenMap)
+        HomeRow(
+            R.string.home_open_battery_tips,
+            R.string.home_battery_tips_summary,
+            CoreUiR.drawable.icon_battery,
+            reading.onOpenBatteryTips,
         )
-        NavigationRow(
-            title = stringResource(R.string.home_open_mesh),
-            summary = stringResource(R.string.home_mesh_summary),
-            icon = CoreUiR.drawable.icon_forum,
-            onClick = navigation.onOpenMesh,
-        )
-        NavigationRow(
-            title = stringResource(R.string.home_open_wikipedia),
-            summary = stringResource(R.string.home_wikipedia_summary),
-            icon = CoreUiR.drawable.icon_menu_book,
-            onClick = navigation.onOpenWikipedia,
+        HomeRow(R.string.home_open_mesh, R.string.home_mesh_summary, CoreUiR.drawable.icon_forum, navigation.onOpenMesh)
+        HomeRow(
+            R.string.home_open_wikipedia,
+            R.string.home_wikipedia_summary,
+            CoreUiR.drawable.icon_menu_book,
+            reading.onOpenWikipedia,
         )
     }
+}
+
+@Composable
+private fun HomeRow(
+    @StringRes title: Int,
+    @StringRes summary: Int,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+) {
+    NavigationRow(title = stringResource(title), summary = stringResource(summary), icon = icon, onClick = onClick)
 }

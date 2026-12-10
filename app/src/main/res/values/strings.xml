@@ -4,6 +4,8 @@
     <string name="home_description">Información y herramientas para cuando no hay luz ni red.</string>
     <string name="home_open_guide">Qué hacer en un apagón</string>
     <string name="home_guide_summary">Guía con las recomendaciones de los organismos oficiales.</string>
+    <string name="home_open_battery_tips">Ahorrar batería</string>
+    <string name="home_battery_tips_summary">Consejos para que el móvil aguante más. No es una fuente oficial.</string>
     <string name="home_open_map">Mapa</string>
     <string name="home_map_summary">Centros sanitarios, farmacias, desfibriladores y otros lugares de tu municipio.</string>
     <string name="home_open_mesh">Mensajes cerca</string>

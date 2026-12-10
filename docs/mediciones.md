@@ -9,6 +9,7 @@ depuración no cuentan: siempre es más lenta y pesada que la de publicación.
 | Dispositivo | Sistema | Memoria | Arquitectura | Observaciones |
 |---|---|---|---|---|
 | Samsung Galaxy A51 (SM-A515F) | crDroid, derivado de LineageOS, sobre Android 16 (API 36) | 4 GB | arm64-v8a | No es el sistema de Samsung: cierra menos las apps en segundo plano. No representa a un móvil de gama baja ni sirve para probar los permisos de Android 8 a 11. |
+| Motorola Moto G7 Plus | Android 10 (API 29), el de Motorola | 4 GB, según el fabricante | arm64-v8a | Prestado. Su batería está defectuosa: no sirve para medir el consumo. |
 
 ## 2026-11-26: esqueleto inicial (pantalla de inicio)
 
@@ -283,3 +284,29 @@ pasadas de cada una: vista inicial y tras cinco dobles toques sobre el centro.
   probado un móvil real sin OpenGL ES 3.0: solo el emulador limitado a la 2.0.
 - MapLibre avisa en el registro de que le faltan caracteres de alfabetos no latinos para algunos nombres. Es lo
   previsto en la decisión 0010: solo se incluyen las letras latinas.
+
+## 2026-12-08: prueba completa en un Android 10 real (Moto G7 Plus)
+
+Primera prueba de toda la app en un móvil real que no es el A51: versión de publicación (R8 activado), firmada solo
+para la prueba con la clave de depuración local.
+
+| Medida | Resultado | Cómo se midió |
+|---|---|---|
+| Tamaño del APK, arm64-v8a | 18,8 MB | APK de publicación |
+| Arranque en frío hasta la portada | 437-474 ms (5 arranques) | `adb shell am start -W`, valor `TotalTime`, cerrando la app antes con `am force-stop` |
+| Memoria en la portada | 18-20 MB (PSS) | `adb shell dumpsys meminfo` |
+| Memoria con un artículo de la Wikipedia abierto | 73 MB (PSS) | ídem |
+| Memoria con el mapa de Irun | 141-145 MB (PSS) | ídem |
+| Memoria con el mapa de Madrid | 248 MB (PSS), 143 MB de memoria nativa | ídem |
+| Descarga de Irun (3,8 MB) | Menos de 7 s, por Wi-Fi | En la app |
+| Descarga de Madrid (18,6 MB) | Unos 4,5 MB/s, por Wi-Fi | En la app |
+
+- **Descarga cortada:** se apagó el Wi-Fi con la descarga de Madrid al 61 %. Al volver la red, siguió desde los
+  11,45 MB que ya tenía, sin empezar de cero (decisión 0014).
+- **Memoria del mapa:** en esta pantalla, más pequeña que la del A51, el mapa de un municipio pequeño ocupa unos
+  140 MB, pero el de una ciudad grande como Madrid pasa de 240 MB. Es el riesgo ya anotado para el móvil de
+  referencia de 2 GB, y crece con el tamaño del municipio.
+- **Fallos encontrados:** la prueba encontró una docena de fallos, de la barra de navegación tapando avisos a la
+  Wikipedia perdida al cerrarse la app. Se corrigieron entre el 8 y el 9 de diciembre, cada uno con su test y su
+  pull request.
+- **Sin medir:** el consumo de batería, porque la batería de este móvil está defectuosa.

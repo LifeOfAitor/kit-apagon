@@ -41,7 +41,7 @@ private fun LicensesList(
     components: Loaded<List<ThirdPartyComponent>>,
     onOpen: (String) -> Unit,
 ) {
-    DocumentList {
+    DocumentList(components) {
         item { SectionTitle(stringResource(R.string.about_third_party)) }
         item {
             Text(
@@ -84,7 +84,7 @@ private fun LicenseDetail(
     texts: AboutTexts,
 ) {
     val licenseText by rememberLoaded { PlainDocument.blocksOf(texts.licenseText(licenseId)) }
-    DocumentList {
+    DocumentList(components, licenseText) {
         item { SectionTitle(licenseId) }
         loadedItems(components) { all -> items(all.filter { it.licenseId == licenseId }) { ComponentText(it) } }
         item {

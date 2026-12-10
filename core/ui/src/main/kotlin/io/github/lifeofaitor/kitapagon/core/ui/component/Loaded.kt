@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -50,14 +51,23 @@ fun <T> rememberLoaded(read: () -> T): State<Loaded<T>> =
             }
     }
 
-/** A long text shown piece by piece, so a modest phone keeps up. */
+/**
+ * A long text shown piece by piece, so a modest phone keeps up. The list is made once [texts] are read: when Android
+ * brings the app back after closing it, they are read again, and while they are read the list is too short for the
+ * position it had.
+ */
 @Composable
-fun DocumentList(content: LazyListScope.() -> Unit) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-        contentPadding = PaddingValues(Spacing.medium),
-        content = content,
-    )
+fun DocumentList(
+    vararg texts: Loaded<*>,
+    content: LazyListScope.() -> Unit,
+) {
+    key(texts.none { it is Loaded.Loading }) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            contentPadding = PaddingValues(Spacing.medium),
+            content = content,
+        )
+    }
 }
 
 /** The pieces of a text once read, or a line that says it is being read or could not be read. */

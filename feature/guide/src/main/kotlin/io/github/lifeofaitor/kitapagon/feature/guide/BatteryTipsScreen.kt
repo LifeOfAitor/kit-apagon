@@ -28,7 +28,7 @@ fun BatteryTipsScreen(
 ) {
     val tips by rememberLoaded(texts::batteryTips)
     Surface(modifier = modifier.fillMaxSize()) {
-        DocumentList {
+        DocumentList(tips) {
             item {
                 SectionTitle((tips as? Loaded.Ready)?.value?.title ?: stringResource(R.string.battery_tips_title))
             }

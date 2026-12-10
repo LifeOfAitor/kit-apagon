@@ -23,7 +23,7 @@ internal fun LoadedDocument(
     read: () -> String,
 ) {
     val document by rememberLoaded { PlainDocument.blocksOf(read()) }
-    DocumentList {
+    DocumentList(document) {
         item { SectionTitle(title) }
         loadedItems(document) { blocks -> items(blocks) { DocumentBlockText(it) } }
     }

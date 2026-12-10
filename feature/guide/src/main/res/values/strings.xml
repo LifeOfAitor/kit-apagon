@@ -18,5 +18,5 @@
     <string name="guide_source_consulted">Sin fecha en la fuente; consultada el %1$s</string>
     <string name="guide_reviewed">Textos comparados con sus fuentes el %1$s.</string>
     <string name="battery_tips_title">Ahorrar batería del móvil</string>
-    <string name="battery_tips_not_official">Consejos de sentido común reunidos por Kit Apagón. No vienen de una fuente oficial: no hay ninguna que los dé.</string>
+    <string name="battery_tips_not_official">Consejos de sentido común reunidos por Kit Apagón. No vienen de una fuente oficial.</string>
 </resources>

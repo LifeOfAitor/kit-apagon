@@ -61,7 +61,7 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0023 | Solo la Wikipedia esencial: fuera los paquetes de Kiwix | Aceptada |
 | 0024 | Diseño visual: una herramienta sobria y legible | Aceptada |
 | 0026 | Consejos de batería sin fuente oficial | Aceptada |
-| 0027 | La tabla IDN de OkHttp, fuera de la optimización de R8 | Propuesta |
+| 0027 | La tabla IDN de OkHttp, fuera de la optimización de R8 | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 

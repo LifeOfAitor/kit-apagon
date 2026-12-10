@@ -1,6 +1,6 @@
 # 0027. La tabla IDN de OkHttp, fuera de la optimización de R8
 
-Fecha: 2026-12-10. Estado: Propuesta.
+Fecha: 2026-12-10. Estado: Aceptada.
 
 ## Contexto
 

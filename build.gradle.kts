@@ -132,6 +132,8 @@ tasks.register("verifyAll") {
         // Fails if a library of the app has a license that is not allowed (decision 0018).
         ":app:licensee",
         ":app:assembleRelease",
+        // Fails if R8 inlines the IDN table of OkHttp into its hostname code again (decision 0027).
+        ":app:checkOkHttpHostnameInlining",
         // The tasks of the build itself, such as the download of the essential Wikipedia (decision 0022).
         gradle.includedBuild("build-logic").task(":convention:test"),
     )

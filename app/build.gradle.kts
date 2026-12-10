@@ -1,3 +1,5 @@
+import com.android.build.api.artifact.SingleArtifact
+import io.github.lifeofaitor.kitapagon.buildlogic.CheckOkHttpHostnameInlining
 import io.github.lifeofaitor.kitapagon.buildlogic.FetchEssentialWikipedia
 
 plugins {
@@ -69,6 +71,13 @@ androidComponents {
             fetchEssentialWikipedia,
             FetchEssentialWikipedia::outputDirectory,
         )
+    }
+    // The rule of proguard-rules.pro must keep working after an update of OkHttp or R8 (decision 0027).
+    onVariants(selector().withBuildType("release")) { variant ->
+        tasks.register<CheckOkHttpHostnameInlining>("checkOkHttpHostnameInlining") {
+            mappingFile.set(variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE))
+            resultFile.set(layout.buildDirectory.file("okhttp-hostname-inlining.txt"))
+        }
     }
 }
 

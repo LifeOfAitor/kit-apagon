@@ -122,6 +122,22 @@ class MeshSessionTest {
         assertEquals(emptyList<PublicMessage>(), session.publicMessages.value)
     }
 
+    @Test
+    fun keepsTheAdvertisingFailureOnlyWhileOnAndForgetsItWhenTurnedOff() {
+        val session = MeshSession()
+        session.radioListener.onAdvertisingFailing(true)
+        val whileOff = session.isAdvertisingFailing.value
+
+        session.turnOn("Ana")
+        session.radioListener.onAdvertisingFailing(true)
+        val whileOn = session.isAdvertisingFailing.value
+        session.turnOff()
+
+        assertFalse(whileOff)
+        assertTrue(whileOn)
+        assertFalse(session.isAdvertisingFailing.value)
+    }
+
     // An unconfined test dispatcher is still marked experimental; it lets the radio listen before anything is sent.
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test

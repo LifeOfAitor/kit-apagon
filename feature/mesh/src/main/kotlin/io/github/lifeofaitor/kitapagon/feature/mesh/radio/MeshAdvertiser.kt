@@ -56,16 +56,20 @@ internal class SystemAdvertisingCalls(
  * cancel an advertisement that is still starting, so a change of mode waits until it started, and one stopped
  * meanwhile is stopped as soon as it starts, even after the radio thread is gone. A start that fails for a
  * passing reason is retried later and later, up to every 30 seconds, as BitChat does. A phone that cannot
- * advertise still finds others and connects to them.
+ * advertise still finds others and connects to them, but they cannot find it, so [onFailingChanged] says when
+ * it stops and starts being visible: at once for a failure that will not pass, and from the second failure in a
+ * row for a passing one, because a single failure usually passes with the retry 5 seconds later.
  */
 internal class MeshAdvertiser(
     private val calls: AdvertisingCalls,
     private val handler: Handler,
+    private val onFailingChanged: (isFailing: Boolean) -> Unit,
 ) {
     private var wanted: RadioMode? = null
     private var current: Advertisement? = null
     private var isStarting = false
     private var failures = 0
+    private var isFailing = false
     private val retry = Runnable { reconcile() }
 
     fun start(mode: RadioMode) {
@@ -95,6 +99,8 @@ internal class MeshAdvertiser(
         if (calls.start(mode, advertisement)) {
             current = advertisement
             isStarting = true
+        } else {
+            reportFailing(true)
         }
     }
 
@@ -102,6 +108,7 @@ internal class MeshAdvertiser(
         if (advertisement !== current) return
         isStarting = false
         failures = 0
+        reportFailing(false)
         reconcile()
     }
 
@@ -112,12 +119,33 @@ internal class MeshAdvertiser(
         if (advertisement !== current) return
         isStarting = false
         current = null
-        if (errorCode in PERMANENT_FAILURES) {
-            wanted = null
-        } else {
-            failures++
-            handler.postDelayed(retry, minOf(RETRY_STEP_MILLIS * failures, MAX_RETRY_MILLIS))
+        when (errorCode) {
+            // That advertisement is already running, so the phone is visible and there is nothing to start.
+            AdvertiseCallback.ADVERTISE_FAILED_ALREADY_STARTED -> {
+                wanted = null
+            }
+
+            in PERMANENT_FAILURES -> {
+                wanted = null
+                reportFailing(true)
+            }
+
+            else -> {
+                retryLater()
+            }
         }
+    }
+
+    private fun retryLater() {
+        failures++
+        if (failures >= FAILURES_BEFORE_REPORTING) reportFailing(true)
+        handler.postDelayed(retry, minOf(RETRY_STEP_MILLIS * failures, MAX_RETRY_MILLIS))
+    }
+
+    private fun reportFailing(failing: Boolean) {
+        if (failing == isFailing) return
+        isFailing = failing
+        onFailingChanged(failing)
     }
 
     private inner class Advertisement(
@@ -143,9 +171,9 @@ internal class MeshAdvertiser(
     private companion object {
         const val RETRY_STEP_MILLIS = 5_000L
         const val MAX_RETRY_MILLIS = 30_000L
+        const val FAILURES_BEFORE_REPORTING = 2
         val PERMANENT_FAILURES =
             setOf(
-                AdvertiseCallback.ADVERTISE_FAILED_ALREADY_STARTED,
                 AdvertiseCallback.ADVERTISE_FAILED_DATA_TOO_LARGE,
                 AdvertiseCallback.ADVERTISE_FAILED_FEATURE_UNSUPPORTED,
             )

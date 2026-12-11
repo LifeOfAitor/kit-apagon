@@ -41,6 +41,7 @@ class MeshSession {
         currentStatus.value = MeshStatus.Off
         nearby.value = emptyList()
         messages.value = emptyList()
+        advertisingFailing.value = false
     }
 
     private val nearby = MutableStateFlow<List<String>>(emptyList())
@@ -52,6 +53,11 @@ class MeshSession {
 
     /** The public messages of this session, oldest first. They live only in memory (decision 0020). */
     val publicMessages: StateFlow<List<PublicMessage>> = messages.asStateFlow()
+
+    private val advertisingFailing = MutableStateFlow(false)
+
+    /** Whether this phone keeps failing to advertise while the mesh is on: it finds others, but they cannot find it. */
+    val isAdvertisingFailing: StateFlow<Boolean> = advertisingFailing.asStateFlow()
 
     private val appOpen = MutableStateFlow(false)
 
@@ -87,6 +93,10 @@ class MeshSession {
 
             override fun onPublicMessage(message: PublicMessage) {
                 if (currentStatus.value is MeshStatus.On) messages.update { (it + message).takeLast(MAX_MESSAGES) }
+            }
+
+            override fun onAdvertisingFailing(isFailing: Boolean) {
+                if (currentStatus.value is MeshStatus.On) advertisingFailing.value = isFailing
             }
         }
 

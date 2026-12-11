@@ -49,11 +49,6 @@ internal class MeshScanner(
         openWindow()
     }
 
-    /** Starts a fresh search at once with the same profile; it does nothing while the scanner is stopped. */
-    fun restart() {
-        profile?.let(::start)
-    }
-
     fun stop() {
         profile = null
         handler.removeCallbacks(startWindow)

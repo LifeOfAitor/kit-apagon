@@ -2,8 +2,10 @@ package io.github.lifeofaitor.kitapagon.feature.guide
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -12,8 +14,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +55,37 @@ class GuideScreenTest {
         scrollTo("Publicada el 29 de abril de 2025").assertIsDisplayed()
         scrollTo("Información obtenida del Portal de la Junta de Andalucía").assertIsDisplayed()
         scrollTo("Es una fuente de Estados Unidos").assertIsDisplayed()
+    }
+
+    // The button sits near the end of the topic: without bringing them into view, the sources opened under the edge.
+    @Test
+    fun openingTheSourcesBringsThemIntoView() {
+        show()
+        openFridgeTopic()
+        scrollTo(REVIEW_DATE)
+
+        composeRule.onNodeWithText(SOURCES_BUTTON, substring = true).performClick()
+
+        assertWhollyInView(HIDE_SOURCES_BUTTON)
+        assertWhollyInView(SOURCES_EXPLANATION)
+        assertWhollyInView("Agencia Española de Seguridad Alimentaria")
+        assertWhollyInView("https://www.aesan.gob.es/es/actualidad/")
+    }
+
+    // Only a touch on the button moves the list: coming back with the sources open, it stays where it was left.
+    @Test
+    fun theTopicComesBackWhereItWasLeftWithTheSourcesOpen() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { GuideScreen(texts) }
+        openFridgeTopic()
+        scrollTo(SOURCES_BUTTON).performClick()
+        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -LITTLE_UP) }
+        val buttonTopBefore = buttonTop()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        waitForText(HIDE_SOURCES_BUTTON)
+        assertEquals(buttonTopBefore, buttonTop())
     }
 
     @Test
@@ -105,10 +141,36 @@ class GuideScreenTest {
         composeRule.setContent { GuideScreen(texts) }
     }
 
+    // Being displayed only asks for a piece of the text to be on the screen, and the bounds of a node are cut to what
+    // is on it; the sources must be read whole.
+    private fun assertWhollyInView(text: String) {
+        val list = composeRule.onNode(hasScrollAction()).getUnclippedBoundsInRoot()
+        val node = composeRule.onNodeWithText(text, substring = true).getUnclippedBoundsInRoot()
+        val isWhole = node.top >= list.top && node.bottom <= list.bottom
+        assertTrue("\"$text\" is cut by the edge of the screen", isWhole)
+    }
+
+    private fun buttonTop(): Float =
+        composeRule
+            .onNodeWithText(HIDE_SOURCES_BUTTON)
+            .fetchSemanticsNode()
+            .boundsInRoot.top
+
+    private fun openFridgeTopic() {
+        waitForText(FIRST_TOPIC)
+        scrollTo(FRIDGE_TOPIC).performClick()
+        waitForText("Nunca pruebes un alimento")
+    }
+
     private companion object {
         const val FIRST_TOPIC = "Prepárate antes del apagón"
         const val FRIDGE_TOPIC = "La nevera y el congelador"
         const val LAST_TOPIC = "Cuando vuelve la luz"
         const val EMERGENCY_NOTICE = "Esta app no sustituye al 112 ni a los avisos oficiales"
+        const val SOURCES_BUTTON = "fuentes de este tema"
+        const val HIDE_SOURCES_BUTTON = "Ocultar las fuentes"
+        const val SOURCES_EXPLANATION = "Textos propios a partir de estas fuentes oficiales"
+        const val REVIEW_DATE = "Textos comparados con sus fuentes"
+        const val LITTLE_UP = 150f
     }
 }

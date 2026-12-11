@@ -58,7 +58,7 @@ class MeshServiceTest {
 
         val turnedOff = Robolectric.buildService(MeshService::class.java, turnOff).create().startCommand(0, 1)
 
-        assertEquals(MeshStatus.Off, application.meshSession.status.value)
+        assertEquals(MeshStatus.Off(), application.meshSession.status.value)
         assertTrue(shadowOf(turnedOff.get()).isStoppedBySelf)
     }
 

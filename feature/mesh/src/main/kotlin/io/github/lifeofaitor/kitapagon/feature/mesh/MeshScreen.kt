@@ -29,6 +29,8 @@ import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberReminder
+import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
+import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
 import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
@@ -242,6 +244,9 @@ private fun MeshScreenBody(
         EmergencyNumberReminder()
     }
     Text(stringResource(R.string.mesh_explanation))
+    if ((state.status as? MeshStatus.Off)?.closedWithTheApp == true) {
+        Notice(stringResource(R.string.mesh_closed_with_the_app), NoticeKind.WARNING)
+    }
     when (mode) {
         MeshScreenMode.Unavailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
         is MeshScreenMode.Chat -> MeshChat(mode.on, state.chat, isBluetoothOn = state.bluetooth.isOn)

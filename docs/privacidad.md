@@ -1,6 +1,6 @@
 # Política de privacidad de Kit Apagón
 
-Versión del 4 de diciembre de 2026.
+Versión del 11 de diciembre de 2026.
 
 ## Quién publica la app
 
@@ -21,11 +21,12 @@ Kit Apagón es una app libre y gratuita para prepararse ante un apagón. La publ
 
 - Los mapas y los lugares de los municipios que descargas.
 - Qué municipio muestra el mapa.
+- Si Mensajes cerca está encendido.
 - La Wikipedia esencial más reciente, si la actualizas desde Actualizaciones. Se sustituye por la siguiente que descargues, y se borra sola si una versión nueva de la app trae una igual o más reciente.
 
 Todo esto se borra cuando borras un municipio desde Mis municipios, cuando borras los datos de la app o cuando la desinstalas. La app no hace copias de seguridad en la nube.
 
-De Mensajes cerca no se guarda nada en el móvil: ni el apodo, ni las claves, ni los mensajes. Todo vive en la memoria mientras está encendido y se olvida al apagarlo o al cerrarse la app.
+De Mensajes cerca solo se guarda si está encendido, para que la app pueda avisarte si se apagó porque la app se cerró. No se guardan ni el apodo, ni las claves, ni los mensajes: viven en la memoria mientras está encendido y se olvidan al apagarlo o al cerrarse la app.
 
 ## Qué sale de tu móvil
 

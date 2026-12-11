@@ -52,7 +52,8 @@ class AppContainer(
 
     val installedPackages = InstalledPackages(packagesDirectory)
 
-    // Only in memory: the mesh starts off every time the process starts (decision 0020).
+    // The mesh starts off every time the process starts, and its identity and messages live only in memory
+    // (decision 0020).
     val meshSession = MeshSession()
 
     val municipalityListLoader = MunicipalityListLoader { municipalityListSource.fetch() }
@@ -76,6 +77,13 @@ class AppContainer(
             },
             applicationScope,
         )
+
+    // From the first moment of the process, so the mesh screen can say that it closed with the app.
+    init {
+        val meshOnFile = { applicationContext.preferencesDataStoreFile(MeshOnRecord.FILE_NAME) }
+        MeshOnRecord(PreferenceDataStoreFactory.create(scope = applicationScope, produceFile = meshOnFile), meshSession)
+            .start(applicationScope)
+    }
 
     // Lazy because WorkManager must not start while the application is still being created.
     private val packageChanges by lazy { InstalledPackagesChanges(packageStorage, packageDownloads, Dispatchers.IO) }

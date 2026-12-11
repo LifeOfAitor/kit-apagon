@@ -15,7 +15,13 @@ import kotlin.random.Random
 
 /** Whether the mesh is on, and as whom. */
 sealed interface MeshStatus {
-    data object Off : MeshStatus
+    /**
+     * Off. [closedWithTheApp] says that an earlier process closed with the mesh on, because Android, a failure or
+     * the person closed the app, and that nobody has turned it on since.
+     */
+    data class Off(
+        val closedWithTheApp: Boolean = false,
+    ) : MeshStatus
 
     class On internal constructor(
         internal val identity: MeshIdentity,
@@ -26,10 +32,10 @@ sealed interface MeshStatus {
 
 /**
  * The mesh of this process. It starts off; turning it on creates a new identity that lives only in memory, and
- * turning it off forgets it, so nothing about it is ever written to the phone (decision 0020).
+ * turning it off forgets it, so neither the identity nor the messages are ever written to the phone (decision 0020).
  */
 class MeshSession {
-    private val currentStatus = MutableStateFlow<MeshStatus>(MeshStatus.Off)
+    private val currentStatus = MutableStateFlow<MeshStatus>(MeshStatus.Off())
     val status: StateFlow<MeshStatus> = currentStatus.asStateFlow()
 
     fun turnOn(nickname: String) {
@@ -38,10 +44,15 @@ class MeshSession {
     }
 
     fun turnOff() {
-        currentStatus.value = MeshStatus.Off
+        currentStatus.value = MeshStatus.Off()
         nearby.value = emptyList()
         messages.value = emptyList()
         advertisingFailing.value = false
+    }
+
+    /** An earlier process closed with the mesh on; it says nothing if the mesh was turned on meanwhile. */
+    fun noteClosedWithTheApp() {
+        currentStatus.compareAndSet(MeshStatus.Off(), MeshStatus.Off(closedWithTheApp = true))
     }
 
     private val nearby = MutableStateFlow<List<String>>(emptyList())

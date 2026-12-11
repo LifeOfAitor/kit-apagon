@@ -53,7 +53,7 @@ class MeshScreenTest {
         sdkInt: Int = 34,
         nickname: String = "Vecino 4821",
         bluetooth: BluetoothState = BluetoothState(isAvailable = true, isOn = true),
-    ) = MeshScreenState(MeshStatus.Off, nickname, bluetooth, TurnOnProgress.IDLE, sdkInt = sdkInt)
+    ) = MeshScreenState(MeshStatus.Off(), nickname, bluetooth, TurnOnProgress.IDLE, sdkInt = sdkInt)
 
     private val ana = MeshSession().apply { turnOn("Ana") }.status.value as MeshStatus.On
 
@@ -254,6 +254,21 @@ class MeshScreenTest {
         show(on(bluetoothOff).copy(radioLimits = RadioLimits(isAdvertisingFailing = true)))
 
         composeRule.onNodeWithText("no consigue anunciarse", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun afterTheAppClosedWithTheMeshOnItSaysWhyItIsOffAndThatTheMessagesAreGone() {
+        show(off().copy(status = MeshStatus.Off(closedWithTheApp = true)))
+
+        composeRule.onNodeWithText("se apagó porque la app se cerró", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Los mensajes de entonces se han perdido", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun turnedOffAsUsualItSaysNothingAboutTheAppClosing() {
+        show(off())
+
+        composeRule.onNodeWithText("se apagó porque la app se cerró", substring = true).assertDoesNotExist()
     }
 
     @Test

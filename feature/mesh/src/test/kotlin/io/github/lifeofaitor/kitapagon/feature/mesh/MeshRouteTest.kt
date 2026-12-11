@@ -66,7 +66,7 @@ class MeshRouteTest {
 
         pressTurnOn()
         val request = nextBluetoothRequest()
-        assertEquals(MeshStatus.Off, session.status.value)
+        assertEquals(MeshStatus.Off(), session.status.value)
         switchBluetooth(on = true)
         answer(request, Activity.RESULT_OK)
 
@@ -96,7 +96,7 @@ class MeshRouteTest {
         pressTurnOn()
         answer(nextBluetoothRequest(), Activity.RESULT_CANCELED)
 
-        assertEquals(MeshStatus.Off, session.status.value)
+        assertEquals(MeshStatus.Off(), session.status.value)
         composeRule.onNodeWithText("necesita el Bluetooth activado", substring = true).performScrollTo()
     }
 

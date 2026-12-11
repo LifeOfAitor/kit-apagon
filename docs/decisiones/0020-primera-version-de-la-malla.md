@@ -69,6 +69,10 @@ privados son una mejora para el futuro.
 6. **Segundo plano:**
    - un servicio en primer plano de tipo "dispositivo conectado", solo mientras la malla está encendida,
      con una notificación que permite apagarla;
+   - el servicio no vuelve a arrancar solo: si la app se cierra con la malla encendida, la malla queda apagada.
+     Para que al volver la pantalla diga por qué está apagada y que los mensajes se han perdido, la app guarda en
+     el móvil si la malla está encendida, y nada más de ella: ni el apodo, ni la identidad, ni los mensajes
+     (añadido el 2026-12-11);
    - la búsqueda filtra por el servicio de BitChat, porque Android detiene las búsquedas sin filtro con la
      pantalla apagada.
 7. **Batería (principio 7):**

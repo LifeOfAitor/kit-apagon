@@ -20,8 +20,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Runs the radio of the session while the service lives and Bluetooth is on: it starts it when Bluetooth comes
- * on, stops it when Bluetooth goes off, tells it when the battery, the charger or the open app change and, up to
- * Android 11, has it search again when the location comes on.
+ * on, stops it when Bluetooth goes off and tells it when the battery, the charger, the open app or, up to
+ * Android 11, the location change.
  */
 internal class RadioSupervisor(
     private val context: Context,
@@ -89,13 +89,15 @@ internal class RadioSupervisor(
     }
 
     private fun onLocationChanged() {
-        if (isLocationOn(context)) radio?.restartSearch()
+        radio?.setLocationOn(isLocationOn(context))
     }
 
     private fun startRadio() {
         val on = session.status.value as? MeshStatus.On
         if (radio == null && on != null && isBluetoothOn(context)) {
-            radio = MeshRadio(context, on.identity, session.radioListener).also { it.start(conditions()) }
+            radio =
+                MeshRadio(context, on.identity, session.radioListener, isLocationOn(context))
+                    .also { it.start(conditions()) }
         }
     }
 

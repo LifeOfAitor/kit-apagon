@@ -11,17 +11,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import io.github.lifeofaitor.kitapagon.core.documents.Guide
 import io.github.lifeofaitor.kitapagon.core.documents.GuideSource
 import io.github.lifeofaitor.kitapagon.core.documents.GuideTopic
@@ -83,9 +94,15 @@ private fun SourcesToggle(
     shown: Boolean,
     onToggle: () -> Unit,
 ) {
+    val requester = remember { BringIntoViewRequester() }
+    BringIntoViewWhenOpened(shown, requester)
     OutlinedButton(
         onClick = onToggle,
-        modifier = Modifier.padding(top = Spacing.large).heightIn(min = TouchTargets.minimum),
+        modifier =
+            Modifier
+                .bringIntoViewRequester(requester)
+                .padding(top = Spacing.large)
+                .heightIn(min = TouchTargets.minimum),
     ) {
         Text(
             pluralStringResource(
@@ -94,6 +111,24 @@ private fun SourcesToggle(
                 count,
             ),
         )
+    }
+}
+
+// The sources open below the button, which is usually near the bottom of the screen, so they stayed under its edge
+// as if the button did nothing. Asking to see a rectangle as tall as the window that starts at the button takes the
+// button to the top of the screen, or the list to its end if the sources are shorter. Only a touch does it: when the
+// button is composed again, after scrolling back to it or when Android brings the screen back, the list stays put.
+@Composable
+private fun BringIntoViewWhenOpened(
+    shown: Boolean,
+    requester: BringIntoViewRequester,
+) {
+    val windowSize = LocalWindowInfo.current.containerSize.toSize()
+    var shownBefore by remember { mutableStateOf(shown) }
+    LaunchedEffect(shown) {
+        val opened = shown && !shownBefore
+        shownBefore = shown
+        if (opened) requester.bringIntoView(Rect(Offset.Zero, windowSize))
     }
 }
 

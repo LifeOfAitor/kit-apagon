@@ -21,6 +21,9 @@ internal interface MeshRadioListener {
     fun onNearbyPhones(nicknames: List<String>)
 
     fun onPublicMessage(message: PublicMessage)
+
+    /** Whether this phone keeps failing to advertise, so other phones cannot find it. */
+    fun onAdvertisingFailing(isFailing: Boolean)
 }
 
 /**
@@ -47,7 +50,9 @@ internal class MeshRadio(
         RadioRhythm(
             handler,
             adapter?.let { MeshScanner(it, handler, clientSide::onFound) },
-            adapter?.let { MeshAdvertiser(SystemAdvertisingCalls(it, identity.peerId), handler) },
+            adapter?.let {
+                MeshAdvertiser(SystemAdvertisingCalls(it, identity.peerId), handler, listener::onAdvertisingFailing)
+            },
             sdkInt,
             node::announce,
         )
@@ -110,6 +115,7 @@ internal class MeshRadio(
         links.clear()
         server.close()
         listener.onNearbyPhones(emptyList())
+        listener.onAdvertisingFailing(false)
         thread.quitSafely()
     }
 

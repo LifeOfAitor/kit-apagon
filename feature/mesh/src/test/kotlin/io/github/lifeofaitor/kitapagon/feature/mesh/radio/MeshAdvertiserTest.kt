@@ -90,11 +90,20 @@ private class RecordingAdvertisingCalls : AdvertisingCalls {
 @RunWith(AndroidJUnit4::class)
 class MeshAdvertiserStatesTest {
     private val calls = RecordingAdvertisingCalls()
-    private val advertiser = MeshAdvertiser(calls, Handler(Looper.getMainLooper()))
+    private val failing = mutableListOf<Boolean>()
+    private val advertiser = MeshAdvertiser(calls, Handler(Looper.getMainLooper())) { failing += it }
     private val settings = AdvertiseSettings.Builder().build()
 
     private fun started(index: Int) {
         calls.callbacks[index].onStartSuccess(settings)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun failed(
+        index: Int,
+        errorCode: Int,
+    ) {
+        calls.callbacks[index].onStartFailure(errorCode)
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -152,6 +161,61 @@ class MeshAdvertiserStatesTest {
         calls.callbacks[0].onStartFailure(AdvertiseCallback.ADVERTISE_FAILED_FEATURE_UNSUPPORTED)
         advance(60)
 
+        assertEquals(listOf("start BALANCED"), calls.log)
+    }
+
+    @Test
+    fun aPhoneThatCannotAdvertiseAtAllSaysSoAtOnce() {
+        calls.canAdvertise = false
+
+        advertiser.start(RadioMode.BALANCED)
+
+        assertEquals(listOf(true), failing)
+    }
+
+    @Test
+    fun aFailureThatWillNotPassIsReportedAtOnce() {
+        advertiser.start(RadioMode.BALANCED)
+
+        failed(0, AdvertiseCallback.ADVERTISE_FAILED_FEATURE_UNSUPPORTED)
+
+        assertEquals(listOf(true), failing)
+    }
+
+    @Test
+    fun aPassingFailureIsReportedOnlyWhenTheRetryFailsToo() {
+        advertiser.start(RadioMode.BALANCED)
+        failed(0, AdvertiseCallback.ADVERTISE_FAILED_TOO_MANY_ADVERTISERS)
+        val afterTheFirstFailure = failing.toList()
+
+        advance(5)
+        failed(1, AdvertiseCallback.ADVERTISE_FAILED_TOO_MANY_ADVERTISERS)
+
+        assertEquals(emptyList<Boolean>(), afterTheFirstFailure)
+        assertEquals(listOf(true), failing)
+    }
+
+    @Test
+    fun anAdvertisementThatStartsAfterFailingSaysThePhoneIsVisibleAgain() {
+        advertiser.start(RadioMode.BALANCED)
+        failed(0, AdvertiseCallback.ADVERTISE_FAILED_INTERNAL_ERROR)
+        advance(5)
+        failed(1, AdvertiseCallback.ADVERTISE_FAILED_INTERNAL_ERROR)
+        advance(10)
+
+        started(2)
+
+        assertEquals(listOf(true, false), failing)
+    }
+
+    @Test
+    fun anAdvertisementAlreadyRunningIsNotAFailure() {
+        advertiser.start(RadioMode.BALANCED)
+
+        failed(0, AdvertiseCallback.ADVERTISE_FAILED_ALREADY_STARTED)
+        advance(60)
+
+        assertEquals(emptyList<Boolean>(), failing)
         assertEquals(listOf("start BALANCED"), calls.log)
     }
 

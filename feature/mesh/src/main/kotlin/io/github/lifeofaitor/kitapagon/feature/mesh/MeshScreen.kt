@@ -41,8 +41,15 @@ data class MeshScreenState(
     val turnOnProgress: TurnOnProgress,
     val chat: MeshChatState = MeshChatState(),
     val sdkInt: Int = Build.VERSION.SDK_INT,
+    val radioLimits: RadioLimits = RadioLimits(),
+)
+
+/** What keeps this phone from finding the others, or the others from finding it, while Bluetooth is on. */
+data class RadioLimits(
     /** Up to Android 11 the search finds no phone with the location switched off; only others can find this one. */
     val isLocationOff: Boolean = false,
+    /** This phone keeps failing to advertise while on: it finds others, but they cannot find it. */
+    val isAdvertisingFailing: Boolean = false,
 )
 
 /** What the screen shows, decided once from its state. */
@@ -157,14 +164,15 @@ private fun ChatHeader(
             }
         }
         EmergencyNumberReminder()
-        SwitchedOffWhileOn(state, actions)
+        ProblemsWhileOn(state, actions)
     }
 }
 
-// Without Bluetooth nothing is sent, so it is asked for again; without the location, up to Android 11, this phone
-// still receives from the phones that find it, so only the settings are offered.
+// Without Bluetooth nothing is sent, so it is asked for again. Without the location, up to Android 11, this phone
+// still receives from the phones that find it, so only the settings are offered; when it cannot advertise, it still
+// finds the others, and there is nothing the person can do about it.
 @Composable
-private fun SwitchedOffWhileOn(
+private fun ProblemsWhileOn(
     state: MeshScreenState,
     actions: MeshScreenActions,
 ) {
@@ -174,8 +182,13 @@ private fun SwitchedOffWhileOn(
             onClick = actions.bluetooth.onTurnOn,
             modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
         ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
-    } else if (state.isLocationOff) {
+        return
+    }
+    if (state.radioLimits.isLocationOff) {
         LocationOff(R.string.mesh_location_off_while_on, actions.settings.onOpenLocation)
+    }
+    if (state.radioLimits.isAdvertisingFailing) {
+        Text(stringResource(R.string.mesh_advertising_failing), color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -261,7 +274,9 @@ private fun MeshOff(
         ) { Text(stringResource(R.string.mesh_open_app_settings)) }
     }
     BluetoothBeforeTurningOn(state, actions.bluetooth.onOpenSettings)
-    if (state.isLocationOff) LocationOff(R.string.mesh_location_off_before, actions.settings.onOpenLocation)
+    if (state.radioLimits.isLocationOff) {
+        LocationOff(R.string.mesh_location_off_before, actions.settings.onOpenLocation)
+    }
     Button(
         onClick = actions.onTurnOn,
         enabled = isNicknameValid,

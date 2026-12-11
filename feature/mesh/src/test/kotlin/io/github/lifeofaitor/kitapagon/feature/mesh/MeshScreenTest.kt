@@ -203,7 +203,7 @@ class MeshScreenTest {
 
     @Test
     fun withTheLocationOffItSaysThisPhoneWillNotFindAnyoneAndOpensTheLocationSettings() {
-        show(off(sdkInt = 30).copy(isLocationOff = true))
+        show(off(sdkInt = 30).copy(radioLimits = RadioLimits(isLocationOff = true)))
 
         composeRule.onNodeWithText("La ubicación del móvil está desactivada", substring = true).performScrollTo()
         composeRule.onNodeWithText("solo pueden encontrarlo los demás", substring = true).assertIsDisplayed()
@@ -224,12 +224,36 @@ class MeshScreenTest {
     @Test
     @Config(qualifiers = "w360dp-h640dp")
     fun whileOnWithTheLocationOffTheHeaderSaysOnlyOthersCanFindThisPhone() {
-        show(on().copy(isLocationOff = true))
+        show(on().copy(radioLimits = RadioLimits(isLocationOff = true)))
 
         composeRule.onNodeWithText("solo pueden encontrarlo ellos", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Ajustes de ubicación").assertIsDisplayed().performClick()
 
         assertEquals(listOf("location settings"), events)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun whileOnAPhoneThatCannotAdvertiseIsToldThatTheOthersCannotFindIt() {
+        show(on().copy(radioLimits = RadioLimits(isAdvertisingFailing = true)))
+
+        composeRule.onNodeWithText("ellos no te encuentran a ti", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun whileOnAPhoneThatAdvertisesSaysNothingAboutIt() {
+        show(on())
+
+        composeRule.onNodeWithText("no consigue anunciarse", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun withBluetoothOffItOnlyAsksForBluetooth() {
+        val bluetoothOff = BluetoothState(isAvailable = true, isOn = false)
+
+        show(on(bluetoothOff).copy(radioLimits = RadioLimits(isAdvertisingFailing = true)))
+
+        composeRule.onNodeWithText("no consigue anunciarse", substring = true).assertDoesNotExist()
     }
 
     @Test

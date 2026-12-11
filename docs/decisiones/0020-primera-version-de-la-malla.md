@@ -61,7 +61,11 @@ privados son una mejora para el futuro.
    - en Android 8 a 11 la búsqueda también necesita la ubicación del móvil activada: si está desactivada, no
      encuentra a nadie y Android no avisa. La pantalla lo dice, con un botón a los ajustes de ubicación (la app no
      puede activarla sin los servicios de Google Play), y la búsqueda vuelve a empezar cuando se activa, porque
-     algunas versiones no entregan resultados a una búsqueda empezada sin ella (añadido el 2026-12-07).
+     algunas versiones no entregan resultados a una búsqueda empezada sin ella (añadido el 2026-12-07). Mientras
+     está desactivada, el móvil no busca y sigue anunciándose: Android mantiene en marcha una búsqueda con filtro,
+     como la de la malla, pero tira todo lo que encuentra, así que solo gastaría batería. Comprobado en el código de
+     Android 8, 10 y 11 (`GattService.hasScanResultPermission` y `ScanManager`), que solo detiene las búsquedas sin
+     filtro (añadido el 2026-12-11).
 6. **Segundo plano:**
    - un servicio en primer plano de tipo "dispositivo conectado", solo mientras la malla está encendida,
      con una notificación que permite apagarla;

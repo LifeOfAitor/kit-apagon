@@ -26,10 +26,10 @@ fun MeshRoute(session: MeshSession) {
     val (chat, chatActions) = rememberChat(session)
     val bluetooth = rememberBluetoothState(session)
     val sdkInt = Build.VERSION.SDK_INT
-    val isLocationOff = rememberLocationOffForTheSearch(sdkInt)
+    val radioLimits = rememberRadioLimits(session, sdkInt)
     val meshTurnOn = rememberMeshTurnOn(session, sdkInt, bluetooth) { turnOn(context, session, nickname) }
     MeshScreen(
-        state = MeshScreenState(status, nickname, bluetooth, meshTurnOn.progress, chat, sdkInt, isLocationOff),
+        state = MeshScreenState(status, nickname, bluetooth, meshTurnOn.progress, chat, sdkInt, radioLimits),
         actions =
             MeshScreenActions(
                 onNicknameChange = { nickname = it },
@@ -48,6 +48,16 @@ private fun rememberNickname(): MutableState<String> {
     val suggestionNumber = rememberSaveable { MeshNicknames.suggestionNumber() }
     val suggestion = stringResource(R.string.mesh_nickname_suggestion, suggestionNumber)
     return rememberSaveable { mutableStateOf(suggestion) }
+}
+
+/** The location, up to Android 11, and the advertising of this phone, kept up to date. */
+@Composable
+private fun rememberRadioLimits(
+    session: MeshSession,
+    sdkInt: Int,
+): RadioLimits {
+    val isAdvertisingFailing by session.isAdvertisingFailing.collectAsStateWithLifecycle()
+    return RadioLimits(rememberLocationOffForTheSearch(sdkInt), isAdvertisingFailing)
 }
 
 /** The chat of the session and the message being written, which survives turning the phone. */

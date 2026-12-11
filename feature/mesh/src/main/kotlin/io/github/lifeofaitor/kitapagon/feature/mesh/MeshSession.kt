@@ -15,7 +15,13 @@ import kotlin.random.Random
 
 /** Whether the mesh is on, and as whom. */
 sealed interface MeshStatus {
-    data object Off : MeshStatus
+    /**
+     * Off. [closedWithTheApp] says that an earlier process closed with the mesh on, because Android, a failure or
+     * the person closed the app, and that nobody has turned it on since.
+     */
+    data class Off(
+        val closedWithTheApp: Boolean = false,
+    ) : MeshStatus
 
     class On internal constructor(
         internal val identity: MeshIdentity,
@@ -26,10 +32,10 @@ sealed interface MeshStatus {
 
 /**
  * The mesh of this process. It starts off; turning it on creates a new identity that lives only in memory, and
- * turning it off forgets it, so nothing about it is ever written to the phone (decision 0020).
+ * turning it off forgets it, so neither the identity nor the messages are ever written to the phone (decision 0020).
  */
 class MeshSession {
-    private val currentStatus = MutableStateFlow<MeshStatus>(MeshStatus.Off)
+    private val currentStatus = MutableStateFlow<MeshStatus>(MeshStatus.Off())
     val status: StateFlow<MeshStatus> = currentStatus.asStateFlow()
 
     fun turnOn(nickname: String) {
@@ -38,9 +44,15 @@ class MeshSession {
     }
 
     fun turnOff() {
-        currentStatus.value = MeshStatus.Off
+        currentStatus.value = MeshStatus.Off()
         nearby.value = emptyList()
         messages.value = emptyList()
+        advertisingFailing.value = false
+    }
+
+    /** An earlier process closed with the mesh on; it says nothing if the mesh was turned on meanwhile. */
+    fun noteClosedWithTheApp() {
+        currentStatus.compareAndSet(MeshStatus.Off(), MeshStatus.Off(closedWithTheApp = true))
     }
 
     private val nearby = MutableStateFlow<List<String>>(emptyList())
@@ -52,6 +64,11 @@ class MeshSession {
 
     /** The public messages of this session, oldest first. They live only in memory (decision 0020). */
     val publicMessages: StateFlow<List<PublicMessage>> = messages.asStateFlow()
+
+    private val advertisingFailing = MutableStateFlow(false)
+
+    /** Whether this phone keeps failing to advertise while the mesh is on: it finds others, but they cannot find it. */
+    val isAdvertisingFailing: StateFlow<Boolean> = advertisingFailing.asStateFlow()
 
     private val appOpen = MutableStateFlow(false)
 
@@ -87,6 +104,10 @@ class MeshSession {
 
             override fun onPublicMessage(message: PublicMessage) {
                 if (currentStatus.value is MeshStatus.On) messages.update { (it + message).takeLast(MAX_MESSAGES) }
+            }
+
+            override fun onAdvertisingFailing(isFailing: Boolean) {
+                if (currentStatus.value is MeshStatus.On) advertisingFailing.value = isFailing
             }
         }
 

@@ -21,6 +21,9 @@ internal interface MeshRadioListener {
     fun onNearbyPhones(nicknames: List<String>)
 
     fun onPublicMessage(message: PublicMessage)
+
+    /** Whether this phone keeps failing to advertise, so other phones cannot find it. */
+    fun onAdvertisingFailing(isFailing: Boolean)
 }
 
 /**
@@ -32,6 +35,7 @@ internal class MeshRadio(
     private val context: Context,
     identity: MeshIdentity,
     private val listener: MeshRadioListener,
+    isLocationOn: Boolean,
     sdkInt: Int = Build.VERSION.SDK_INT,
 ) {
     private val thread = HandlerThread(THREAD_NAME).apply { start() }
@@ -47,8 +51,11 @@ internal class MeshRadio(
         RadioRhythm(
             handler,
             adapter?.let { MeshScanner(it, handler, clientSide::onFound) },
-            adapter?.let { MeshAdvertiser(SystemAdvertisingCalls(it, identity.peerId), handler) },
+            adapter?.let {
+                MeshAdvertiser(SystemAdvertisingCalls(it, identity.peerId), handler, listener::onAdvertisingFailing)
+            },
             sdkInt,
+            isLocationOn,
             node::announce,
         )
     private var conditions: RadioConditions? = null
@@ -79,12 +86,9 @@ internal class MeshRadio(
         }
     }
 
-    /**
-     * Up to Android 11 a search started with the location off finds nothing, and on some versions keeps finding
-     * nothing after the location comes on; a fresh search does not depend on how each version behaves.
-     */
-    fun restartSearch() {
-        handler.post { if (isRunning) rhythm.restartSearch() }
+    /** Up to Android 11 the search finds nothing with the location off, so it waits until the location comes on. */
+    fun setLocationOn(isOn: Boolean) {
+        handler.post { if (isRunning) rhythm.setLocationOn(isOn) }
     }
 
     fun sendPublicMessage(text: String) {
@@ -110,6 +114,7 @@ internal class MeshRadio(
         links.clear()
         server.close()
         listener.onNearbyPhones(emptyList())
+        listener.onAdvertisingFailing(false)
         thread.quitSafely()
     }
 

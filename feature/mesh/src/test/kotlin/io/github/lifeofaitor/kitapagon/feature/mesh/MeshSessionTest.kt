@@ -17,7 +17,7 @@ class MeshSessionTest {
     @Test
     fun startsOffAndTurningOnCreatesANewIdentityEachTime() {
         val session = MeshSession()
-        assertEquals(MeshStatus.Off, session.status.value)
+        assertEquals(MeshStatus.Off(), session.status.value)
 
         session.turnOn("  Ana ")
         val first = session.status.value as MeshStatus.On
@@ -36,7 +36,7 @@ class MeshSessionTest {
 
         session.turnOff()
 
-        assertEquals(MeshStatus.Off, session.status.value)
+        assertEquals(MeshStatus.Off(), session.status.value)
     }
 
     @Test
@@ -120,6 +120,28 @@ class MeshSessionTest {
         assertEquals(listOf("Luis") to listOf("Hola"), whileOn)
         assertEquals(emptyList<String>(), session.nearbyPhones.value)
         assertEquals(emptyList<PublicMessage>(), session.publicMessages.value)
+    }
+
+    @Test
+    fun saysTheMeshClosedWithTheAppUntilItIsTurnedOnAgain() {
+        val session = MeshSession()
+
+        session.noteClosedWithTheApp()
+        val afterTheNote = session.status.value
+        session.turnOn("Ana")
+        session.turnOff()
+
+        assertEquals(MeshStatus.Off(closedWithTheApp = true), afterTheNote)
+        assertEquals(MeshStatus.Off(), session.status.value)
+    }
+
+    @Test
+    fun saysNothingAboutAnEarlierProcessOnceTheMeshIsOn() {
+        val session = MeshSession().apply { turnOn("Ana") }
+
+        session.noteClosedWithTheApp()
+
+        assertTrue(session.status.value is MeshStatus.On)
     }
 
     @Test

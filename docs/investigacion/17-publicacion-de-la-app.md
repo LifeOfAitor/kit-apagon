@@ -1,6 +1,6 @@
 # Investigación: publicar la app
 
-Fecha: 2026-12-11. Estado: lleva a la decisión 0028, propuesta y pendiente de aprobación.
+Fecha: 2026-12-11. Estado: decidida en la 0028, aceptada el 2026-12-12.
 
 ## Pregunta
 

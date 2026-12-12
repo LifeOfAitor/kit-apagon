@@ -1,6 +1,6 @@
 # 0028. Publicación de la app: firma, versiones y canales
 
-Fecha: 2026-12-11. Estado: Propuesta.
+Fecha: 2026-12-11. Estado: Aceptada el 2026-12-12.
 
 ## Contexto
 
@@ -83,7 +83,8 @@ Esta decisión no elige entre ellas: es un gasto y un dato personal, y los decid
 
 ## Consecuencias
 
-- La primera versión, 0.1.0, se puede publicar en GitHub sin gastar nada.
+- La primera versión, 0.1.0, se podrá publicar en GitHub sin gastar nada. Cuándo se publica lo decide el
+  propietario: al aceptar esta decisión, el 2026-12-12, dijo que todavía no.
 - **Pasos en orden, cada uno en su rama y su PR:**
   1. el esquema de versiones;
   2. el flujo de publicación;

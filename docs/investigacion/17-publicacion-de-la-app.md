@@ -111,7 +111,7 @@ Según su documentación oficial, leída el 2026-12-11:
   - la reducción de recursos;
   - las librerías nativas;
   - el `apksigner` de build-tools 35 o posterior, que según F-Droid produce APK que su herramienta no puede
-    verificar.
+    verificar; recomienda el de la versión 34.
 - **Proceso.** Una solicitud de fusión en `fdroiddata`, con la cola de "Request For Packaging". La app aparece
   entre 24 y 48 horas después de que se acepte, si compila.
 

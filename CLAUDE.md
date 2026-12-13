@@ -111,3 +111,5 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
   `fix: ...`, `test: ...`, `docs: ...`, `refactor: ...`, `chore: ...`.
 - Un commit hace una sola cosa. Mensajes en imperativo y sin emojis.
 - La integración continua (GitHub Actions) compila, pasa el linter y ejecuta los tests en cada pull request.
+- Las versiones se publican como dice la decisión 0028, con los pasos de `docs/publicar-una-version.md`. No se crea
+  ninguna etiqueta `v*` ni se publica nada sin que el propietario lo pida.

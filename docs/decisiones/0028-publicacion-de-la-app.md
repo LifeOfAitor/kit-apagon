@@ -62,16 +62,22 @@ Esta decisión no elige entre ellas: es un gasto y un dato personal, y los decid
    - nunca pasa por el chat ni por un repositorio;
    - la huella SHA-256 del certificado, que es pública, se guarda en el repositorio para comprobar cada
      publicación.
-4. **Flujo de publicación:** se lanza al subir una etiqueta `vX.Y.Z` a un commit de `main`, y espera la
-   aprobación del propietario en el entorno `publicacion`. Entonces:
-   1. comprueba que la etiqueta coincide con la versión;
-   2. pasa `verifyAll`;
-   3. compila y firma con los esquemas v2 y v3;
-   4. rechaza el resultado si la huella del certificado no es la del repositorio;
-   5. crea un borrador de publicación con los APK de `arm64-v8a` y `armeabi-v7a`, sus SHA-256 y las notas de la
-      versión en español.
-   
-   El propietario revisa el borrador y lo publica.
+4. **Flujo de publicación:** se lanza al subir una etiqueta `vX.Y.Z` a un commit de `main`. Tiene dos partes
+   (precisado el 2026-12-13):
+   1. Sin acceso a la clave, comprueba la etiqueta, pasa `verifyAll` y compila. La etiqueta tiene que coincidir
+      con `versionName`, estar en `main`, llevar un número de versión mayor que las anteriores y tener sus notas en
+      español en `docs/versiones/`.
+   2. Con la aprobación del propietario en el entorno `publicacion`, firma con los esquemas v2 y v3, rechaza el
+      resultado si la huella del certificado no es la del repositorio, y crea un borrador con los APK de
+      `arm64-v8a` y `armeabi-v7a`, sus SHA-256 y las notas.
+
+   Así el propietario aprueba cuando todo está comprobado, y ni Gradle ni las librerías se ejecutan donde está la
+   clave. El propietario revisa el borrador y lo publica.
+
+   Se firma con el `apksigner` de build-tools 34, porque F-Droid no puede verificar lo que firman las versiones
+   posteriores. Con los APK de la app, esa versión conserva la alineación de 16 KB de las librerías nativas.
+
+   Los pasos para el propietario están en [docs/publicar-una-version.md](../publicar-una-version.md).
 5. **Antes de cada versión:** se instala en limpio el APK firmado en un móvil real y se recorre toda la app
    (decisión 0027).
 6. **F-Droid:**

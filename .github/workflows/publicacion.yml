@@ -1,0 +1,91 @@
+# Prepares a version of the app when its tag (vX.Y.Z) reaches GitHub, and leaves it in a draft that only the owner
+# publishes, by hand (decision 0028, docs/publicar-una-version.md).
+# The first job checks and compiles without access to the signing key. The second one, which does have it, waits for
+# the approval of the owner and runs no code of Gradle or of any library, only the signature.
+# External actions are pinned to a commit hash so their code cannot change without a review here.
+
+name: Publicación
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    name: Comprobar y compilar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # To read whether the environment of the signature asks for approval.
+      actions: read
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The earlier tags and main are needed to check the version.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Comprobar que la etiqueta puede ser una versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check-release.sh "$GITHUB_REF_NAME"
+
+      - name: Instalar JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Verificar que el lanzador de Gradle es el oficial
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # Without the cache of the other workflow: what reaches people is compiled from nothing but the tag.
+      - name: Ejecutar todas las comprobaciones y compilar
+        run: scripts/run-with-download-retries.sh ./gradlew verifyAll --console=plain
+
+      - name: Guardar los APK sin firmar
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-sin-firmar
+          path: app/build/outputs/apk/release/*-unsigned.apk
+          if-no-files-found: error
+          # As long as GitHub waits for an approval.
+          retention-days: 30
+
+  sign:
+    name: Firmar y dejar el borrador
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The signing key is only here, and GitHub does not hand it over until the owner approves.
+    environment: publicacion
+    permissions:
+      # To create the draft.
+      contents: write
+      # To download the APKs of the other job.
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Descargar los APK sin firmar
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name apk-sin-firmar --dir apk-sin-firmar
+
+      - name: Firmar los APK y dejar el borrador
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: scripts/draft-release.sh "$GITHUB_REF_NAME" apk-sin-firmar

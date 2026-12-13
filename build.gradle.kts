@@ -112,11 +112,31 @@ val monthCheckScriptTests =
         commandLine("scripts/tests/month-is-published-test.sh")
     }
 
+val releaseCheckScriptTests =
+    tasks.register<Exec>("releaseCheckScriptTests") {
+        group = "verification"
+        description = "Runs the tests of the script that checks whether a tag can become a version."
+        commandLine("scripts/tests/check-release-test.sh")
+    }
+
+val releaseDraftScriptTests =
+    tasks.register<Exec>("releaseDraftScriptTests") {
+        group = "verification"
+        description = "Runs the tests of the script that signs a version and leaves it in a draft."
+        commandLine("scripts/tests/draft-release-test.sh")
+    }
+
 val scriptTests =
     tasks.register("scriptTests") {
         group = "verification"
         description = "Runs the tests of the shell scripts."
-        dependsOn(downloadRetriesScriptTests, monthlyPublicationScriptTests, monthCheckScriptTests)
+        dependsOn(
+            downloadRetriesScriptTests,
+            monthlyPublicationScriptTests,
+            monthCheckScriptTests,
+            releaseCheckScriptTests,
+            releaseDraftScriptTests,
+        )
     }
 
 tasks.register("verifyAll") {

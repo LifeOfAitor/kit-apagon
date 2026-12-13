@@ -62,3 +62,7 @@ Los iconos de los lugares se regeneran con `tools/map-style/download-place-icons
 3. Ejecuta `./gradlew verifyAll` hasta que pase completo.
 4. Abre una pull request contra `main`. Las comprobaciones automáticas se ejecutan en ella y deben
    pasar antes de integrarla.
+
+## Publicar una versión
+
+Solo lo hace el propietario, con los pasos de [docs/publicar-una-version.md](docs/publicar-una-version.md).

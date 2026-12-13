@@ -1,4 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.FilterConfiguration.FilterType
+import io.github.lifeofaitor.kitapagon.buildlogic.ApkVersionCode
 import io.github.lifeofaitor.kitapagon.buildlogic.CheckOkHttpHostnameInlining
 import io.github.lifeofaitor.kitapagon.buildlogic.FetchEssentialWikipedia
 
@@ -71,6 +73,10 @@ androidComponents {
             fetchEssentialWikipedia,
             FetchEssentialWikipedia::outputDirectory,
         )
+        variant.outputs.forEach { output ->
+            val architecture = output.filters.single { it.filterType == FilterType.ABI }.identifier
+            output.versionCode.set(ApkVersionCode.of(releaseNumber = output.versionCode.get(), architecture))
+        }
     }
     // The rule of proguard-rules.pro must keep working after an update of OkHttp or R8 (decision 0027).
     onVariants(selector().withBuildType("release")) { variant ->
@@ -82,8 +88,6 @@ androidComponents {
 }
 
 android {
-    // The identifier can still change freely until the first public release; after that it is
-    // permanent, because stores use it to recognise the app.
     namespace = "io.github.lifeofaitor.kitapagon.app"
 
     // The About screen shows the version of the app (decision 0018).
@@ -96,7 +100,10 @@ android {
     }
 
     defaultConfig {
+        // Permanent (decision 0028): phones and stores recognise the app by it, so another one would be another app.
         applicationId = "io.github.lifeofaitor.kitapagon"
+        // The number of the release: one more each time a version is published. The APK of each architecture gets
+        // its own code from it (decision 0028).
         versionCode = 1
         versionName = "0.1.0"
     }
@@ -107,7 +114,7 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            ApkVersionCode.architectures.forEach { include(it) }
             isUniversalApk = false
         }
     }

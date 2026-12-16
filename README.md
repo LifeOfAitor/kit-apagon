@@ -21,6 +21,7 @@
   <a href="#qué-es">qué es</a> ·
   <a href="#capturas">capturas</a> ·
   <a href="#funciones">funciones</a> ·
+  <a href="#instalar">instalar</a> ·
   <a href="#principios">principios</a> ·
   <a href="#estado">estado</a> ·
   <a href="#documentación">documentación</a> ·
@@ -143,6 +144,41 @@ que no vienen de una fuente oficial.
 
 La app nunca se actualiza sola. Desde "Actualizaciones" buscas datos más recientes de tus municipios y de la
 Wikipedia esencial cuando tú quieres. La app solo usa internet para eso y para descargar tus municipios.
+
+## Instalar
+
+**Todavía no hay una versión publicada.** Quien quiera probar la app ya puede compilarla, como explica
+[CONTRIBUTING.md](CONTRIBUTING.md). Cuando salga la primera, se instalará así, en un móvil con Android 8.0 o
+superior:
+
+1. En la página de [versiones](https://github.com/LifeOfAitor/kit-apagon/releases), descarga el APK (el archivo que
+   instala la app):
+   - `arm64-v8a`, para casi todos los móviles actuales;
+   - `armeabi-v7a`, para los antiguos de 32 bits, si el anterior no se instala.
+2. Abre el archivo. Android pedirá permiso para instalar apps desde el navegador o el gestor de archivos. Puedes
+   quitarlo después.
+3. Abre la app con conexión y descarga tu municipio. Desde ese momento ya funciona sin red.
+
+Durante 2027, Google empezará a pedir pasos adicionales para instalar apps de desarrolladores sin registrar. Esta
+sección los explicará si afectan a Kit Apagón.
+
+### Comprobar que el APK es auténtico
+
+Es opcional y se hace en un ordenador. Cada versión incluirá un archivo `SHA256SUMS`. Con él en la misma carpeta que
+el APK, esta orden comprueba en Linux que la descarga está completa (en macOS, con `shasum -a 256` en lugar de
+`sha256sum`):
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Para comprobar quién lo firmó, `apksigner`, de las herramientas de Android, muestra la huella SHA-256 del
+certificado. Debe ser la misma que la de `app/certificado-de-firma.sha256`, un archivo que se añadirá a este
+repositorio antes de la primera versión:
+
+```bash
+apksigner verify --print-certs kit-apagon-X.Y.Z-arm64-v8a.apk
+```
 
 ## Principios
 

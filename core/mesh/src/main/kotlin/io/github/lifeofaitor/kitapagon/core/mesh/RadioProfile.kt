@@ -24,7 +24,8 @@ data class RadioConditions(
 /**
  * When the radio searches for other phones and how often this phone announces itself. The values are those of
  * BitChat for Android (`PowerManager.kt`), as decision 0020 says, until the consumption is measured on real
- * phones (investigación 14, apartados 5 y 8).
+ * phones (investigación 14, apartados 5 y 8). The exception is the background without links: there BitChat searches
+ * one second each minute, but the timer of those pauses stops while the phone sleeps, and so did the search.
  */
 data class RadioProfile(
     val mode: RadioMode,
@@ -49,7 +50,8 @@ data class RadioProfile(
         private const val SAVER_SCAN_ON = 2 * SECOND
         private const val SHORT_SCAN_ON = 1 * SECOND
         private const val HALF_MINUTE_CYCLE = 30 * SECOND
-        private const val MINUTE_CYCLE = 60 * SECOND
+
+        private val NEVER_STOPS = Long.MAX_VALUE to 0L
 
         private const val ANNOUNCE_OPEN = 30 * SECOND
         private const val ANNOUNCE_SAVING = 60 * SECOND
@@ -76,17 +78,18 @@ data class RadioProfile(
                 else -> RadioMode.BALANCED
             }
 
-        // In the background a short search each half minute, or each minute while no phone is linked.
+        // Alone in the background the search never stops: the Bluetooth chip goes on with it while the phone sleeps.
+        // With links, which wake the phone when a message comes, a short search each half minute is enough: a search
+        // that never stops would also wake it for every advertisement of the phones already linked.
         private fun scanWindow(
             conditions: RadioConditions,
             mode: RadioMode,
         ): Pair<Long, Long> =
             if (!conditions.isAppOpen) {
-                val cycle = if (conditions.hasDirectLinks) HALF_MINUTE_CYCLE else MINUTE_CYCLE
-                SHORT_SCAN_ON to cycle - SHORT_SCAN_ON
+                if (conditions.hasDirectLinks) SHORT_SCAN_ON to HALF_MINUTE_CYCLE - SHORT_SCAN_ON else NEVER_STOPS
             } else {
                 when (mode) {
-                    RadioMode.PERFORMANCE -> Long.MAX_VALUE to 0L
+                    RadioMode.PERFORMANCE -> NEVER_STOPS
                     RadioMode.BALANCED -> BALANCED_SCAN_ON to BALANCED_SCAN_OFF
                     RadioMode.POWER_SAVER -> SAVER_SCAN_ON to HALF_MINUTE_CYCLE - SAVER_SCAN_ON
                     RadioMode.ULTRA_LOW_POWER -> SHORT_SCAN_ON to HALF_MINUTE_CYCLE - SHORT_SCAN_ON

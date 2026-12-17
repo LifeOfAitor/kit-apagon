@@ -34,9 +34,19 @@ class RadioProfileTest {
     }
 
     @Test
-    fun inTheBackgroundItSearchesOneSecondEachHalfMinuteWithLinksAndEachMinuteWithout() {
+    fun inTheBackgroundWithLinksItSearchesOneSecondEachHalfMinute() {
         assertEquals(RadioProfile(RadioMode.POWER_SAVER, 1_000, 29_000, 60_000), profile(open = false, links = true))
-        assertEquals(RadioProfile(RadioMode.POWER_SAVER, 1_000, 59_000, 60_000), profile(open = false))
+    }
+
+    @Test
+    fun inTheBackgroundWithoutLinksItNeverStopsSearchingWhateverTheBattery() {
+        val alone = listOf(80, 15, 5).map { profile(battery = it, open = false) }
+
+        assertTrue(alone.all { it.scansContinuously })
+        assertEquals(
+            listOf(RadioMode.POWER_SAVER, RadioMode.POWER_SAVER, RadioMode.ULTRA_LOW_POWER),
+            alone.map { it.mode },
+        )
     }
 
     @Test

@@ -12,7 +12,9 @@ import io.github.lifeofaitor.kitapagon.core.mesh.RadioProfile
 /**
  * Searches for phones that advertise the BitChat service, in the windows of the radio profile. Every window
  * starts a fresh search, which also revives one that Android stopped without saying so; a search that never
- * stops is renewed every 10 minutes, because Android turns searches longer than 30 minutes into passive ones.
+ * stops is renewed every 5 minutes, because Android slows down the longer ones or turns them into passive ones: after
+ * 30 minutes on older versions and after 10 on recent ones. While the phone sleeps both timers stop and the Bluetooth
+ * chip goes on searching.
  */
 internal class MeshScanner(
     private val adapter: BluetoothAdapter,
@@ -98,6 +100,6 @@ internal class MeshScanner(
     }
 
     private companion object {
-        const val MAX_WINDOW_MILLIS = 10 * 60 * 1000L
+        const val MAX_WINDOW_MILLIS = 5 * 60 * 1000L
     }
 }

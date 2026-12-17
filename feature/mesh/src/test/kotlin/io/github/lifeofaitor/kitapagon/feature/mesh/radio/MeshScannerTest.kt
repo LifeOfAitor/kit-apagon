@@ -14,6 +14,8 @@ import io.github.lifeofaitor.kitapagon.core.mesh.PeerId
 import io.github.lifeofaitor.kitapagon.core.mesh.RadioConditions
 import io.github.lifeofaitor.kitapagon.core.mesh.RadioProfile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -31,6 +33,8 @@ class MeshScannerTest {
     private val found = mutableListOf<FoundPhone>()
     private val scanner = MeshScanner(adapter, Handler(Looper.getMainLooper())) { phone, _ -> found += phone }
     private val balanced = RadioProfile.of(RadioConditions(80, isCharging = false, isAppOpen = true, false))
+    private val aloneInTheBackground =
+        RadioProfile.of(RadioConditions(80, isCharging = false, isAppOpen = false, false))
     private val peer = PeerId.of(ByteArray(8) { 0x21 })
 
     @Before
@@ -61,6 +65,28 @@ class MeshScannerTest {
 
         assertTrue(pausedAfterTheWindow)
         assertEquals(1, activeScans().size)
+    }
+
+    // With the phone asleep the timers of the app stop, so a search must not depend on one to go on.
+    @Test
+    fun aloneInTheBackgroundTheSearchGoesOnWithoutAnyTimer() {
+        scanner.start(aloneInTheBackground)
+        val first = activeScans().single()
+
+        advance(60)
+
+        assertSame(first, activeScans().single())
+        assertEquals(ScanSettings.SCAN_MODE_LOW_POWER, checkNotNull(first.scanSettings()).scanMode)
+    }
+
+    @Test
+    fun aSearchThatNeverStopsIsRenewedBeforeTheTenMinuteLimitOfAndroid() {
+        scanner.start(aloneInTheBackground)
+        val first = activeScans().single()
+
+        advance(9 * 60)
+
+        assertNotSame(first, activeScans().single())
     }
 
     @Test

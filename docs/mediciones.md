@@ -350,5 +350,22 @@ Wi-Fi ni ubicación y sin ningún móvil con la malla cerca. Datos de `dumpsys b
 - **Por eso esta noche no mide el gasto de la malla,** solo el del móvil mientras se anuncia.
 - **Arreglo** (decisión 0020): sin vecinos, la búsqueda en segundo plano no se interrumpe. En el A51 con la pantalla
   apagada y conectado por USB, siguió en marcha sin cortes durante la comprobación, de 106 s.
-- **Sin comprobar todavía:** la búsqueda con el móvil desenchufado y dormido varias horas, su consumo, y que un móvil
-  dormido encuentre a otro.
+
+## 2026-12-17: un día con la búsqueda arreglada (A51)
+
+Versión de publicación con el arreglo anterior, en las mismas condiciones que esa noche, desenchufado de 08:09 a
+22:35 (14 h 26 min).
+
+| Medida | Antes del arreglo (9 h 25 min) | Con el arreglo (14 h 26 min) |
+|---|---|---|
+| Tiempo con la búsqueda en marcha | 3 s | 14 h 26 min, todo el tiempo |
+| Batería de todo el móvil | 198 mAh, del 100 al 95 % | 368 mAh, del 100 al 90 % |
+| Gasto medio de todo el móvil | 21,0 mAh por hora | 25,5 mAh por hora |
+| Radio Bluetooth recibiendo | 2,9 % | 7,9 % |
+| Procesador despierto | 0,6 % | 0,6 % |
+
+- **La búsqueda aguanta con el móvil dormido.** Android no la detuvo ni la frenó, y no despertó más al procesador.
+- **Buscar sin pausas añade unos 4,5 mAh por hora,** un 0,11 % de la batería del A51 cada hora y cerca de un 2,7 % al
+  día. Es una sola medida de cada caso, a horas distintas, así que es aproximada.
+- **Sin comprobar todavía:** el gasto del móvil con la malla apagada, el gasto con otros móviles cerca o enlazados, y
+  que un móvil dormido encuentre a otro.

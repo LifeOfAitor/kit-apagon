@@ -77,6 +77,14 @@ privados son una mejora para el futuro.
      pantalla apagada.
 7. **Batería (principio 7):**
    - se empieza con los ritmos de búsqueda y anuncio de BitChat para Android;
+   - la excepción es el segundo plano sin vecinos (añadido el 2026-12-17): la búsqueda no se interrumpe, en el modo de
+     bajo consumo de Android. BitChat busca 1 s de cada 60 con un temporizador que se para cuando el móvil duerme, y
+     la búsqueda se paraba con él. Una búsqueda sin pausas la mantiene el chip Bluetooth con el procesador dormido. Se
+     renueva cada 5 minutos, porque Android frena las más largas: a los 30 minutos en las versiones antiguas y a los
+     10 en Android 16 (`ScanManager` de Android 8, 10, 12 y 16). Se descartó despertar el móvil con alarmas o
+     impedir que duerma, porque gastan más;
+   - con vecinos enlazados se mantiene el ritmo de BitChat, así que con el móvil dormido no busca a otros: un mensaje
+     de un vecino sí lo despierta, pero una búsqueda sin pausas también lo haría con cada anuncio de los ya enlazados;
    - el consumo se mide antes de la demostración (investigación 14, apartado 5);
    - la malla se apaga sola por debajo de un nivel de batería que se fijará tras medir.
 8. **Seguridad:**

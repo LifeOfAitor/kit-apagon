@@ -330,3 +330,25 @@ desinstaló la anterior con todos sus datos.
   Se comprobó en el emulador (Android 16, navegación de tres botones) con la misma versión de publicación: al
   tocar el enlace de la licencia al final de un artículo, el aviso queda entero por encima de la barra, que
   ocupa los 126 px de abajo. Es un problema de márgenes de pantalla, que el emulador calcula igual que un móvil.
+
+## 2026-12-17: una noche con Mensajes cerca encendido (A51)
+
+Versión de publicación del 10 de diciembre, desenchufado de 22:31 a 07:56 (9 h 25 min), con la pantalla apagada, sin
+Wi-Fi ni ubicación y sin ningún móvil con la malla cerca. Datos de `dumpsys batterystats` y `dumpsys bluetooth_manager`.
+
+| Medida | Resultado |
+|---|---|
+| Batería de todo el móvil | del 100 al 95 %, 198 mAh de 3960 |
+| Mensajes cerca y su anuncio | encendidos toda la noche |
+| Búsquedas de la app | **3, de 1 s cada una** |
+| Radio Bluetooth recibiendo | 2,9 % |
+| Radio Bluetooth emitiendo | 0,1 % |
+
+- **Fallo encontrado:** con el móvil dormido la malla casi no buscaba. Las pausas entre búsquedas dependían de un
+  temporizador (`Handler.postDelayed`) que se para con el procesador. La medición del 7 de diciembre no lo vio porque
+  el cable USB mantenía el móvil despierto, así que su 2,9 % de búsqueda solo vale para un móvil despierto.
+- **Por eso esta noche no mide el gasto de la malla,** solo el del móvil mientras se anuncia.
+- **Arreglo** (decisión 0020): sin vecinos, la búsqueda en segundo plano no se interrumpe. En el A51 con la pantalla
+  apagada y conectado por USB, siguió en marcha sin cortes durante la comprobación, de 106 s.
+- **Sin comprobar todavía:** la búsqueda con el móvil desenchufado y dormido varias horas, su consumo, y que un móvil
+  dormido encuentre a otro.

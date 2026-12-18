@@ -8,15 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,9 +28,11 @@ import io.github.lifeofaitor.kitapagon.core.mesh.LowBatteryTurnOff
 import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberReminder
 import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
 import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
+import io.github.lifeofaitor.kitapagon.core.ui.component.PrimaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
 import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
+import io.github.lifeofaitor.kitapagon.core.ui.component.centredPanel
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /** What the screen shows: the mesh off with the nickname being written, or on with its chat. */
 data class MeshScreenState(
@@ -111,11 +109,7 @@ fun MeshScreen(
     val mode = state.mode
     val keyboardCloser = remember { FocusRequester() }
     Surface(modifier = modifier.fillMaxSize()) {
-        val screenModifier =
-            Modifier
-                .safeDrawingPadding()
-                .closesTheKeyboardOnTap(keyboardCloser)
-                .padding(horizontal = Spacing.large)
+        val screenModifier = Modifier.safeDrawingPadding().closesTheKeyboardOnTap(keyboardCloser)
         if (mode is MeshScreenMode.Chat) {
             ChatLayout(
                 header = { ChatHeader(state, mode.on, actions) },
@@ -125,7 +119,12 @@ fun MeshScreen(
                         draft = state.chat.draft,
                         actions = actions.chat,
                         canSend = state.bluetooth.isOn,
-                        modifier = Modifier.padding(bottom = Spacing.medium),
+                        modifier =
+                            Modifier
+                                .centredPanel()
+                                .padding(
+                                    horizontal = Spacing.large,
+                                ).padding(bottom = Spacing.medium),
                     )
                 },
                 modifier = screenModifier,
@@ -151,6 +150,8 @@ private fun ChatHeader(
         modifier =
             Modifier
                 .verticalScroll(rememberScrollState())
+                .centredPanel()
+                .padding(horizontal = Spacing.large)
                 .padding(top = Spacing.large, bottom = Spacing.small),
         verticalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
@@ -162,9 +163,7 @@ private fun ChatHeader(
                 SectionTitle(stringResource(R.string.mesh_title))
                 Text(stringResource(R.string.mesh_on, status.nickname), style = MaterialTheme.typography.bodyMedium)
             }
-            OutlinedButton(onClick = actions.onTurnOff, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-                Text(stringResource(R.string.mesh_turn_off))
-            }
+            SecondaryButton(stringResource(R.string.mesh_turn_off), actions.onTurnOff)
         }
         EmergencyNumberReminder()
         ProblemsWhileOn(state, actions)
@@ -181,10 +180,11 @@ private fun ProblemsWhileOn(
 ) {
     if (!state.bluetooth.isOn) {
         Text(stringResource(R.string.mesh_bluetooth_off_while_on), color = MaterialTheme.colorScheme.error)
-        Button(
-            onClick = actions.bluetooth.onTurnOn,
-            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-        ) { Text(stringResource(R.string.mesh_turn_bluetooth_on)) }
+        PrimaryButton(
+            stringResource(R.string.mesh_turn_bluetooth_on),
+            actions.bluetooth.onTurnOn,
+            Modifier.fillMaxWidth(),
+        )
         return
     }
     if (state.radioLimits.isLocationOff) {
@@ -196,15 +196,16 @@ private fun ProblemsWhileOn(
 }
 
 @Composable
-private fun LocationOff(
+internal fun LocationOff(
     @StringRes explanation: Int,
     onOpenLocationSettings: () -> Unit,
 ) {
     Text(stringResource(explanation), color = MaterialTheme.colorScheme.error)
-    Button(
-        onClick = onOpenLocationSettings,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-    ) { Text(stringResource(R.string.mesh_open_location_settings)) }
+    SecondaryButton(
+        stringResource(R.string.mesh_open_location_settings),
+        onOpenLocationSettings,
+        Modifier.fillMaxWidth(),
+    )
 }
 
 // A tap outside the message being written closes the keyboard, as in any chat. Buttons, the text field and
@@ -228,7 +229,8 @@ private fun ScrollingPart(
         modifier =
             modifier
                 .verticalScroll(rememberScrollState(), reverseScrolling = mode is MeshScreenMode.Chat)
-                .padding(vertical = Spacing.large),
+                .centredPanel()
+                .padding(Spacing.large),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) { MeshScreenBody(state, mode, actions) }
 }
@@ -256,82 +258,5 @@ private fun MeshScreenBody(
         MeshScreenMode.Unavailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
         is MeshScreenMode.Chat -> MeshChat(mode.on, state.chat, isBluetoothOn = state.bluetooth.isOn)
         MeshScreenMode.Off -> MeshOff(state, actions)
-    }
-}
-
-@Composable
-private fun MeshOff(
-    state: MeshScreenState,
-    actions: MeshScreenActions,
-) {
-    Warnings(state.sdkInt)
-    val isNicknameValid = MeshNicknames.isValid(state.nickname)
-    OutlinedTextField(
-        value = state.nickname,
-        onValueChange = actions.onNicknameChange,
-        label = { Text(stringResource(R.string.mesh_nickname_label)) },
-        supportingText = { if (!isNicknameValid) Text(stringResource(R.string.mesh_nickname_invalid)) },
-        isError = !isNicknameValid,
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    // After two refusals Android no longer asks, so the permission can only be given in the settings of the app.
-    if (state.turnOnProgress == TurnOnProgress.PERMISSION_DENIED) {
-        Text(stringResource(R.string.mesh_permission_denied), color = MaterialTheme.colorScheme.error)
-        OutlinedButton(
-            onClick = actions.settings.onOpenApp,
-            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-        ) { Text(stringResource(R.string.mesh_open_app_settings)) }
-    }
-    BluetoothBeforeTurningOn(state, actions.bluetooth.onOpenSettings)
-    if (state.radioLimits.isLocationOff) {
-        LocationOff(R.string.mesh_location_off_before, actions.settings.onOpenLocation)
-    }
-    Button(
-        onClick = actions.onTurnOn,
-        enabled = isNicknameValid,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-    ) { Text(stringResource(R.string.mesh_turn_on)) }
-}
-
-@Composable
-private fun Warnings(sdkInt: Int) {
-    Text(stringResource(R.string.mesh_before_turning_on), style = MaterialTheme.typography.titleMedium)
-    val warnings =
-        listOfNotNull(
-            R.string.mesh_warning_public,
-            R.string.mesh_warning_nicknames,
-            R.string.mesh_warning_battery,
-            R.string.mesh_warning_identity,
-            R.string.mesh_warning_location.takeIf { MeshPermissions.asksForLocation(sdkInt) },
-            R.string.mesh_warning_open_app.takeIf { MeshPermissions.searchesOnlyWithTheAppOpen(sdkInt) },
-        )
-    warnings.forEach { Text("• ${stringResource(it)}", modifier = Modifier.padding(start = Spacing.small)) }
-}
-
-// Off, the screen says Bluetooth will be asked for, that it was refused, or that the mesh turned it on and it can be
-// switched off again: the app never switches it off itself, because the person may use it for something else.
-@Composable
-private fun BluetoothBeforeTurningOn(
-    state: MeshScreenState,
-    onOpenBluetoothSettings: () -> Unit,
-) {
-    val bluetooth = state.bluetooth
-    when {
-        !bluetooth.isOn && state.turnOnProgress == TurnOnProgress.BLUETOOTH_REFUSED -> {
-            Text(stringResource(R.string.mesh_bluetooth_refused), color = MaterialTheme.colorScheme.error)
-        }
-
-        !bluetooth.isOn -> {
-            Text(stringResource(R.string.mesh_bluetooth_off_before))
-        }
-
-        bluetooth.wasTurnedOnForTheMesh -> {
-            Text(stringResource(R.string.mesh_bluetooth_can_turn_off))
-            OutlinedButton(
-                onClick = onOpenBluetoothSettings,
-                modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-            ) { Text(stringResource(R.string.mesh_open_bluetooth_settings)) }
-        }
     }
 }

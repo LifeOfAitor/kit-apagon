@@ -108,6 +108,27 @@ class WikipediaScreenTest {
         waitForText("Hipotermia")
     }
 
+    // Above the article, the notice and the button left it a single line with the largest text (2026-12-18).
+    @Test
+    @Config(qualifiers = "w640dp-h360dp")
+    fun sidewaysWithTheLargestTextTheArticleHasMostOfTheHeight() {
+        RuntimeEnvironment.setFontScale(LARGEST_FONT_SCALE)
+        val viewModel = WikipediaViewModel({ TestWikipedia() }, Dispatchers.IO, SavedStateHandle())
+        viewModel.open("Hipotermia")
+        composeRule.setContent { WikipediaScreen(viewModel) }
+        waitForText("Volver a la búsqueda")
+
+        composeRule.runOnIdle {
+            val decorView = composeRule.activity.window.decorView
+            // Robolectric gives its web view no size, but Compose does give it to the view that holds it.
+            val article = decorView.firstWebView().parent as View
+            val articleShare = article.height.toFloat() / decorView.height
+            assertTrue("The article takes $articleShare of the height", articleShare > MOST_OF_THE_HEIGHT)
+        }
+        composeRule.onNodeWithText("no es una fuente oficial", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Volver a la búsqueda").assertIsDisplayed()
+    }
+
     // With the three buttons of the navigation, the notice of a link to another website was drawn under them.
     @Test
     fun theNoticeOfALinkToAnotherWebsiteStaysAboveTheNavigationBar() {
@@ -261,6 +282,8 @@ class WikipediaScreenTest {
     private companion object {
         const val ALL_ARTICLES = "Todos los artículos, de la A a la Z"
         const val LARGEST_FONT_SCALE_OF_ANDROID_10 = 1.3f
+        const val LARGEST_FONT_SCALE = 2f
+        const val MOST_OF_THE_HEIGHT = 0.8f
         val HEIGHT_ABOVE_THE_KEYBOARD_SIDEWAYS = 140.dp
         val NAVIGATION_BAR_HEIGHT = 48.dp
     }

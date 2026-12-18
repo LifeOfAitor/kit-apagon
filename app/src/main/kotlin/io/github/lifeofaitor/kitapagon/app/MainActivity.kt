@@ -1,7 +1,9 @@
 package io.github.lifeofaitor.kitapagon.app
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
@@ -24,6 +26,8 @@ import io.github.lifeofaitor.kitapagon.app.navigation.MunicipalityScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.SupportScreens
+import io.github.lifeofaitor.kitapagon.core.ui.language.currentLanguage
+import io.github.lifeofaitor.kitapagon.core.ui.language.languageConfigurationOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
 import io.github.lifeofaitor.kitapagon.feature.guide.BatteryTipsScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
@@ -44,9 +48,16 @@ import kotlinx.coroutines.Dispatchers
 class MainActivity : ComponentActivity() {
     private val meshSession get() = (application as KitApagonApplication).container.meshSession
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(languageConfigurationOf(newBase.resources.configuration.locales))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Where Android draws the navigation bar with a colour, it is the one of the screens (decision 0030).
+        val background = getColor(R.color.window_background)
+        enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(background, background))
         val appContainer = (application as KitApagonApplication).container
         val phoneDialer = PhoneDialer(activityContext = this)
         setContent { KitApagonTheme { KitApagonNavigation(appScreens(appContainer, phoneDialer)) } }
@@ -76,15 +87,15 @@ class MainActivity : ComponentActivity() {
             ),
         reading =
             ReadingScreens(
-                guide = { GuideScreen(GuideTexts(assets)) },
-                batteryTips = { BatteryTipsScreen(GuideTexts(assets)) },
+                guide = { GuideScreen(GuideTexts(assets, currentLanguage())) },
+                batteryTips = { BatteryTipsScreen(GuideTexts(assets, currentLanguage())) },
                 wikipedia = { WikipediaRoute(appContainer) },
             ),
         mesh = { MeshRoute(appContainer.meshSession) },
         support =
             SupportScreens(
                 updates = { UpdatesRoute(appContainer) },
-                about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
+                about = { AboutScreen(AboutTexts(assets, currentLanguage()), BuildConfig.VERSION_NAME) },
             ),
     )
 }

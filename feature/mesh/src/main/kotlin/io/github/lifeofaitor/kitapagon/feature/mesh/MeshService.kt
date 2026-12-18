@@ -13,6 +13,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import io.github.lifeofaitor.kitapagon.core.ui.language.inTheLanguageOfTheApp
 
 /**
  * Keeps the mesh alive with the screen off, as Android requires for a radio that keeps working: a foreground
@@ -55,11 +56,12 @@ class MeshService : Service() {
     }
 
     private fun notification(): Notification {
+        val texts = inTheLanguageOfTheApp()
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                getString(R.string.mesh_notification_channel),
+                texts.getString(R.string.mesh_notification_channel),
                 NotificationManager.IMPORTANCE_LOW,
             ),
         )
@@ -67,12 +69,15 @@ class MeshService : Service() {
         return NotificationCompat
             .Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.mesh_notification)
-            .setContentTitle(getString(R.string.mesh_notification_title))
-            .setContentText(getString(R.string.mesh_notification_text))
+            .setContentTitle(texts.getString(R.string.mesh_notification_title))
+            .setContentText(texts.getString(R.string.mesh_notification_text))
             .setOngoing(true)
             .setContentIntent(openApp())
-            .addAction(0, getString(R.string.mesh_turn_off), PendingIntent.getService(this, 0, turnOff, IMMUTABLE))
-            .build()
+            .addAction(
+                0,
+                texts.getString(R.string.mesh_turn_off),
+                PendingIntent.getService(this, 0, turnOff, IMMUTABLE),
+            ).build()
     }
 
     // Service types exist from Android 10; before, Android needs none.

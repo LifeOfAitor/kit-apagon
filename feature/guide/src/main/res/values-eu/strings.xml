@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">Zer egin itzalaldi batean</string>
+    <string name="guide_explanation">Erakunde ofizialen gomendioak, itzalaldi baten aurrerako, bitarterako eta ondorengorako. Testuak geuk idatziak eta itzuliak dira, eta gai bakoitzak dio gomendio bakoitza nondik datorren. Erakunde batek ere ez du aplikazio hau babesten.</string>
+    <string name="guide_not_covered">Gida honek oraindik ez du iturriko ura lantzen, udalerri bakoitzaren araberakoa delako.</string>
+    <plurals name="guide_show_sources">
+        <item quantity="one">Ikusi gai honen iturria</item>
+        <item quantity="other">Ikusi gai honen %1$d iturriak</item>
+    </plurals>
+    <plurals name="guide_hide_sources">
+        <item quantity="one">Ezkutatu iturria</item>
+        <item quantity="other">Ezkutatu iturriak</item>
+    </plurals>
+    <string name="guide_sources_explanation">Testuak geureak dira: iturri ofizial hauetatik abiatuta idatzi ditugu, eta euskarara itzuli eta egokitu ditugu. Iturrien izenak eta oharrak gaztelaniaz daude. Erakunde hauetako batek ere ez du aplikazio hau babesten.</string>
+    <string name="guide_source_published">Argitaratze-data: %1$s</string>
+    <string name="guide_source_updated">Eguneratze-data: %1$s</string>
+    <string name="guide_source_reviewed">Erakundeak berrikusi zuen eguna: %1$s</string>
+    <string name="guide_source_consulted">Iturriak ez du datarik; kontsulta-data: %1$s</string>
+    <string name="guide_reviewed">Gaztelaniazko testuak iturriekin alderatu ziren eguna: %1$s. Euskarazkoak haien itzulpena dira.</string>
+    <string name="battery_tips_title">Mugikorraren bateria aurreztu</string>
+    <string name="battery_tips_not_official">Kit Apagónek bildutako zentzuzko aholkuak. Ez datoz iturri ofizial batetik.</string>
+</resources>

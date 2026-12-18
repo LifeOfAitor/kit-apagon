@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -22,8 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceCategory
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelList
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Borders
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -42,7 +44,7 @@ internal fun PlacesList(
     val placesByCategory = groupForList(places)
     Column(modifier = modifier.fillMaxSize()) {
         CategoryFilters(placesByCategory, selectedCategory, onCategorySelected)
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        PanelList(padding = 0.dp) {
             item { ListIntroduction() }
             val shownGroups = placesByCategory.filterKeys { selectedCategory == null || it == selectedCategory }
             if (shownGroups.isEmpty()) {
@@ -75,21 +77,28 @@ private fun CategoryFilters(
                 .padding(horizontal = Spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        FilterChip(
-            selected = selectedCategory == null,
-            onClick = { onCategorySelected(null) },
-            label = { Text(stringResource(R.string.places_all)) },
-            modifier = Modifier.heightIn(min = TouchTargets.minimum),
-        )
+        CategoryFilter(stringResource(R.string.places_all), selectedCategory == null) { onCategorySelected(null) }
         placesByCategory.forEach { (category, categoryPlaces) ->
-            FilterChip(
-                selected = selectedCategory == category,
-                onClick = { onCategorySelected(category) },
-                label = { Text(groupTitle(category, categoryPlaces.size)) },
-                modifier = Modifier.heightIn(min = TouchTargets.minimum),
-            )
+            CategoryFilter(groupTitle(category, categoryPlaces.size), selectedCategory == category) {
+                onCategorySelected(category)
+            }
         }
     }
+}
+
+@Composable
+private fun CategoryFilter(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    FilterChip(
+        selected = isSelected,
+        onClick = onClick,
+        label = { Text(label) },
+        border = if (isSelected) null else Borders.control(),
+        modifier = Modifier.heightIn(min = TouchTargets.minimum),
+    )
 }
 
 @Composable
@@ -140,7 +149,13 @@ private fun PlaceRow(
                 place.details.name ?: stringResource(place.category.appearance().singularName),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            place.details.address?.let { address -> Text(address, style = MaterialTheme.typography.bodyMedium) }
+            place.details.address?.let { address ->
+                Text(
+                    address,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

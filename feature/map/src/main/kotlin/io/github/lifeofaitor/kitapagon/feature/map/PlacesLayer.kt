@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceCategory
+import io.github.lifeofaitor.kitapagon.core.ui.theme.MarkerPalette
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -103,7 +104,7 @@ internal object PlacesLayer {
         val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.color = android.graphics.Color.WHITE
+        paint.color = MarkerPalette.symbol.toArgb()
         canvas.drawCircle(radius, radius, radius, paint)
         paint.color = category.appearance().markerColor.toArgb()
         canvas.drawCircle(radius, radius, radius - outline, paint)

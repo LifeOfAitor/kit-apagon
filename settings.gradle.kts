@@ -19,6 +19,7 @@ rootProject.name = "kit-apagon"
 
 include(":app")
 include(":core:ui")
+include(":core:language")
 include(":core:package-format")
 include(":core:package-download")
 include(":core:documents")

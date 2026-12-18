@@ -42,7 +42,8 @@ donde `REGION` es la ruta de Geofabrik, por ejemplo `europe/spain/madrid`.
 
 ## Regenerar el estilo del mapa
 
-Solo hace falta si se cambia de versión de Protomaps o se modifica el estilo. Necesita Node:
+Solo hace falta si se cambia de versión de Protomaps o se modifica el estilo. Los colores de cada modo están en
+`tools/map-style/flavors.mjs` (decisión 0030). Necesita Node:
 
 ```bash
 cd tools/map-style && npm ci && npm run generate && ./download-assets.sh

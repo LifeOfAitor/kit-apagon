@@ -1,9 +1,6 @@
 package io.github.lifeofaitor.kitapagon.core.ui.component
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,7 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.core.ui.R
-import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -62,11 +58,7 @@ fun DocumentList(
     content: LazyListScope.() -> Unit,
 ) {
     key(texts.none { it is Loaded.Loading }) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-            contentPadding = PaddingValues(Spacing.medium),
-            content = content,
-        )
+        PanelList(Modifier.safeDrawingPadding(), content = content)
     }
 }
 

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_background">#FF0B2E4F</color>
+    <!-- The background of each mode of the theme, seen while the app opens. A test checks that they are the same. -->
+    <color name="window_background">#FFFBF5E9</color>
 </resources>

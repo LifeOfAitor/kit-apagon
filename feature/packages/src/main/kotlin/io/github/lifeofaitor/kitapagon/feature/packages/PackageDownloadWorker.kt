@@ -14,6 +14,7 @@ import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadablePackageJ
 import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaInstall
 import io.github.lifeofaitor.kitapagon.core.packagedownload.InstallObserver
 import io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstallResult
+import io.github.lifeofaitor.kitapagon.core.ui.language.inTheLanguageOfTheApp
 
 /** Installs a package; [io.github.lifeofaitor.kitapagon.core.packagedownload.PackageInstaller] in the app. */
 fun interface PackageInstallation {
@@ -51,8 +52,9 @@ class PackageDownloadWorker(
                 ?.names
                 ?.official
                 .orEmpty()
-        return DownloadNotifications(applicationContext).foregroundInfo(
-            applicationContext.getString(R.string.download_notification_title, name),
+        val context = applicationContext.inTheLanguageOfTheApp()
+        return DownloadNotifications(context).foregroundInfo(
+            context.getString(R.string.download_notification_title, name),
             id,
             percent,
         )

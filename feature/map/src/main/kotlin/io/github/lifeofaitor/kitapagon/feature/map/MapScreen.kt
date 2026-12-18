@@ -11,12 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,9 +26,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceCategory
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.component.PrimaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.QuietButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.centredPanel
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 @Composable
 fun MapScreen(
@@ -102,19 +102,13 @@ internal fun MapScreenContent(
 
             MapScreenState.NoPackageInstalled -> {
                 CenteredMessage(stringResource(R.string.map_no_package_installed)) {
-                    Button(
-                        onClick = actions.onChooseMunicipality,
-                        modifier = Modifier.heightIn(min = TouchTargets.minimum),
-                    ) { Text(stringResource(R.string.map_choose_municipality)) }
+                    PrimaryButton(stringResource(R.string.map_choose_municipality), actions.onChooseMunicipality)
                 }
             }
 
             is MapScreenState.PackageDamaged -> {
                 CenteredMessage(stringResource(R.string.map_package_damaged, state.packageId.value)) {
-                    Button(
-                        onClick = actions.onOpenMunicipalities,
-                        modifier = Modifier.heightIn(min = TouchTargets.minimum),
-                    ) { Text(stringResource(R.string.map_my_municipalities)) }
+                    PrimaryButton(stringResource(R.string.map_my_municipalities), actions.onOpenMunicipalities)
                 }
             }
 
@@ -190,7 +184,7 @@ private fun MunicipalityHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(state.name, style = MaterialTheme.typography.titleMedium)
-            state.dataVersion?.let(::spanishLongDateOf)?.let { date ->
+            state.dataVersion?.let { longDateOf(it) }?.let { date ->
                 Text(
                     stringResource(R.string.map_data_date, date),
                     style = MaterialTheme.typography.bodySmall,
@@ -198,9 +192,7 @@ private fun MunicipalityHeader(
                 )
             }
         }
-        TextButton(onClick = onOpenMunicipalities, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-            Text(stringResource(R.string.map_my_municipalities))
-        }
+        QuietButton(stringResource(R.string.map_my_municipalities), onOpenMunicipalities)
     }
 }
 
@@ -236,17 +228,11 @@ private fun ViewModeButton(
     modifier: Modifier,
 ) {
     val tabModifier =
-        modifier
-            .heightIn(min = TouchTargets.minimum)
-            .semantics {
-                role = Role.Tab
-                selected = isSelected
-            }
-    if (isSelected) {
-        Button(onClick = onClick, modifier = tabModifier) { Text(label) }
-    } else {
-        OutlinedButton(onClick = onClick, modifier = tabModifier) { Text(label) }
-    }
+        modifier.semantics {
+            role = Role.Tab
+            selected = isSelected
+        }
+    if (isSelected) PrimaryButton(label, onClick, tabModifier) else SecondaryButton(label, onClick, tabModifier)
 }
 
 /**
@@ -304,6 +290,7 @@ private fun CenteredMessage(
             Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
+                .centredPanel()
                 .padding(Spacing.large),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,

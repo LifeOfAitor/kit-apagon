@@ -1,15 +1,16 @@
-// Generates the light and dark map styles from the Protomaps basemap definitions (decision 0010).
+// Generates the light and dark map styles from the Protomaps basemap definitions (decision 0010), in the colours of the
+// app (decision 0030).
 // Every external resource points inside the app (asset://) so the map works without a network.
 // The tile source URL is a placeholder that the app replaces with the installed package path.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { layers, namedFlavor } from "@protomaps/basemaps";
+import { layers } from "@protomaps/basemaps";
+import { FLAVORS } from "./flavors.mjs";
 
 const PACKAGE_MAP_PLACEHOLDER = "pmtiles://PACKAGE_MAP_URL";
 const LABEL_LANGUAGE = "es";
-const FLAVOR_NAMES = ["light", "dark"];
 const TRANSLATED_NAME_KEY = `name:${LABEL_LANGUAGE}`;
 
 const outputDirectory = join(
@@ -70,13 +71,13 @@ function withoutKindsDrawnByTheApp(layer) {
   return { ...layer, filter: removeKinds(layer.filter) };
 }
 
-function buildStyle(flavorName) {
+function buildStyle(flavorName, flavor) {
   return {
     version: 8,
     sources: {
       protomaps: { type: "vector", url: PACKAGE_MAP_PLACEHOLDER },
     },
-    layers: preferLocalNames(layers("protomaps", namedFlavor(flavorName), { lang: LABEL_LANGUAGE })).map(
+    layers: preferLocalNames(layers("protomaps", flavor, { lang: LABEL_LANGUAGE })).map(
       withoutKindsDrawnByTheApp,
     ),
     glyphs: "asset://map/fonts/{fontstack}/{range}.pbf",
@@ -85,8 +86,8 @@ function buildStyle(flavorName) {
 }
 
 mkdirSync(outputDirectory, { recursive: true });
-for (const flavorName of FLAVOR_NAMES) {
+for (const [flavorName, flavor] of Object.entries(FLAVORS)) {
   const outputFile = join(outputDirectory, `${flavorName}.json`);
-  writeFileSync(outputFile, `${JSON.stringify(buildStyle(flavorName))}\n`);
+  writeFileSync(outputFile, `${JSON.stringify(buildStyle(flavorName, flavor))}\n`);
   console.log(`Generated ${outputFile}`);
 }

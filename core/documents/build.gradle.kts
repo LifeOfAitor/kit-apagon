@@ -17,6 +17,13 @@ tasks.test {
     inputs
         .file(rootProject.layout.projectDirectory.file("docs/wikipedia-esencial.md"))
         .withPathSensitivity(PathSensitivity.NONE)
+    // And the tips and the privacy policy, to compare each document with its translation (decision 0029).
+    val docs = rootProject.layout.projectDirectory.dir("docs")
+    inputs.dir(docs.dir("consejos")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs
+        .files(docs.file("privacidad.md"), docs.file("privacidad.eu.md"))
+        .withPathSensitivity(PathSensitivity.NAME_ONLY)
+    systemProperty("kitapagon.docs", docs.asFile.absolutePath)
     systemProperty("kitapagon.guide", guide.asFile.absolutePath)
     systemProperty("kitapagon.sourcesRegister", sourcesRegister.asFile.absolutePath)
 }

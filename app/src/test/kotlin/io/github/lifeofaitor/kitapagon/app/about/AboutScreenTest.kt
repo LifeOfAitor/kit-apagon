@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.lifeofaitor.kitapagon.core.language.AppLanguage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,7 +24,7 @@ class AboutScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val texts = AboutTexts(ApplicationProvider.getApplicationContext<Context>().assets)
+    private val texts = AboutTexts(ApplicationProvider.getApplicationContext<Context>().assets, AppLanguage.SPANISH)
 
     @Test
     fun showsTheVersionTheLegalNoticeOfTheGplAndHowToContact() {

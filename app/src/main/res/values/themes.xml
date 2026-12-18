@@ -5,5 +5,8 @@
         the Wikipedia asks the window which one it is, so with a fixed dark theme the articles stayed dark in light
         mode (decision 0024).
     -->
-    <style name="Theme.KitApagon" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <style name="Theme.KitApagon" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+    </style>
 </resources>

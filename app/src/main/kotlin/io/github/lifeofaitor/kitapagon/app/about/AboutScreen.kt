@@ -5,10 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,10 +15,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.app.R
 import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelColumn
+import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 
 /**
@@ -53,20 +49,8 @@ internal fun AboutMain(
     versionName: String,
     onOpen: (AboutSection) -> Unit,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(Spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-    ) {
-        Text(
-            stringResource(R.string.about_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
+    PanelColumn {
+        SectionTitle(stringResource(R.string.about_title))
         Text(stringResource(R.string.about_app_and_version, stringResource(R.string.app_name), versionName))
         Text(stringResource(R.string.about_legal_notice), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.about_source_code), style = MaterialTheme.typography.bodyMedium)
@@ -90,20 +74,8 @@ private fun SectionRow(
 
 @Composable
 private fun DataSources() {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(Spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-    ) {
-        Text(
-            stringResource(R.string.about_data_sources),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
+    PanelColumn {
+        SectionTitle(stringResource(R.string.about_data_sources))
         Text(stringResource(R.string.about_data_openstreetmap))
         Text(stringResource(R.string.about_data_protomaps))
         Text(stringResource(R.string.about_data_ine))

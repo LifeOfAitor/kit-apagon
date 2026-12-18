@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceCategory
+import io.github.lifeofaitor.kitapagon.core.ui.theme.MarkerPalette
 
 /**
  * How each place category looks. The colour is never the only cue: every category also has its own
@@ -29,14 +30,12 @@ fun PlaceCategory.appearance(): PlaceCategoryAppearance =
         PlaceCategory.DRINKING_WATER -> DrinkingWaterAppearance
     }
 
-// Every marker colour keeps a contrast of at least 4.5:1 with the white glyph drawn on it
-// (checked when they were chosen: the lowest is the pharmacy green, 5.1:1).
 private val HealthCentreAppearance =
     PlaceCategoryAppearance(
         R.string.place_health_centre,
         R.string.places_health_centres,
         R.drawable.place_icon_health_centre,
-        markerColor = Color(0xFFC62828),
+        markerColor = MarkerPalette.red,
         mapPriority = 0,
     )
 
@@ -45,7 +44,7 @@ private val AssemblyPointAppearance =
         R.string.place_assembly_point,
         R.string.places_assembly_points,
         R.drawable.place_icon_assembly_point,
-        markerColor = Color(0xFF00695C),
+        markerColor = MarkerPalette.teal,
         mapPriority = 1,
     )
 
@@ -54,7 +53,7 @@ private val DefibrillatorAppearance =
         R.string.place_defibrillator,
         R.string.places_defibrillators,
         R.drawable.place_icon_defibrillator,
-        markerColor = Color(0xFFAD1457),
+        markerColor = MarkerPalette.pink,
         mapPriority = 2,
     )
 
@@ -63,7 +62,7 @@ private val PharmacyAppearance =
         R.string.place_pharmacy,
         R.string.places_pharmacies,
         R.drawable.place_icon_pharmacy,
-        markerColor = Color(0xFF2E7D32),
+        markerColor = MarkerPalette.green,
         mapPriority = 3,
     )
 
@@ -72,7 +71,7 @@ private val FireStationAppearance =
         R.string.place_fire_station,
         R.string.places_fire_stations,
         R.drawable.place_icon_fire_station,
-        markerColor = Color(0xFFBF360C),
+        markerColor = MarkerPalette.orange,
         mapPriority = 4,
     )
 
@@ -81,7 +80,7 @@ private val PoliceAppearance =
         R.string.place_police,
         R.string.places_police,
         R.drawable.place_icon_police,
-        markerColor = Color(0xFF283593),
+        markerColor = MarkerPalette.indigo,
         mapPriority = 5,
     )
 
@@ -90,6 +89,6 @@ private val DrinkingWaterAppearance =
         R.string.place_drinking_water,
         R.string.places_drinking_water,
         R.drawable.place_icon_drinking_water,
-        markerColor = Color(0xFF1565C0),
+        markerColor = MarkerPalette.blue,
         mapPriority = 6,
     )

@@ -5,11 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -27,6 +25,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityMatch
 import io.github.lifeofaitor.kitapagon.core.packageformat.PackageId
 import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelList
+import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 
 @Composable
@@ -86,12 +86,8 @@ internal fun ChooseMunicipalityContent(
     // While a download runs, back leaves the screen and the download goes on in the background.
     BackHandler(enabled = selection != null && !selection.isDownloadInProgress()) { actions.onChooseAnother() }
     Surface(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-            contentPadding = PaddingValues(Spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
-            item { Text(stringResource(R.string.choose_title), style = MaterialTheme.typography.headlineSmall) }
+        PanelList(Modifier.safeDrawingPadding(), spacing = Spacing.medium) {
+            item { SectionTitle(stringResource(R.string.choose_title)) }
             if (isNetworkBlocked) item { NetworkBlockedWarning() }
             when (val list = state.list) {
                 ListState.Loading -> part { Waiting(stringResource(R.string.choose_loading_list)) }

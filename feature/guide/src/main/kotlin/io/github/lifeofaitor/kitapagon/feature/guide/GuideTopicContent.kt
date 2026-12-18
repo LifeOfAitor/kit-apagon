@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -15,7 +14,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,9 +35,9 @@ import io.github.lifeofaitor.kitapagon.core.documents.Guide
 import io.github.lifeofaitor.kitapagon.core.documents.GuideSource
 import io.github.lifeofaitor.kitapagon.core.documents.GuideTopic
 import io.github.lifeofaitor.kitapagon.core.documents.SourceDateMeaning
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /**
  * The lines of a topic and, after them, its sources with the attribution each organization asks for. The sources are
@@ -96,22 +94,15 @@ private fun SourcesToggle(
 ) {
     val requester = remember { BringIntoViewRequester() }
     BringIntoViewWhenOpened(shown, requester)
-    OutlinedButton(
-        onClick = onToggle,
-        modifier =
-            Modifier
-                .bringIntoViewRequester(requester)
-                .padding(top = Spacing.large)
-                .heightIn(min = TouchTargets.minimum),
-    ) {
-        Text(
-            pluralStringResource(
-                if (shown) R.plurals.guide_hide_sources else R.plurals.guide_show_sources,
-                count,
-                count,
-            ),
-        )
-    }
+    SecondaryButton(
+        pluralStringResource(
+            if (shown) R.plurals.guide_hide_sources else R.plurals.guide_show_sources,
+            count,
+            count,
+        ),
+        onToggle,
+        Modifier.bringIntoViewRequester(requester).padding(top = Spacing.large),
+    )
 }
 
 // The sources open below the button, which is usually near the bottom of the screen, so they stayed under its edge
@@ -138,7 +129,7 @@ private val MARK_OFFSET = 8.dp
 @Composable
 internal fun ReviewDate(isoDate: String) {
     Text(
-        stringResource(R.string.guide_reviewed, spanishLongDateOf(isoDate) ?: isoDate),
+        stringResource(R.string.guide_reviewed, longDateOf(isoDate) ?: isoDate),
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(top = Spacing.medium),
     )
@@ -159,7 +150,7 @@ private fun SourceText(source: GuideSource) {
         Text(source.organization, style = MaterialTheme.typography.titleSmall)
         Text(source.title, style = MaterialTheme.typography.bodyMedium)
         Text(
-            stringResource(source.dateMeaning.label(), spanishLongDateOf(source.date) ?: source.date),
+            stringResource(source.dateMeaning.label(), longDateOf(source.date) ?: source.date),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(source.address, style = MaterialTheme.typography.bodySmall)

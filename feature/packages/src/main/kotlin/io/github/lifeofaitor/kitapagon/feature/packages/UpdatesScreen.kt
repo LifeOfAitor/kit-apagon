@@ -1,10 +1,7 @@
 package io.github.lifeofaitor.kitapagon.feature.packages
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -14,11 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.component.ItemCard
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelList
+import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 
 @Composable
@@ -53,17 +50,8 @@ internal fun UpdatesContent(
     isNetworkBlocked: Boolean = false,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
-            item {
-                Text(
-                    stringResource(R.string.updates_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
+        PanelList(Modifier.safeDrawingPadding(), spacing = Spacing.medium) {
+            item { SectionTitle(stringResource(R.string.updates_title)) }
             item { Text(stringResource(R.string.updates_explanation)) }
             if (isNetworkBlocked) item { NetworkBlockedWarning() }
             item { UpdatesHeader(state.municipalityUpdates, state.municipalities.orEmpty(), actions.onCheckForUpdates) }
@@ -88,7 +76,7 @@ private fun LazyListScope.municipalities(
     items(municipalities.orEmpty(), key = { it.id.value }) { municipality ->
         ItemCard {
             Text(municipality.name, style = MaterialTheme.typography.titleMedium)
-            municipality.dataVersion?.let(::spanishLongDateOf)?.let { date ->
+            municipality.dataVersion?.let { longDateOf(it) }?.let { date ->
                 Text(
                     stringResource(R.string.my_municipalities_data_date, date),
                     style = MaterialTheme.typography.bodyMedium,

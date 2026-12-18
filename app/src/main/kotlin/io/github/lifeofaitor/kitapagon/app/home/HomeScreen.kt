@@ -5,24 +5,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -30,8 +21,9 @@ import io.github.lifeofaitor.kitapagon.app.R
 import io.github.lifeofaitor.kitapagon.app.navigation.HomeNavigation
 import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberNotice
 import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelColumn
+import io.github.lifeofaitor.kitapagon.core.ui.component.QuietButton
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import io.github.lifeofaitor.kitapagon.core.ui.R as CoreUiR
 
 @Composable
@@ -42,14 +34,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier =
-                Modifier
-                    .safeDrawingPadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(Spacing.large),
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
+        PanelColumn(padding = Spacing.large) {
             HomeHeader(navigation.onOpenAbout)
             EmergencyNumberNotice(
                 onCallEmergencyNumber = onCallEmergencyNumber,
@@ -70,9 +55,7 @@ private fun HomeHeader(onOpenAbout: () -> Unit) {
             style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        TextButton(onClick = onOpenAbout, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-            Text(stringResource(R.string.home_open_about))
-        }
+        QuietButton(stringResource(R.string.home_open_about), onOpenAbout)
     }
     Text(
         text = stringResource(R.string.home_description),
@@ -83,14 +66,12 @@ private fun HomeHeader(onOpenAbout: () -> Unit) {
 // Updating needs a connection, which a blackout takes away, so it goes after everything that works without one.
 @Composable
 private fun UpdatesLink(onOpenUpdates: () -> Unit) {
-    TextButton(
-        onClick = onOpenUpdates,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-    ) {
-        Icon(painterResource(CoreUiR.drawable.icon_sync), contentDescription = null)
-        Spacer(Modifier.width(Spacing.small))
-        Text(stringResource(R.string.home_open_updates))
-    }
+    QuietButton(
+        stringResource(R.string.home_open_updates),
+        onOpenUpdates,
+        Modifier.fillMaxWidth(),
+        icon = CoreUiR.drawable.icon_sync,
+    )
 }
 
 // What works without a connection, each with what it holds, so the person knows where to go before opening it.

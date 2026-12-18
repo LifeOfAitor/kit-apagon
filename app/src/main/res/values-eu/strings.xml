@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_description">Argirik eta sarerik ez dagoenerako informazioa eta tresnak.</string>
+    <string name="home_open_guide">Zer egin itzalaldi batean</string>
+    <string name="home_guide_summary">Erakunde ofizialen gomendioak biltzen dituen gida.</string>
+    <string name="home_open_battery_tips">Bateria aurreztu</string>
+    <string name="home_battery_tips_summary">Mugikorrak gehiago iraun dezan aholkuak. Ez da iturri ofizial bat.</string>
+    <string name="home_open_map">Mapa</string>
+    <string name="home_map_summary">Zure udalerriko osasun-zentroak, farmaziak, desfibriladoreak eta beste leku batzuk.</string>
+    <string name="home_open_mesh">Inguruko mezuak</string>
+    <string name="home_mesh_summary">Inguruko mugikorrekin Bluetooth bidez txateatzeko, estaldurarik gabe.</string>
+    <string name="home_open_wikipedia">Oinarrizko Wikipedia</string>
+    <string name="home_wikipedia_summary">Larrialdi batean baliagarriak diren 200 artikulu inguru, gaztelaniaz. Ez da iturri ofizial bat.</string>
+    <string name="home_open_updates">Eguneratu mapak eta Wikipedia</string>
+    <string name="home_open_about">Honi buruz</string>
+
+    <string name="about_title">Honi buruz</string>
+    <string name="about_app_and_version">%1$s, %2$s bertsioa</string>
+    <string name="about_legal_notice">Copyright © 2026 Kit Apagónen egileak. Programa hau software librea da: birbanatu eta alda dezakezu, Free Software Foundation erakundeak argitaratutako GNU Lizentzia Publiko Orokorraren 3. bertsioaren edo, nahiago baduzu, ondorengo edozein bertsioren baldintzen arabera. Baliagarria izango delakoan banatzen da, baina INOLAKO BERMERIK GABE, ezta MERKATURATZEKO edo HELBURU JAKIN BATERAKO EGOKITASUNAREN berme inplizitua ere. Lizentzia osoa Aplikazioaren lizentzia atalean dago.</string>
+    <string name="about_source_code">Iturburu-kodea: https://github.com/LifeOfAitor/kit-apagon</string>
+    <string name="about_contact">Harremanetarako: kitapagon.app@gmail.com</string>
+    <string name="about_privacy">Pribatutasuna</string>
+    <string name="about_app_license">Aplikazioaren lizentzia</string>
+    <string name="about_data_sources">Datuen iturriak</string>
+    <string name="about_third_party">Hirugarrenen lizentziak</string>
+    <string name="about_third_party_explanation">Kit Apagónek beste pertsona eta proiektu batzuen lana erabiltzen du. Sakatu lizentzia bat, zein osagaik erabiltzen duten, haien copyright-oharrak eta lizentziaren testua ikusteko. Lizentziak jatorrizko hizkuntzan daude.</string>
+    <string name="about_license_text">Lizentziaren testua</string>
+    <string name="about_data_openstreetmap">Mapak eta lekuak: © OpenStreetMap-eko kolaboratzaileak. Datuak Open Database License (ODbL) 1.0 lizentziarekin daude eskuragarri: https://opendatacommons.org/licenses/odbl/</string>
+    <string name="about_data_protomaps">Maparen teselak eta estiloa: Protomaps (https://protomaps.com), OpenStreetMap-eko datuetatik abiatuta.</string>
+    <string name="about_data_ine">Probintzien izenak: geuk eginak, INEren webgunetik (www.ine.es) ateratako datuekin. Creative Commons Aitortu 4.0 lizentzia (CC BY 4.0).</string>
+    <string name="about_data_wikipedia">Oinarrizko Wikipedia: gaztelaniazko Wikipediako artikuluak, haien egileenak, Creative Commons Aitortu-PartekatuBerdin 4.0 Nazioartekoa lizentziarekin (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/deed.eu. Artikulu bakoitzak bere jatorria aipatzen du. Ez da iturri ofizial bat.</string>
+    <plurals name="about_license_components">
+        <item quantity="one">Osagai %1$d</item>
+        <item quantity="other">%1$d osagai</item>
+    </plurals>
+</resources>

@@ -3,21 +3,25 @@ package io.github.lifeofaitor.kitapagon.feature.wikipedia
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -31,11 +35,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
 import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelList
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.centredPanel
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import kotlinx.coroutines.launch
 
 /**
@@ -61,10 +68,7 @@ fun WikipediaScreen(
         },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
-        Column(
-            modifier = Modifier.padding(padding).safeDrawingPadding().padding(Spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
+        Box(modifier = Modifier.padding(padding).safeDrawingPadding()) {
             WikipediaBody(state, viewModel) { scope.launch { snackbars.showSnackbar(externalLinkMessage) } }
         }
     }
@@ -89,14 +93,26 @@ private fun WikipediaBody(
         }
 
         archive is ArchiveState.Unavailable -> {
-            NotOfficialNotice()
-            Text(stringResource(R.string.wikipedia_unavailable), color = MaterialTheme.colorScheme.error)
+            BelowTheNotice {
+                Text(stringResource(R.string.wikipedia_unavailable), color = MaterialTheme.colorScheme.error)
+            }
         }
 
         else -> {
-            NotOfficialNotice()
-            Text(stringResource(R.string.wikipedia_opening))
+            BelowTheNotice { Text(stringResource(R.string.wikipedia_opening)) }
         }
+    }
+}
+
+// What is not a list: an article, or why there is none yet.
+@Composable
+private fun BelowTheNotice(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.centredPanel().padding(Spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+        NotOfficialNotice()
+        content()
     }
 }
 
@@ -108,11 +124,39 @@ private fun Article(
     onExternalLink: () -> Unit,
     onClose: () -> Unit,
 ) {
-    NotOfficialNotice()
-    OutlinedButton(onClick = onClose, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-        Text(backLabel)
+    BoxWithConstraints {
+        if (maxHeight < LOW_SCREEN_HEIGHT && maxWidth > maxHeight) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(Spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+            ) {
+                BesideTheArticle(backLabel, onClose, Modifier.weight(SIDE_SHARE))
+                ArticleView(content, path, onExternalLink, onClose, Modifier.weight(1 - SIDE_SHARE).fillMaxHeight())
+            }
+        } else {
+            BelowTheNotice {
+                SecondaryButton(backLabel, onClose)
+                ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
+            }
+        }
     }
-    ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
+}
+
+// On a low screen, such as that of a phone sideways, what goes above the article goes beside it: with large text it
+// left the article a single line. The button goes first, so it is always in sight.
+@Composable
+private fun BesideTheArticle(
+    backLabel: String,
+    onClose: () -> Unit,
+    modifier: Modifier,
+) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+        SecondaryButton(backLabel, onClose)
+        NotOfficialNotice()
+    }
 }
 
 // Closing the article goes back to the search when something is written, and otherwise to the page of the index.
@@ -148,7 +192,7 @@ private fun Search(
     // scrolls as a whole, so that sideways with the keyboard open the notice scrolls away instead of squeezing the
     // field, which stays at the top.
     key(page) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        PanelList(spacing = Spacing.small) {
             item { NotOfficialNotice() }
             stickyHeader(key = SEARCH_FIELD_KEY) { SearchField(state.query, viewModel::search) }
             when {
@@ -177,3 +221,9 @@ private fun SearchField(
 }
 
 private const val SEARCH_FIELD_KEY = "search field"
+
+// Android calls a screen below this height compact: that of nearly every phone sideways.
+private val LOW_SCREEN_HEIGHT = 480.dp
+
+// The part of the width for the notice and the button beside the article.
+private const val SIDE_SHARE = 0.4f

@@ -25,15 +25,16 @@ licensee {
     androidAssetReportPath.set("acerca-de/librerias.json")
 }
 
-// The license of the app and its privacy policy have one copy each in the repository; the app shows that copy.
+// The license of the app and its privacy policy, in each language, have one copy each in the repository; the app shows
+// that copy.
 abstract class CopyAboutTexts : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val appLicense: RegularFileProperty
 
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val privacyPolicy: RegularFileProperty
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val privacyPolicies: ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
@@ -47,14 +48,14 @@ abstract class CopyAboutTexts : DefaultTask() {
                 .asFile
                 .apply { mkdirs() }
         appLicense.get().asFile.copyTo(File(directory, "gpl-3.0.txt"), overwrite = true)
-        privacyPolicy.get().asFile.copyTo(File(directory, "privacidad.md"), overwrite = true)
+        privacyPolicies.forEach { it.copyTo(File(directory, it.name), overwrite = true) }
     }
 }
 
 val copyAboutTexts =
     tasks.register<CopyAboutTexts>("copyAboutTexts") {
         appLicense.set(rootProject.layout.projectDirectory.file("LICENSE"))
-        privacyPolicy.set(rootProject.layout.projectDirectory.file("docs/privacidad.md"))
+        privacyPolicies.from(rootProject.files("docs/privacidad.md", "docs/privacidad.eu.md"))
         outputDirectory.set(layout.buildDirectory.dir("generated/about-texts"))
     }
 

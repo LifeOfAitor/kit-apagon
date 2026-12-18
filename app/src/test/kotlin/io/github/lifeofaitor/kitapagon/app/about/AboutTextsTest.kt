@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.app.about
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.lifeofaitor.kitapagon.core.language.AppLanguage
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -16,13 +17,21 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AboutTextsTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val texts = AboutTexts(context.assets)
+    private val texts = AboutTexts(context.assets, AppLanguage.SPANISH)
 
     @Test
     fun thePrivacyPolicyIsTheOneOfTheRepositoryWithTheContactOfTheProject() {
         val policy = texts.privacyPolicy()
 
         assertTrue(policy.startsWith("# Política de privacidad de Kit Apagón"))
+        assertTrue(policy.contains("kitapagon.app@gmail.com"))
+    }
+
+    @Test
+    fun inBasqueThePrivacyPolicyIsTheTranslationOfTheRepository() {
+        val policy = AboutTexts(context.assets, AppLanguage.BASQUE).privacyPolicy()
+
+        assertTrue(policy, policy.startsWith("# Kit Apagónen pribatutasun-politika"))
         assertTrue(policy.contains("kitapagon.app@gmail.com"))
     }
 

@@ -21,13 +21,8 @@ abstract class CopyTexts : DefaultTask() {
         val directory = outputDirectory.get().dir(assetDirectory.get()).asFile
         directory.deleteRecursively()
         directory.mkdirs()
-        texts
-            .get()
-            .asFile
-            .listFiles()
-            .orEmpty()
-            .filter { it.isFile }
-            .forEach { it.copyTo(File(directory, it.name)) }
+        // With its folders: the texts in Basque are in "eu" (decision 0029).
+        texts.get().asFile.copyRecursively(directory)
     }
 }
 

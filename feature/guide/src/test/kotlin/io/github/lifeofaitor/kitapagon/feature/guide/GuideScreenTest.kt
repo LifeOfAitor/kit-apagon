@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.lifeofaitor.kitapagon.core.language.AppLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -28,7 +29,7 @@ class GuideScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val texts = GuideTexts(ApplicationProvider.getApplicationContext<Context>().assets)
+    private val texts = GuideTexts(ApplicationProvider.getApplicationContext<Context>().assets, AppLanguage.SPANISH)
 
     @Test
     fun listsTheTopicsUnderTheEmergencyNoticeWithWhatTheGuideDoesNotCover() {

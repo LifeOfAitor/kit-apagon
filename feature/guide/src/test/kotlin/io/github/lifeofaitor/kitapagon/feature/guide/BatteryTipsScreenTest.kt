@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.lifeofaitor.kitapagon.core.language.AppLanguage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,7 +60,7 @@ class BatteryTipsScreenTest {
         }
     }
 
-    private fun texts() = GuideTexts(ApplicationProvider.getApplicationContext<Context>().assets)
+    private fun texts() = GuideTexts(ApplicationProvider.getApplicationContext<Context>().assets, AppLanguage.SPANISH)
 
     private fun showTips() {
         val texts = texts()

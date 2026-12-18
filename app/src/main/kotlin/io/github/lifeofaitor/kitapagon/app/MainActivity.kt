@@ -24,6 +24,7 @@ import io.github.lifeofaitor.kitapagon.app.navigation.MunicipalityScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.SupportScreens
+import io.github.lifeofaitor.kitapagon.core.ui.language.currentLanguage
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
 import io.github.lifeofaitor.kitapagon.feature.guide.BatteryTipsScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
@@ -76,15 +77,15 @@ class MainActivity : ComponentActivity() {
             ),
         reading =
             ReadingScreens(
-                guide = { GuideScreen(GuideTexts(assets)) },
-                batteryTips = { BatteryTipsScreen(GuideTexts(assets)) },
+                guide = { GuideScreen(GuideTexts(assets, currentLanguage())) },
+                batteryTips = { BatteryTipsScreen(GuideTexts(assets, currentLanguage())) },
                 wikipedia = { WikipediaRoute(appContainer) },
             ),
         mesh = { MeshRoute(appContainer.meshSession) },
         support =
             SupportScreens(
                 updates = { UpdatesRoute(appContainer) },
-                about = { AboutScreen(AboutTexts(assets), BuildConfig.VERSION_NAME) },
+                about = { AboutScreen(AboutTexts(assets, currentLanguage()), BuildConfig.VERSION_NAME) },
             ),
     )
 }

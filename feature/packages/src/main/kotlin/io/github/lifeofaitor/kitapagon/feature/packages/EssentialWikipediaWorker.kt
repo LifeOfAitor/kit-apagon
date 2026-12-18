@@ -11,6 +11,7 @@ import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadableEssentia
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadableEssentialJson
 import io.github.lifeofaitor.kitapagon.core.packagedownload.EssentialWikipediaInstall
 import io.github.lifeofaitor.kitapagon.core.packagedownload.InstallObserver
+import io.github.lifeofaitor.kitapagon.core.ui.language.inTheLanguageOfTheApp
 
 /** Installs the essential Wikipedia; the EssentialWikipediaInstaller of core:package-download in the app. */
 fun interface EssentialWikipediaInstallation {
@@ -36,13 +37,15 @@ class EssentialWikipediaWorker(
 
     override fun getForegroundInfo(): ForegroundInfo = notificationOf(percent = null)
 
-    private fun notificationOf(percent: Int?): ForegroundInfo =
-        DownloadNotifications(applicationContext).foregroundInfo(
-            applicationContext.getString(R.string.essential_wikipedia_notification_title),
+    private fun notificationOf(percent: Int?): ForegroundInfo {
+        val context = applicationContext.inTheLanguageOfTheApp()
+        return DownloadNotifications(context).foregroundInfo(
+            context.getString(R.string.essential_wikipedia_notification_title),
             id,
             percent,
             DownloadNotifications.ESSENTIAL_WIKIPEDIA_NOTIFICATION_ID,
         )
+    }
 
     companion object {
         private const val ESSENTIAL = "essential"

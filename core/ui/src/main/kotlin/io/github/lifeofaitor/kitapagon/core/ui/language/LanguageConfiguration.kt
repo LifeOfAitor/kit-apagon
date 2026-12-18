@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.core.ui.language
 
+import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
 import io.github.lifeofaitor.kitapagon.core.language.AppLanguage
@@ -23,3 +24,7 @@ fun languageConfigurationOf(phoneLanguages: LocaleList): Configuration {
         setLocales(LocaleList(chosen))
     }
 }
+
+/** Where the notifications take their texts, so that they are in the same language as the screens. */
+fun Context.inTheLanguageOfTheApp(): Context =
+    createConfigurationContext(languageConfigurationOf(resources.configuration.locales))

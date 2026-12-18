@@ -3,7 +3,9 @@ package io.github.lifeofaitor.kitapagon.feature.mesh
 import android.app.Application
 import android.app.Notification
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.BatteryManager
+import android.os.LocaleList
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -44,6 +46,28 @@ class MeshServiceTest {
         assertEquals("Mensajes cerca está encendido", notification.extras.getString(Notification.EXTRA_TITLE))
         assertEquals(listOf("Apagar"), notification.actions.map { it.title.toString() })
         assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
+    }
+
+    // On a phone in French and Basque, although the libraries have texts in French (decision 0029).
+    @Test
+    fun theNotificationIsInTheLanguageOfTheScreens() {
+        val resources = application.resources
+        val configuration = Configuration(resources.configuration)
+        configuration.setLocales(LocaleList.forLanguageTags("fr-FR,eu-ES"))
+        @Suppress("DEPRECATION")
+        resources.updateConfiguration(configuration, resources.displayMetrics)
+        application.meshSession.turnOn("Ana")
+
+        val service =
+            Robolectric
+                .buildService(MeshService::class.java)
+                .create()
+                .startCommand(0, 1)
+                .get()
+
+        val notification = shadowOf(service).lastForegroundNotification
+        assertEquals("Inguruko mezuak piztuta dago", notification.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals(listOf("Itzali"), notification.actions.map { it.title.toString() })
     }
 
     @Test

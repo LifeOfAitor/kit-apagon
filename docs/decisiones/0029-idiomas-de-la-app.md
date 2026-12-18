@@ -33,7 +33,9 @@ Al revisarla se vio que:
    no tenga. **El euskera va en `res/values-eu`.**
 2. **La app declara sus dos idiomas** en `locales_config.xml`, para que Android 13 y posteriores ofrezcan el cambio en
    los ajustes de la app. Los textos que traen las librerías se limitan a esos dos idiomas: si no, con el móvil en
-   francés y euskera, Android elegía el francés de una librería y la app salía en castellano.
+   francés y euskera, Android elegía el francés de una librería y la app salía en castellano. El visor de artículos de
+   la Wikipedia (WebView, una pieza de Android) vuelve a añadir los suyos mientras la app está abierta; por eso la
+   pantalla principal y las notificaciones fijan el primer idioma del móvil que la app tiene.
 3. **Un solo sitio decide el idioma:** un recurso de texto con la etiqueta del idioma, `es` o `eu`. De él salen las
    fechas, los horarios y los documentos, así que nunca se mezclan con una interfaz en otro idioma.
 4. **Fechas, horarios y tamaños, en un módulo de Kotlin puro** (`core:language`), con los nombres de los días y de los

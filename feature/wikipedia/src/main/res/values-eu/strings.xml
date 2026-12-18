@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wikipedia_title">Oinarrizko Wikipedia</string>
+    <string name="wikipedia_not_official">Wikipedia ez da iturri ofizial bat. Larrialdi batean, jarraitu aplikazioko gidari eta deitu 112ra.</string>
+    <string name="wikipedia_explanation">Larrialdi baterako aukeratutako 200 artikulu inguru, irudirik gabe. Gaztelaniazko Wikipediakoak dira, eta gaztelaniaz daude. Izenburuaren arabera bilatzen dira, ez testuko hitzen arabera.</string>
+    <string name="wikipedia_generated_on">Artikuluen data: %1$s.</string>
+    <string name="wikipedia_search_label">Bilatu artikulu bat izenburuaren arabera</string>
+    <string name="wikipedia_open_main_page">Hasi hemendik: %1$s</string>
+    <string name="wikipedia_topics">Gaiak</string>
+    <plurals name="wikipedia_article_count">
+        <item quantity="one">Artikulu 1</item>
+        <item quantity="other">%1$d artikulu</item>
+    </plurals>
+    <string name="wikipedia_all_articles_title">Artikulu guztiak, Atik Zra</string>
+    <string name="wikipedia_back_to_topics">Itzuli gaietara</string>
+    <string name="wikipedia_no_results">Oinarrizko Wikipediako artikulu batek ere ez du izenburu hori.</string>
+    <string name="wikipedia_opening">Oinarrizko Wikipedia irekitzen…</string>
+    <string name="wikipedia_unavailable">Ezin da ireki aplikazioko oinarrizko Wikipedia.</string>
+    <string name="wikipedia_back_to_search">Itzuli bilaketara</string>
+    <string name="wikipedia_back_to_topic">Itzuli hona: «%1$s»</string>
+    <string name="wikipedia_back_to_all_articles">Itzuli artikuluen zerrendara</string>
+    <string name="wikipedia_article_missing">Artikulu hau ez dago oinarrizko Wikipedian.</string>
+    <string name="wikipedia_external_link">Esteka horrek Internetera darama, eta ez da hemendik irekitzen.</string>
+</resources>

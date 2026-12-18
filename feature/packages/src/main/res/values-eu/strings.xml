@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choose_title">Aukeratu zure udalerria</string>
+    <string name="choose_search_label">Udalerriaren izena</string>
+    <string name="choose_loading_list">Udalerrien zerrenda deskargatzen…</string>
+    <string name="choose_list_no_connection">Ezin izan da udalerrien zerrenda deskargatu. Egiaztatu konexioa duzula eta saiatu berriro.</string>
+    <string name="choose_list_server">Zerbitzariak ez du udalerrien zerrenda bidali. Saiatu berriro geroago.</string>
+    <string name="choose_list_not_signed">Jasotako udalerrien zerrenda ez da benetakoa, eta ez da erabiliko. Saiatu berriro geroago.</string>
+    <string name="choose_list_app_outdated">Aplikazioaren bertsio honek ez du udalerrien zerrenda ulertzen. Eguneratu aplikazioa.</string>
+    <string name="choose_retry">Saiatu berriro</string>
+    <string name="choose_type_to_search">Idatzi zure udalerriaren izena bilatzeko.</string>
+    <string name="choose_no_matches">Ez dago izen hori duen udalerririk.</string>
+    <string name="choose_loading_details">Mapa bilatzen: %1$s…</string>
+    <string name="choose_details_failed">Ezin izan da deskarga prestatu: %1$s. Egiaztatu konexioa duzula eta saiatu berriro.</string>
+    <string name="choose_municipality_and_province">%1$s (%2$s)</string>
+    <string name="choose_download_size">Deskargaren tamaina: %1$s</string>
+    <string name="choose_privacy">Deskargatzean, GitHubek zure mugikorraren IP helbidea ikusiko du.</string>
+    <string name="choose_download">Deskargatu</string>
+    <string name="choose_other_municipality">Aukeratu beste bat</string>
+    <string name="choose_cancel_download">Utzi deskarga bertan behera</string>
+    <string name="choose_waiting">Mapa deskargatzeko konexioaren zain…</string>
+    <string name="choose_downloading">Deskargatzen: %1$s / %2$s</string>
+    <string name="choose_downloading_starting">Deskarga hasten…</string>
+    <string name="choose_failed_no_connection">Konexioa hainbat aldiz galdu da. Saiatu berriro estaldura hobea duzunean.</string>
+    <string name="choose_failed_server">Zerbitzariak ez du mapa bidali. Saiatu berriro geroago.</string>
+    <string name="choose_failed_damaged">Mapa hondatuta iritsi da, eta ez da instalatu. Saiatu berriro geroago.</string>
+    <string name="choose_failed_storage">Mugikorrak ezin izan du mapa gorde.</string>
+    <string name="choose_failed_not_enough_space">Ez dago leku nahikorik. Egin lekua mugikorrean (%1$s) eta saiatu berriro.</string>
+    <string name="choose_installed">Mapa instalatuta.</string>
+    <string name="choose_cancelled">Deskarga bertan behera utzi da.</string>
+    <string name="choose_try_again">Saiatu berriro</string>
+
+    <string name="my_municipalities_title">Nire udalerriak</string>
+    <string name="my_municipalities_loading">Zure udalerriak irakurtzen…</string>
+    <string name="my_municipalities_empty">Oraindik ez dago udalerririk deskargatuta.</string>
+    <string name="my_municipalities_add">Gehitu udalerria</string>
+    <string name="my_municipalities_data_date">Datuen data: %1$s</string>
+    <string name="updates_title">Eguneraketak</string>
+    <string name="updates_explanation">Bilatu zure udalerrien eta oinarrizko Wikipediaren datu berriagoak. Konexioa behar da, eta ez da ezer deskargatzen zuk eskatu arte.</string>
+    <string name="updates_no_municipalities">Oraindik ez dago udalerririk deskargatuta. Mapatik gehi ditzakezu.</string>
+    <string name="updates_check">Bilatu eguneraketak</string>
+    <string name="updates_checking">Eguneraketak bilatzen…</string>
+    <string name="updates_municipalities_up_to_date">Zure udalerriek datu berrienak dituzte. Datuen data: %1$s.</string>
+    <string name="updates_newer_available">Datu berriagoak daude. Datuen data: %1$s. Eguneratu nahi dituzun udalerriak.</string>
+    <string name="updates_municipality_has_newer_data">Udalerri honen datu berriagoak daude.</string>
+    <string name="updates_update">Eguneratu</string>
+    <string name="updates_preparing">Eguneraketa prestatzen…</string>
+    <string name="updates_unavailable">Ezin izan da eguneraketa prestatu. Egiaztatu konexioa duzula eta saiatu berriro.</string>
+    <string name="essential_wikipedia_up_to_date">Oinarrizko Wikipedia eguneratuta dago. Data: %1$s.</string>
+    <string name="essential_wikipedia_up_to_date_undated">Oinarrizko Wikipedia eguneratuta dago.</string>
+    <string name="essential_wikipedia_newer_available">Oinarrizko Wikipedia berriago bat dago. Data: %1$s (%2$s).</string>
+    <string name="essential_wikipedia_waiting">Oinarrizko Wikipedia deskargatzeko konexioaren zain…</string>
+    <string name="essential_wikipedia_installed">Oinarrizko Wikipedia eguneratuta: berria irakur dezakezu. Data: %1$s.</string>
+    <string name="essential_wikipedia_failed_server">Zerbitzariak ez du oinarrizko Wikipedia bidali. Saiatu berriro geroago.</string>
+    <string name="essential_wikipedia_failed_damaged">Oinarrizko Wikipedia hondatuta iritsi da, eta ez da gorde. Saiatu berriro geroago.</string>
+    <string name="essential_wikipedia_failed_storage">Mugikorrak ezin izan du oinarrizko Wikipedia gorde.</string>
+    <string name="essential_wikipedia_notification_title">Oinarrizko Wikipedia deskargatzen</string>
+    <string name="my_municipalities_shown">Mapan ikusten da</string>
+    <string name="my_municipalities_show">Ikusi mapan</string>
+    <string name="my_municipalities_delete">Ezabatu</string>
+    <string name="my_municipalities_cancel">Utzi</string>
+    <string name="my_municipalities_delete_title">%1$s ezabatu?</string>
+    <string name="my_municipalities_delete_text">Hartzen duen lekua: %1$s. Berriro izateko, beste behin deskargatu beharko duzu, konexioarekin.</string>
+    <string name="my_municipalities_delete_only_map_text">Zure mapa bakarra da: ezabatzen baduzu, ez duzu maparik izango konexioarekin berriro deskargatu arte. Hartzen duen lekua: %1$s.</string>
+    <string name="my_municipalities_delete_failed">Ezin izan da udalerria ezabatu. Saiatu berriro.</string>
+
+    <string name="network_blocked">Mugikorrak Kit Apagónen sarea blokeatuta du, eta, beraz, ezin du maparik deskargatu. Eman sarerako sarbidea aplikazioaren ezarpenetan (Datu mugikorrak eta Wi-Fia).</string>
+    <string name="network_blocked_open_settings">Ireki ezarpenak</string>
+
+    <string name="download_notification_channel">Mapen eta oinarrizko Wikipediaren deskargak</string>
+    <string name="download_notification_title">Mapa deskargatzen: %1$s</string>
+    <string name="download_notification_cancel">Utzi</string>
+</resources>

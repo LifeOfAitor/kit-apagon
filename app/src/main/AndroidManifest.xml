@@ -35,8 +35,10 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.KitApagon">
+        android:theme="@style/Theme.KitApagon"
+        tools:targetApi="33">
 
         <!--
             The screens leave room for the keyboard themselves (safeDrawingPadding). Without adjustResize Android may

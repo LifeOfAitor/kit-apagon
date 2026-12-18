@@ -18,6 +18,10 @@ class CurrentLanguageTest {
     @Config(qualifiers = "es")
     fun aPhoneInSpanishReadsTheAppInSpanish() = assertLanguageAndDate(AppLanguage.SPANISH, "2 de diciembre de 2026")
 
+    @Test
+    @Config(qualifiers = "eu")
+    fun aPhoneInBasqueReadsTheAppInBasque() = assertLanguageAndDate(AppLanguage.BASQUE, "2026ko abenduaren 2a")
+
     // Spanish is the language of reserve (decision 0029).
     @Test
     @Config(qualifiers = "fr")

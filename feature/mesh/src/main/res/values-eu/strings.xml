@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mesh_title">Inguruko mezuak</string>
+    <string name="mesh_explanation">Bidali eta jaso inguruko mugikorren mezuak Bluetooth bidez, estaldurarik eta Internetik gabe. Mezuek mugikor batetik bestera egiten dute jauzi, baita BitChat aplikazioa darabiltenetatik ere.</string>
+    <string name="mesh_before_turning_on">Piztu aurretik:</string>
+    <string name="mesh_warning_public">Mezuak publikoak dira: inguruko edonork irakur ditzake, eta zure ezizena ikusi. Ez idatzi datu pertsonalik.</string>
+    <string name="mesh_warning_nicknames">Edonork jar dezake edozein ezizen: inork ez du frogatzen nor den.</string>
+    <string name="mesh_warning_battery">Bluetooth erabiltzen du, eta bateria gastatzen du piztuta dagoen bitartean. Itzali behar ez duzunean.</string>
+    <string name="mesh_warning_identity">Pizten duzun bakoitzean, zure mugikorra nortasun berri batekin aurkezten da, eta nortasun hori ez da gordetzen.</string>
+    <string name="mesh_warning_location">Androidek kokapen-baimena eskatzen du Bluetooth bidez mugikorrak bilatzeko. Kit Apagónek ez du zure kokapena erabiltzen.</string>
+    <string name="mesh_warning_open_app">Android bertsio honetan, aplikazioa irekita dagoenean bakarrik bilatzen ditu inguruko mugikorrak.</string>
+    <string name="mesh_nickname_label">Zure ezizena</string>
+    <string name="mesh_nickname_invalid">Idatzi ezizen bat, luzeegia ez dena.</string>
+    <string name="mesh_nickname_suggestion">Auzokidea %1$d</string>
+    <string name="mesh_turn_on">Piztu</string>
+    <string name="mesh_turn_off">Itzali</string>
+    <string name="mesh_on">Piztuta. Zure ezizena: «%1$s».</string>
+    <string name="mesh_nearby_none">Oraindik ez dago mugikorrik inguruan. Inguruko mezuak bilatzen ari da.</string>
+    <plurals name="mesh_nearby">
+        <item quantity="one">Mugikor %1$d inguruan: %2$s</item>
+        <item quantity="other">%1$d mugikor inguruan: %2$s</item>
+    </plurals>
+    <string name="mesh_messages_title">Mezuak</string>
+    <string name="mesh_messages_none">Oraindik ez dago mezurik.</string>
+    <string name="mesh_message_you">Zu</string>
+    <string name="mesh_draft_label">Idatzi mezu bat</string>
+    <string name="mesh_draft_public">Bidaltzen duzuna inguruan dagoen edonork irakur dezake.</string>
+    <string name="mesh_draft_too_long">Mezua luzeegia da.</string>
+    <string name="mesh_send">Bidali</string>
+    <string name="mesh_permission_denied">Baimen hori gabe ezin da inguruko mugikorrik bilatu. Aplikazioaren ezarpenetan eman dezakezu.</string>
+    <string name="mesh_bluetooth_off_before">Bluetootha desaktibatuta dago. Piztu sakatzean, mugikorrak aktibatzeko eskatuko dizu.</string>
+    <string name="mesh_bluetooth_refused">Inguruko mezuak erabiltzeko, Bluetooth aktibatuta egon behar da.</string>
+    <string name="mesh_bluetooth_off_while_on">Bluetootha desaktibatuta dago: Inguruko mezuak ez dabil aktibatu arte.</string>
+    <string name="mesh_turn_bluetooth_on">Aktibatu Bluetootha</string>
+    <string name="mesh_bluetooth_can_turn_off">Inguruko mezuak erabiltzeko aktibatu zenuen Bluetootha. Beste ezertarako erabiltzen ez baduzu, desaktiba dezakezu bateria aurrezteko.</string>
+    <string name="mesh_open_bluetooth_settings">Bluetooth ezarpenak</string>
+    <string name="mesh_location_off_before">Mugikorraren kokapena desaktibatuta dago. Android bertsio honetan, Bluetooth bidez mugikorrak bilatzeko kokapena aktibatuta egon behar da, Kit Apagónek erabiltzen ez duen arren. Hori gabe, mugikor honek ez du inor aurkitzen: besteek bakarrik aurki dezakete.</string>
+    <string name="mesh_location_off_while_on">Kokapena desaktibatuta dago: mugikor honek ez ditu besteak bilatzen, haiek bakarrik aurki dezakete.</string>
+    <string name="mesh_open_location_settings">Kokapen-ezarpenak</string>
+    <string name="mesh_closed_with_the_app">Inguruko mezuak itzali egin zen, aplikazioa itxi egin zelako piztuta zegoen bitartean. Orduko mezuak galdu egin dira: mugikorraren memorian bakarrik zeuden.</string>
+    <string name="mesh_turned_off_for_low_battery">Inguruko mezuak bere kabuz itzali da, bateria %% %1$d baino gehiago ez zelako geratzen: hala, geratzen dena gordetzen du, behar izanez gero deitzeko. Orduko mezuak galdu egin dira. Berriro piztu dezakezu, eta ez da berriz bere kabuz itzaliko.</string>
+    <string name="mesh_advertising_failing">Mugikor honek ezin du bere burua Bluetooth bidez iragarri: zuk besteak aurkitzen dituzu, baina haiek ez zaituzte aurkitzen.</string>
+    <string name="mesh_open_app_settings">Aplikazioaren ezarpenak</string>
+    <string name="mesh_bluetooth_unavailable">Mugikor honek ez du kontsumo txikiko Bluetoothik, eta, beraz, ezin du Inguruko mezuak erabili.</string>
+    <string name="mesh_notification_channel">Inguruko mezuak</string>
+    <string name="mesh_notification_title">Inguruko mezuak piztuta dago</string>
+    <string name="mesh_notification_text">Bluetooth erabiltzen du eta bateria gastatzen du. Itzali behar ez duzunean.</string>
+</resources>

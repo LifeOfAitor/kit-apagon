@@ -13,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class PlaceDetailsCardTest {
@@ -27,6 +28,15 @@ class PlaceDetailsCardTest {
         composeRule.onNodeWithText("Farmacia").assertIsDisplayed()
         composeRule.onNodeWithText("Donostia kalea 25").assertIsDisplayed()
         composeRule.onNodeWithText("Horario:\nDe lunes a viernes, de 9:00 a 20:00").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "eu")
+    fun withThePhoneInBasqueTheOpeningHoursAreInBasqueToo() {
+        showCard(PHARMACY)
+
+        composeRule.onNodeWithText("Farmazia").assertIsDisplayed()
+        composeRule.onNodeWithText("Ordutegia:\nAstelehenetik ostiralera: 9:00-20:00").assertIsDisplayed()
     }
 
     @Test

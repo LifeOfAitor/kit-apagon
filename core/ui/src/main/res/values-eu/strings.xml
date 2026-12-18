@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">eu</string>
+    <string name="emergency_notice_text">Aplikazio honek ez du 112 ordezten, ezta abisu ofizialak ere. Zure bizia edo beste norbaitena arriskuan badago, deitu 112ra.</string>
+    <string name="emergency_call_button">Deitu 112ra</string>
+    <string name="emergency_dialer_unavailable">Gailu honek ezin du telefonoa ireki. Markatu 112 beste telefono batetik.</string>
+    <string name="text_loading">Kargatzen…</string>
+    <string name="text_unavailable">Ezin izan da testu hau irakurri.</string>
+</resources>

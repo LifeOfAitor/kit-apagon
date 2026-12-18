@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenTest {
@@ -53,6 +54,16 @@ class HomeScreenTest {
         showHomeScreen(isDialerUnavailable = false)
 
         composeRule.onNodeWithText("Llamar al 112").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "eu")
+    fun withThePhoneInBasqueItIsInBasque() {
+        showHomeScreen(isDialerUnavailable = false)
+
+        composeRule.onNodeWithText("Kit Apagón").assertIsDisplayed()
+        composeRule.onNodeWithText("Deitu 112ra").assertIsDisplayed()
+        composeRule.onNodeWithText("Zer egin itzalaldi batean").performScrollTo().assertIsDisplayed()
     }
 
     @Test

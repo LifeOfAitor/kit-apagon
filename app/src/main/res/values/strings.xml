@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kit Apagón</string>
+    <string name="app_name" translatable="false">Kit Apagón</string>
     <string name="home_description">Información y herramientas para cuando no hay luz ni red.</string>
     <string name="home_open_guide">Qué hacer en un apagón</string>
     <string name="home_guide_summary">Guía con las recomendaciones de los organismos oficiales.</string>

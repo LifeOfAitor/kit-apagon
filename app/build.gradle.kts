@@ -97,6 +97,9 @@ android {
     // are already compressed inside.
     androidResources {
         noCompress += "zim"
+        // Only the languages of the app (decision 0029). The libraries bring dozens, and with the phone in French and
+        // then Basque Android chose the French of a library, so the app was shown in Spanish.
+        localeFilters += listOf("es", "eu")
     }
 
     defaultConfig {

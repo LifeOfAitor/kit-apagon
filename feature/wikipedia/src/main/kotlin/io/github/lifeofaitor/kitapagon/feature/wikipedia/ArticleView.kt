@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import io.github.lifeofaitor.kitapagon.core.language.AppLanguage
+import io.github.lifeofaitor.kitapagon.core.ui.language.currentLanguage
 
 /**
  * An article of the archive in a web view that only receives what the archive holds (decision 0022). Back goes to
@@ -27,7 +29,7 @@ internal fun ArticleView(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val missingPage = missingPageOf(stringResource(R.string.wikipedia_article_missing))
+    val missingPage = missingPageOf(stringResource(R.string.wikipedia_article_missing), currentLanguage())
     val textZoomPercent = (LocalDensity.current.fontScale * PERCENT).toInt()
     val reading = rememberSaveable(saver = ArticleReading.Saver) { ArticleReading() }
     var canGoBack by remember { mutableStateOf(false) }
@@ -66,8 +68,11 @@ private fun WebView.configureForOfflineReading(textZoomPercent: Int) {
     }
 }
 
-private fun missingPageOf(message: String): String =
-    "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\">" +
+private fun missingPageOf(
+    message: String,
+    language: AppLanguage,
+): String =
+    "<!DOCTYPE html><html lang=\"${language.tag}\"><head><meta charset=\"utf-8\">" +
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>" +
         "<body><p>$message</p></body></html>"
 

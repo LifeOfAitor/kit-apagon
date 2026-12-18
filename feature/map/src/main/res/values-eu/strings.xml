@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_loading">Mapa kargatzen…</string>
+    <string name="map_no_package_installed">Oraindik ez dago maparik instalatuta mugikor honetan. Aukeratu zure udalerria haren mapa deskargatzeko: gero konexiorik gabe ibiliko da.</string>
+    <string name="map_choose_municipality">Aukeratu udalerria</string>
+    <string name="map_my_municipalities">Nire udalerriak</string>
+    <string name="map_data_date">Datuen data: %1$s</string>
+    <string name="map_package_damaged">%1$s mapa hondatuta dago eta ezin da erakutsi.</string>
+    <string name="map_attribution">© OpenStreetMap (ODbL) · Protomaps</string>
+    <string name="map_view_map">Mapa</string>
+    <string name="map_view_list">Zerrenda</string>
+    <string name="map_cannot_draw">Mugikor honek ezin du mapa marraztu, txip grafikoa zaharregia duelako. Udalerriko lekuak zerrendan daude.</string>
+    <string name="map_show_list">Ikusi zerrenda</string>
+    <string name="map_places_damaged">Mapa honetako lekuak hondatuta daude eta ezin dira erakutsi. Mapak badabil.</string>
+
+    <string name="place_pharmacy">Farmazia</string>
+    <string name="place_health_centre">Osasun-zentroa</string>
+    <string name="place_drinking_water">Edateko ura</string>
+    <string name="place_assembly_point">Elkargunea</string>
+    <string name="place_defibrillator">Desfibriladorea</string>
+    <string name="place_police">Polizia</string>
+    <string name="place_fire_station">Suhiltzaileak</string>
+
+    <string name="places_pharmacies">Farmaziak</string>
+    <string name="places_health_centres">Osasun-zentroak</string>
+    <string name="places_drinking_water">Edateko ura</string>
+    <string name="places_assembly_points">Elkarguneak</string>
+    <string name="places_defibrillators">Desfibriladoreak</string>
+    <string name="places_police">Polizia</string>
+    <string name="places_fire_stations">Suhiltzaileak</string>
+
+    <string name="places_all">Guztiak</string>
+    <string name="places_group_title">%1$s (%2$d)</string>
+    <string name="places_none_in_package">Mapa honetan ez dago mota horretako lekurik.</string>
+    <string name="places_unavailable_without_location">Zerrenda ez dago gertutasunaren arabera ordenatuta, aplikazioak oraindik ez duelako zure kokapena erabiltzen.</string>
+
+    <string name="place_opening_hours">Ordutegia:\n%1$s</string>
+    <string name="place_call">Deitu: %1$s</string>
+    <string name="place_dialer_unavailable">Gailu honek ezin du telefonoa ireki.</string>
+    <string name="place_close">Itxi</string>
+    <string name="place_source_openstreetmap">Iturria: OpenStreetMap. Baliteke osorik edo eguneratuta ez egotea; ez du informazio ofiziala ordezten.</string>
+    <string name="place_source_official">Iturria: udalaren datu ofizialak.</string>
+</resources>

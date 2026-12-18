@@ -86,7 +86,10 @@ privados son una mejora para el futuro.
    - con vecinos enlazados se mantiene el ritmo de BitChat, así que con el móvil dormido no busca a otros: un mensaje
      de un vecino sí lo despierta, pero una búsqueda sin pausas también lo haría con cada anuncio de los ya enlazados;
    - el consumo se mide antes de la demostración (investigación 14, apartado 5);
-   - la malla se apaga sola por debajo de un nivel de batería que se fijará tras medir.
+   - la malla se apaga sola cuando a la batería le queda un 15 % o menos y el móvil no está cargando, para guardar
+     lo que queda para llamar al 112 (fijado el 2026-12-18 por el propietario, tras las medidas de `docs/mediciones.md`
+     del 16 al 18 de diciembre). No vuelve a encenderse sola: la pantalla de Mensajes cerca dice por qué se apagó y
+     que se volverá a apagar si se enciende sin cargar el móvil.
 8. **Seguridad:**
    - se comprueban las firmas de anuncios y mensajes, y se descarta lo que no la pasa;
    - hay límites de tamaño y de proporción al descomprimir, y de memoria para los fragmentos y los

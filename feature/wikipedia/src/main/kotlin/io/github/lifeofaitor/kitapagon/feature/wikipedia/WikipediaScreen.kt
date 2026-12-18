@@ -4,10 +4,13 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
@@ -15,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -30,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
 import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
@@ -118,9 +124,38 @@ private fun Article(
     onExternalLink: () -> Unit,
     onClose: () -> Unit,
 ) {
-    BelowTheNotice {
+    BoxWithConstraints {
+        if (maxHeight < LOW_SCREEN_HEIGHT && maxWidth > maxHeight) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(Spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+            ) {
+                BesideTheArticle(backLabel, onClose, Modifier.weight(SIDE_SHARE))
+                ArticleView(content, path, onExternalLink, onClose, Modifier.weight(1 - SIDE_SHARE).fillMaxHeight())
+            }
+        } else {
+            BelowTheNotice {
+                SecondaryButton(backLabel, onClose)
+                ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+// On a low screen, such as that of a phone sideways, what goes above the article goes beside it: with large text it
+// left the article a single line. The button goes first, so it is always in sight.
+@Composable
+private fun BesideTheArticle(
+    backLabel: String,
+    onClose: () -> Unit,
+    modifier: Modifier,
+) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
         SecondaryButton(backLabel, onClose)
-        ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
+        NotOfficialNotice()
     }
 }
 
@@ -186,3 +221,9 @@ private fun SearchField(
 }
 
 private const val SEARCH_FIELD_KEY = "search field"
+
+// Android calls a screen below this height compact: that of nearly every phone sideways.
+private val LOW_SCREEN_HEIGHT = 480.dp
+
+// The part of the width for the notice and the button beside the article.
+private const val SIDE_SHARE = 0.4f

@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Borders
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 
 /** A short text in a small block of its colour, read before the rest of the screen. */
@@ -17,9 +18,11 @@ fun Notice(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val isEmergency = kind == NoticeKind.EMERGENCY
     Surface(
-        color = if (kind == NoticeKind.EMERGENCY) colors.errorContainer else colors.tertiaryContainer,
-        contentColor = if (kind == NoticeKind.EMERGENCY) colors.onErrorContainer else colors.onTertiaryContainer,
+        color = if (isEmergency) colors.errorContainer else colors.tertiaryContainer,
+        contentColor = if (isEmergency) colors.onErrorContainer else colors.onTertiaryContainer,
+        border = Borders.of(if (isEmergency) colors.error else colors.tertiary),
         shape = MaterialTheme.shapes.medium,
         modifier = modifier.fillMaxWidth(),
     ) {

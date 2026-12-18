@@ -5,14 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,9 +20,11 @@ import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.core.packageformat.OpeningHours
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceSource
+import io.github.lifeofaitor.kitapagon.core.ui.component.ItemCard
+import io.github.lifeofaitor.kitapagon.core.ui.component.PrimaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.QuietButton
 import io.github.lifeofaitor.kitapagon.core.ui.language.currentLanguage
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /**
  * Everything known about a place and the origin of the data (decision 0011). It scrolls when the
@@ -42,22 +38,21 @@ internal fun PlaceDetailsCard(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = remember(place) { ScrollState(initial = 0) }
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.verticalScroll(scrollState).padding(Spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(Spacing.small),
-        ) {
-            PlaceTitleRow(place, onClose)
-            place.details.address?.let { address -> Text(address, style = MaterialTheme.typography.bodyLarge) }
-            place.details.openingHours?.let { hours ->
-                Text(
-                    stringResource(R.string.place_opening_hours, OpeningHours.describe(hours, currentLanguage())),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            place.details.phone?.let { phone -> CallPhoneButton(phone, onCallPhone) }
-            Text(text = stringResource(sourceDescriptionOf(place)), style = MaterialTheme.typography.bodySmall)
+    ItemCard(modifier, scrollState) {
+        PlaceTitleRow(place, onClose)
+        place.details.address?.let { address -> Text(address, style = MaterialTheme.typography.bodyLarge) }
+        place.details.openingHours?.let { hours ->
+            Text(
+                stringResource(R.string.place_opening_hours, OpeningHours.describe(hours, currentLanguage())),
+                style = MaterialTheme.typography.bodyLarge,
+            )
         }
+        place.details.phone?.let { phone -> CallPhoneButton(phone, onCallPhone) }
+        Text(
+            text = stringResource(sourceDescriptionOf(place)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -77,9 +72,7 @@ private fun PlaceTitleRow(
             )
             if (place.details.name != null) Text(categoryName, style = MaterialTheme.typography.bodyMedium)
         }
-        TextButton(onClick = onClose, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-            Text(stringResource(R.string.place_close))
-        }
+        QuietButton(stringResource(R.string.place_close), onClose)
     }
 }
 
@@ -89,15 +82,11 @@ private fun CallPhoneButton(
     onCallPhone: (String) -> Boolean,
 ) {
     var isDialerUnavailable by remember(phone) { mutableStateOf(false) }
-    Button(
+    PrimaryButton(
+        stringResource(R.string.place_call, phone),
         onClick = { isDialerUnavailable = !onCallPhone(phone) },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TouchTargets.minimum),
-    ) {
-        Text(stringResource(R.string.place_call, phone))
-    }
+        modifier = Modifier.fillMaxWidth(),
+    )
     if (isDialerUnavailable) {
         Text(
             text = stringResource(R.string.place_dialer_unavailable),

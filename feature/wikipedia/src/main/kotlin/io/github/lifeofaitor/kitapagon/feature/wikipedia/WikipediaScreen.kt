@@ -3,21 +3,20 @@ package io.github.lifeofaitor.kitapagon.feature.wikipedia
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -34,8 +33,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
 import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelList
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.centredPanel
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import kotlinx.coroutines.launch
 
 /**
@@ -61,10 +62,7 @@ fun WikipediaScreen(
         },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
-        Column(
-            modifier = Modifier.padding(padding).safeDrawingPadding().padding(Spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
+        Box(modifier = Modifier.padding(padding).safeDrawingPadding()) {
             WikipediaBody(state, viewModel) { scope.launch { snackbars.showSnackbar(externalLinkMessage) } }
         }
     }
@@ -89,14 +87,26 @@ private fun WikipediaBody(
         }
 
         archive is ArchiveState.Unavailable -> {
-            NotOfficialNotice()
-            Text(stringResource(R.string.wikipedia_unavailable), color = MaterialTheme.colorScheme.error)
+            BelowTheNotice {
+                Text(stringResource(R.string.wikipedia_unavailable), color = MaterialTheme.colorScheme.error)
+            }
         }
 
         else -> {
-            NotOfficialNotice()
-            Text(stringResource(R.string.wikipedia_opening))
+            BelowTheNotice { Text(stringResource(R.string.wikipedia_opening)) }
         }
+    }
+}
+
+// What is not a list: an article, or why there is none yet.
+@Composable
+private fun BelowTheNotice(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.centredPanel().padding(Spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+        NotOfficialNotice()
+        content()
     }
 }
 
@@ -108,11 +118,10 @@ private fun Article(
     onExternalLink: () -> Unit,
     onClose: () -> Unit,
 ) {
-    NotOfficialNotice()
-    OutlinedButton(onClick = onClose, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-        Text(backLabel)
+    BelowTheNotice {
+        SecondaryButton(backLabel, onClose)
+        ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
     }
-    ArticleView(content, path, onExternalLink, onClose, modifier = Modifier.fillMaxSize())
 }
 
 // Closing the article goes back to the search when something is written, and otherwise to the page of the index.
@@ -148,7 +157,7 @@ private fun Search(
     // scrolls as a whole, so that sideways with the keyboard open the notice scrolls away instead of squeezing the
     // field, which stays at the top.
     key(page) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        PanelList(spacing = Spacing.small) {
             item { NotOfficialNotice() }
             stickyHeader(key = SEARCH_FIELD_KEY) { SearchField(state.query, viewModel::search) }
             when {

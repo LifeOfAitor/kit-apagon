@@ -2,13 +2,11 @@ package io.github.lifeofaitor.kitapagon.feature.wikipedia
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,9 +15,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
 import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import io.github.lifeofaitor.kitapagon.core.ui.R as CoreUiR
 
 // The lists of the screen: the results of a search, and the index by topic and from A to Z.
@@ -63,10 +61,7 @@ internal fun LazyListScope.indexPage(
     val topic = (page as? IndexPage.Topic)?.let { index.topics.getOrNull(it.position) }
     val articles = topic?.articles ?: index.allArticles
     item {
-        OutlinedButton(
-            onClick = viewModel::closeIndexPage,
-            modifier = Modifier.heightIn(min = TouchTargets.minimum),
-        ) { Text(stringResource(R.string.wikipedia_back_to_topics)) }
+        SecondaryButton(stringResource(R.string.wikipedia_back_to_topics), viewModel::closeIndexPage)
     }
     item { Heading(topic?.name ?: stringResource(R.string.wikipedia_all_articles_title)) }
     items(articles, key = { it.path }) { article -> ArticleRow(article.title) { viewModel.open(article.path) } }

@@ -5,18 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -25,9 +20,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.language.readableSizeOf
 import io.github.lifeofaitor.kitapagon.core.ui.component.ItemCard
+import io.github.lifeofaitor.kitapagon.core.ui.component.PanelList
+import io.github.lifeofaitor.kitapagon.core.ui.component.PrimaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.QuietButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.SectionTitle
 import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 @Composable
 fun MyMunicipalitiesScreen(
@@ -70,53 +69,48 @@ internal fun MyMunicipalitiesContent(
     isNetworkBlocked: Boolean = false,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
-            Text(stringResource(R.string.my_municipalities_title), style = MaterialTheme.typography.headlineSmall)
-            if (isNetworkBlocked) NetworkBlockedWarning()
+        // One list that scrolls as a whole, so that sideways or with large text the buttons never squeeze it.
+        PanelList(Modifier.safeDrawingPadding(), spacing = Spacing.medium) {
+            item { SectionTitle(stringResource(R.string.my_municipalities_title)) }
+            if (isNetworkBlocked) item { NetworkBlockedWarning() }
             if (state.deletionFailed) {
-                Text(stringResource(R.string.my_municipalities_delete_failed), color = MaterialTheme.colorScheme.error)
+                item {
+                    Text(
+                        stringResource(R.string.my_municipalities_delete_failed),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
-            Button(
-                onClick = actions.onAddMunicipality,
-                modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-            ) { Text(stringResource(R.string.my_municipalities_add)) }
-            MunicipalitiesBody(state.municipalities, actions)
+            item {
+                PrimaryButton(
+                    stringResource(R.string.my_municipalities_add),
+                    actions.onAddMunicipality,
+                    Modifier.fillMaxWidth(),
+                )
+            }
+            municipalities(state.municipalities, actions)
         }
     }
     state.pendingDeletion?.let { DeletionDialog(it, isTheOnlyMap = state.municipalities?.size == 1, actions) }
 }
 
 // While the list is read, when there is none, and the list.
-@Composable
-private fun MunicipalitiesBody(
+private fun LazyListScope.municipalities(
     municipalities: List<InstalledMunicipality>?,
     actions: MyMunicipalitiesActions,
 ) {
     when (municipalities) {
         null -> {
-            Waiting(stringResource(R.string.my_municipalities_loading))
+            item { Column { Waiting(stringResource(R.string.my_municipalities_loading)) } }
         }
 
         emptyList<InstalledMunicipality>() -> {
-            Text(stringResource(R.string.my_municipalities_empty))
+            item { Text(stringResource(R.string.my_municipalities_empty)) }
         }
 
         else -> {
-            Municipalities(municipalities, actions)
+            items(municipalities, key = { it.id.value }) { municipality -> MunicipalityRow(municipality, actions) }
         }
-    }
-}
-
-@Composable
-private fun Municipalities(
-    municipalities: List<InstalledMunicipality>,
-    actions: MyMunicipalitiesActions,
-) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        items(municipalities, key = { it.id.value }) { municipality -> MunicipalityRow(municipality, actions) }
     }
 }
 
@@ -157,15 +151,17 @@ private fun RowActions(
                 modifier = Modifier.weight(1f),
             )
         } else {
-            OutlinedButton(
+            SecondaryButton(
+                stringResource(R.string.my_municipalities_show),
                 onClick = { actions.onShow(municipality) },
-                modifier = Modifier.weight(1f).heightIn(min = TouchTargets.minimum),
-            ) { Text(stringResource(R.string.my_municipalities_show)) }
+                modifier = Modifier.weight(1f),
+            )
         }
-        TextButton(
+        QuietButton(
+            stringResource(R.string.my_municipalities_delete),
             onClick = { actions.onAskToDelete(municipality) },
-            modifier = Modifier.heightIn(min = TouchTargets.minimum),
-        ) { Text(stringResource(R.string.my_municipalities_delete), color = MaterialTheme.colorScheme.error) }
+            isDestructive = true,
+        )
     }
 }
 
@@ -187,12 +183,14 @@ private fun DeletionDialog(
         title = { Text(stringResource(R.string.my_municipalities_delete_title, municipality.name)) },
         text = { Text(stringResource(warning, readableSizeOf(municipality.sizeBytes))) },
         confirmButton = {
-            TextButton(onClick = actions.onConfirmDeletion) {
-                Text(stringResource(R.string.my_municipalities_delete), color = MaterialTheme.colorScheme.error)
-            }
+            QuietButton(
+                stringResource(R.string.my_municipalities_delete),
+                actions.onConfirmDeletion,
+                isDestructive = true,
+            )
         },
         dismissButton = {
-            TextButton(onClick = actions.onCancelDeletion) { Text(stringResource(R.string.my_municipalities_cancel)) }
+            QuietButton(stringResource(R.string.my_municipalities_cancel), actions.onCancelDeletion)
         },
     )
 }

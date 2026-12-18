@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.core.ui.component
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,16 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.ui.R
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Borders
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -33,32 +34,35 @@ fun EmergencyNumberNotice(
     modifier: Modifier = Modifier,
     isDialerUnavailable: Boolean = false,
 ) {
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = MaterialTheme.shapes.medium,
+        border = Borders.of(MaterialTheme.colorScheme.error),
     ) {
         Column(
             modifier = Modifier.padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
-            Text(
-                text = stringResource(R.string.emergency_notice_text),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-            )
+            NoticeText(R.string.emergency_notice_text)
             EmergencyCallButton(
                 onClick = onCallEmergencyNumber,
                 modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.emergencyAction),
             )
-            if (isDialerUnavailable) {
-                Text(
-                    text = stringResource(R.string.emergency_dialer_unavailable),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
+            if (isDialerUnavailable) NoticeText(R.string.emergency_dialer_unavailable)
         }
     }
+}
+
+@Composable
+private fun NoticeText(
+    @StringRes text: Int,
+) {
+    Text(
+        text = stringResource(text),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onErrorContainer,
+    )
 }
 
 /**
@@ -78,6 +82,7 @@ private fun EmergencyCallButton(
     Button(
         onClick = onClick,
         modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.error,

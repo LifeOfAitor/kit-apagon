@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import io.github.lifeofaitor.kitapagon.core.mesh.PublicChat
 import io.github.lifeofaitor.kitapagon.core.mesh.PublicMessage
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Borders
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import java.time.Instant
@@ -90,11 +91,7 @@ internal fun MessageComposer(
                 maxLines = MAX_DRAFT_LINES,
                 modifier = Modifier.weight(1f),
             )
-            FilledIconButton(
-                onClick = actions.onSend,
-                enabled = canSend && MeshMessages.isValid(draft),
-                modifier = Modifier.size(TouchTargets.minimum),
-            ) { Icon(painterResource(CoreUiR.drawable.icon_send), stringResource(R.string.mesh_send)) }
+            SendButton(actions.onSend, enabled = canSend && MeshMessages.isValid(draft))
         }
         Text(
             stringResource(if (isTooLong) R.string.mesh_draft_too_long else R.string.mesh_draft_public),
@@ -103,6 +100,19 @@ internal fun MessageComposer(
             modifier = Modifier.padding(start = Spacing.medium, top = Spacing.small),
         )
     }
+}
+
+@Composable
+private fun SendButton(
+    onSend: () -> Unit,
+    enabled: Boolean,
+) {
+    FilledIconButton(
+        onClick = onSend,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.size(TouchTargets.minimum),
+    ) { Icon(painterResource(CoreUiR.drawable.icon_send), stringResource(R.string.mesh_send)) }
 }
 
 @Composable
@@ -135,6 +145,7 @@ private fun MessageBubble(
         Surface(
             color = if (isMine) colors.secondaryContainer else colors.surfaceContainerHigh,
             shape = MaterialTheme.shapes.medium,
+            border = if (isMine) null else Borders.card(),
             modifier = Modifier.weight(BUBBLE_WIDTH, fill = false),
         ) { BubbleTexts(author, authorColor, message) }
         if (!isMine) Spacer(Modifier.weight(SIDE_MARGIN))

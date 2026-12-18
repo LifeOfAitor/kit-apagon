@@ -3,18 +3,16 @@ package io.github.lifeofaitor.kitapagon.feature.packages
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.lifeofaitor.kitapagon.core.language.readableSizeOf
+import io.github.lifeofaitor.kitapagon.core.ui.component.PrimaryButton
+import io.github.lifeofaitor.kitapagon.core.ui.component.SecondaryButton
 import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
-import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
 /** The button that looks for newer data, and what it found for [municipalities]. */
 @Composable
@@ -25,11 +23,12 @@ internal fun UpdatesHeader(
 ) {
     val check = updates.check
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        Button(
-            onClick = onCheckForUpdates,
+        PrimaryButton(
+            stringResource(R.string.updates_check),
+            onCheckForUpdates,
+            Modifier.fillMaxWidth(),
             enabled = check != UpdateCheck.Checking,
-            modifier = Modifier.fillMaxWidth().heightIn(min = TouchTargets.minimum),
-        ) { Text(stringResource(R.string.updates_check)) }
+        )
         checkMessage(updates, municipalities)?.let { Text(it) }
     }
 }
@@ -133,7 +132,5 @@ internal fun UpdateOffer(
     onUpdate: () -> Unit,
 ) {
     Text(text, color = MaterialTheme.colorScheme.primary)
-    OutlinedButton(onClick = onUpdate, modifier = Modifier.heightIn(min = TouchTargets.minimum)) {
-        Text(stringResource(R.string.updates_update))
-    }
+    SecondaryButton(stringResource(R.string.updates_update), onUpdate)
 }

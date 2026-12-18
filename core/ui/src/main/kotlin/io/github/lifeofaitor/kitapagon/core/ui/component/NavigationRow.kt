@@ -18,11 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.lifeofaitor.kitapagon.core.ui.R
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Borders
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 
 /**
- * A line that leads to another screen: its title, what is there and an arrow. Unlike the round buttons, which do
- * something where they are, it is a square block, so the two are never confused.
+ * A line that leads to another screen: its title, what is there and an arrow. The buttons, which do something where
+ * they are, have their text in the middle and no arrow, so the two are never confused.
  */
 @Composable
 fun NavigationRow(
@@ -36,6 +37,7 @@ fun NavigationRow(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = Borders.card(),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(

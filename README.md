@@ -5,6 +5,10 @@
 <h1 align="center">Kit Apagón</h1>
 
 <p align="center">
+  <strong>Castellano</strong> · <a href="README.eu.md">Euskara</a>
+</p>
+
+<p align="center">
   <strong>Para cuando no hay luz ni red.</strong><br>
   App Android que funciona sin conexión: guía con fuentes oficiales, mapa de tu municipio,
   mensajes por Bluetooth entre móviles cercanos y una Wikipedia esencial.
@@ -55,6 +59,9 @@ Kit Apagón guarda en el móvil, antes de que haga falta, lo esencial para esas 
 - **Dónde consultar**, con unos 200 artículos de la Wikipedia en español elegidos para una emergencia.
 
 Una vez instalada la app y descargado el paquete de tu municipio, todo funciona sin conexión.
+
+La app está en castellano y en euskera, y sigue el idioma del móvil. Desde Android 13 también se puede elegir el idioma
+solo para ella, en los ajustes del sistema. Los artículos de la Wikipedia están en castellano.
 
 ## Capturas
 

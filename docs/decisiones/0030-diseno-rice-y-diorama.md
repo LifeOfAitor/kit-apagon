@@ -1,8 +1,8 @@
 # 0030. Diseño: Rice en modo oscuro y Diorama en modo claro
 
-Fecha: 2026-12-18. Estado: Propuesta.
+Fecha: 2026-12-18. Estado: Aceptada.
 
-El propietario eligió los dos modos el 2026-12-18. El resto queda propuesto hasta que lo pruebe en su móvil.
+El propietario eligió los dos modos y, después de probar la app en su móvil, aceptó el resto el mismo día.
 Cambia los puntos 1 (los tonos, no su significado), 3 (la forma de los botones) y 9 de la decisión 0024; lo demás de
 aquella sigue igual.
 

@@ -63,6 +63,7 @@ Qué implica, qué se gana, qué se pierde y qué queda pendiente.
 | 0026 | Consejos de batería sin fuente oficial | Aceptada |
 | 0027 | La tabla IDN de OkHttp, fuera de la optimización de R8 | Aceptada |
 | 0028 | Publicación de la app: firma, versiones y canales | Aceptada |
+| 0029 | Idiomas de la app: castellano y euskera | Aceptada |
 
 ## Próximas decisiones (pendientes de investigar)
 

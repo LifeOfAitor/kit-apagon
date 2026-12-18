@@ -89,6 +89,9 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
   de gama baja ni cubre Android 8 a 11 (ver `docs/mediciones.md`). El emulador no sirve para probar
   Bluetooth: la lógica de la malla se prueba sin radio, y la radio, en el A51 contra móviles prestados con
   BitChat. La malla no se enseña sin haber funcionado antes entre dos móviles reales (decisión 0009).
+- Castellano (idioma de reserva, `res/values`) y euskera (`res/values-eu`), con los idiomas de Android y sin selector
+  propio (decisión 0029). Todo texto nuevo va en los dos idiomas, también los de `docs/guia/eu/`, `docs/consejos/eu/` y
+  `docs/privacidad.eu.md`: los tests fallan si falta uno. Fechas, horarios y tamaños salen de `core:language`.
 - El resto de decisiones, y las pendientes, están en `docs/decisiones/README.md`.
 
 ## Compilar y comprobar

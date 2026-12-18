@@ -131,7 +131,19 @@ class MeshSessionTest {
         session.turnOn("Ana")
         session.turnOff()
 
-        assertEquals(MeshStatus.Off(closedWithTheApp = true), afterTheNote)
+        assertEquals(MeshStatus.Off(OffReason.CLOSED_WITH_THE_APP), afterTheNote)
+        assertEquals(MeshStatus.Off(), session.status.value)
+    }
+
+    @Test
+    fun turningOffForLowBatterySaysWhyAndForgetsTheSession() {
+        val session = MeshSession().apply { turnOn("Ana") }
+
+        session.turnOffForLowBattery()
+
+        assertEquals(MeshStatus.Off(OffReason.LOW_BATTERY), session.status.value)
+        session.turnOn("Ana")
+        session.turnOff()
         assertEquals(MeshStatus.Off(), session.status.value)
     }
 

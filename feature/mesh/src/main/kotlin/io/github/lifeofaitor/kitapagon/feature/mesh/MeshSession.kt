@@ -15,12 +15,9 @@ import kotlin.random.Random
 
 /** Whether the mesh is on, and as whom. */
 sealed interface MeshStatus {
-    /**
-     * Off. [closedWithTheApp] says that an earlier process closed with the mesh on, because Android, a failure or
-     * the person closed the app, and that nobody has turned it on since.
-     */
+    /** Off. [reason] says why, when it was not the person who turned it off; it lasts until it is turned on again. */
     data class Off(
-        val closedWithTheApp: Boolean = false,
+        val reason: OffReason? = null,
     ) : MeshStatus
 
     class On internal constructor(
@@ -28,6 +25,15 @@ sealed interface MeshStatus {
     ) : MeshStatus {
         val nickname: String get() = identity.nickname
     }
+}
+
+/** Why the mesh is off without the person turning it off. */
+enum class OffReason {
+    /** An earlier process closed with the mesh on, because Android, a failure or the person closed the app. */
+    CLOSED_WITH_THE_APP,
+
+    /** The battery reached the level of [io.github.lifeofaitor.kitapagon.core.mesh.LowBatteryTurnOff]. */
+    LOW_BATTERY,
 }
 
 /**
@@ -43,8 +49,12 @@ class MeshSession {
         currentStatus.value = MeshStatus.On(MeshIdentity.create(nickname.trim()))
     }
 
-    fun turnOff() {
-        currentStatus.value = MeshStatus.Off()
+    fun turnOff() = turnOff(reason = null)
+
+    fun turnOffForLowBattery() = turnOff(OffReason.LOW_BATTERY)
+
+    private fun turnOff(reason: OffReason?) {
+        currentStatus.value = MeshStatus.Off(reason)
         nearby.value = emptyList()
         messages.value = emptyList()
         advertisingFailing.value = false
@@ -52,7 +62,7 @@ class MeshSession {
 
     /** An earlier process closed with the mesh on; it says nothing if the mesh was turned on meanwhile. */
     fun noteClosedWithTheApp() {
-        currentStatus.compareAndSet(MeshStatus.Off(), MeshStatus.Off(closedWithTheApp = true))
+        currentStatus.compareAndSet(MeshStatus.Off(), MeshStatus.Off(OffReason.CLOSED_WITH_THE_APP))
     }
 
     private val nearby = MutableStateFlow<List<String>>(emptyList())

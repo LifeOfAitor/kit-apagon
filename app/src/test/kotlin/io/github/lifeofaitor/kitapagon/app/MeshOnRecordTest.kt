@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.app
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.lifeofaitor.kitapagon.feature.mesh.MeshSession
 import io.github.lifeofaitor.kitapagon.feature.mesh.MeshStatus
+import io.github.lifeofaitor.kitapagon.feature.mesh.OffReason
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -31,7 +32,7 @@ class MeshOnRecordTest {
         runTest {
             process { it.turnOn("Ana") }
 
-            assertEquals(MeshStatus.Off(closedWithTheApp = true), process {}.status.value)
+            assertEquals(MeshStatus.Off(OffReason.CLOSED_WITH_THE_APP), process {}.status.value)
         }
 
     @Test

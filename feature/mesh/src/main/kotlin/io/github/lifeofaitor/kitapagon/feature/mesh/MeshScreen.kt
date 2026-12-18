@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import io.github.lifeofaitor.kitapagon.core.mesh.LowBatteryTurnOff
 import io.github.lifeofaitor.kitapagon.core.ui.component.EmergencyNumberReminder
 import io.github.lifeofaitor.kitapagon.core.ui.component.Notice
 import io.github.lifeofaitor.kitapagon.core.ui.component.NoticeKind
@@ -244,9 +245,13 @@ private fun MeshScreenBody(
         EmergencyNumberReminder()
     }
     Text(stringResource(R.string.mesh_explanation))
-    if ((state.status as? MeshStatus.Off)?.closedWithTheApp == true) {
-        Notice(stringResource(R.string.mesh_closed_with_the_app), NoticeKind.WARNING)
-    }
+    val whyOff =
+        when ((state.status as? MeshStatus.Off)?.reason) {
+            OffReason.CLOSED_WITH_THE_APP -> stringResource(R.string.mesh_closed_with_the_app)
+            OffReason.LOW_BATTERY -> stringResource(R.string.mesh_turned_off_for_low_battery, LowBatteryTurnOff.PERCENT)
+            null -> null
+        }
+    whyOff?.let { Notice(it, NoticeKind.WARNING) }
     when (mode) {
         MeshScreenMode.Unavailable -> Text(stringResource(R.string.mesh_bluetooth_unavailable))
         is MeshScreenMode.Chat -> MeshChat(mode.on, state.chat, isBluetoothOn = state.bluetooth.isOn)

@@ -258,17 +258,26 @@ class MeshScreenTest {
 
     @Test
     fun afterTheAppClosedWithTheMeshOnItSaysWhyItIsOffAndThatTheMessagesAreGone() {
-        show(off().copy(status = MeshStatus.Off(closedWithTheApp = true)))
+        show(off().copy(status = MeshStatus.Off(OffReason.CLOSED_WITH_THE_APP)))
 
         composeRule.onNodeWithText("se apagó porque la app se cerró", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Los mensajes de entonces se han perdido", substring = true).assertIsDisplayed()
     }
 
     @Test
-    fun turnedOffAsUsualItSaysNothingAboutTheAppClosing() {
+    fun afterTurningOffForLowBatteryItSaysWhyAndHowToUseItAgain() {
+        show(off().copy(status = MeshStatus.Off(OffReason.LOW_BATTERY)))
+
+        composeRule.onNodeWithText("le queda un 15 % o menos", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("sin cargar el móvil, se volverá a apagar", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun turnedOffAsUsualItSaysNothingAboutWhy() {
         show(off())
 
         composeRule.onNodeWithText("se apagó porque la app se cerró", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("se apagó solo", substring = true).assertDoesNotExist()
     }
 
     @Test

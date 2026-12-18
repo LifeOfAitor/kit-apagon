@@ -33,12 +33,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/imagenes/mapa.gif" alt="Recorrido por el mapa de Segovia: se abre el mapa con los lugares útiles, se desplaza, se pasa a la lista, se filtran los centros sanitarios y se abre la ficha de un centro de salud con su dirección, su horario y el botón para llamar" width="300">
+  <img src="docs/imagenes/mapa.gif" alt="Recorrido por el mapa de Hondarribia: se abre el mapa con los lugares útiles, se acerca y se desplaza, se pasa a la lista, se filtran los centros sanitarios y se abre la ficha de un centro de salud con su dirección, su horario y el botón para llamar" width="300">
 </p>
 
 > [!NOTE]
 > Kit Apagón está en desarrollo constante. Las capturas y el GIF son de diciembre de 2026, con los datos de
-> Segovia como ejemplo, y puede que ya no coincidan del todo con la versión actual de `main`.
+> Hondarribia e Irun como ejemplo, y puede que ya no coincidan del todo con la versión actual de `main`.
 
 > [!IMPORTANT]
 > La app no sustituye al 112 ni a los avisos oficiales. Si tu vida o la de otra persona corre peligro, llama al 112.
@@ -86,7 +86,7 @@ solo para ella, en los ajustes del sistema. Los artículos de la Wikipedia está
       <sub><b>Lista.</b> Los mismos lugares, filtrados por tipo.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/imagenes/elegir-municipio.png" alt="Confirmación antes de descargar el paquete de Segovia, con su tamaño y el aviso de que GitHub verá la dirección IP" width="240"><br>
+      <img src="docs/imagenes/elegir-municipio.png" alt="Confirmación antes de descargar el paquete de Irun, con su tamaño y el aviso de que GitHub verá la dirección IP" width="240"><br>
       <sub><b>Descarga.</b> El tamaño y lo que ve el servidor, antes de descargar.</sub>
     </td>
     <td align="center" width="33%">
@@ -106,6 +106,20 @@ solo para ella, en los ajustes del sistema. Los artículos de la Wikipedia está
     <td align="center" width="33%">
       <img src="docs/imagenes/bateria.png" alt="Consejos para ahorrar batería, con el aviso de que no vienen de una fuente oficial" width="240"><br>
       <sub><b>Ahorrar batería.</b> Consejos de sentido común, avisado.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/imagenes/portada-claro.png" alt="Pantalla de inicio en modo claro, con el fondo de color papel y el aviso del 112 en rojo" width="240"><br>
+      <sub><b>Modo claro.</b> La app sigue el modo del móvil.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/imagenes/guia-tema-claro.png" alt="Tema Durante el apagón de la guía, en modo claro" width="240"><br>
+      <sub><b>Guía en modo claro.</b> Se lee mejor al sol.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/imagenes/mapa-ficha-claro.png" alt="Mapa en modo claro con la ficha de un centro de salud" width="240"><br>
+      <sub><b>Mapa en modo claro.</b> Con los mismos marcadores.</sub>
     </td>
   </tr>
 </table>

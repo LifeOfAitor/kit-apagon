@@ -33,12 +33,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/imagenes/mapa.gif" alt="Segoviako maparen ibilbidea: mapa leku erabilgarriekin irekitzen da, mugitu egiten da, zerrendara pasatzen da, osasun-zentroak iragazten dira eta osasun-zentro baten fitxa irekitzen da, helbidearekin, ordutegiarekin eta deitzeko botoiarekin" width="300">
+  <img src="docs/imagenes/eu/mapa.gif" alt="Hondarribiko maparen ibilbidea: mapa leku erabilgarriekin irekitzen da, hurbildu eta mugitu egiten da, zerrendara pasatzen da, osasun-zentroak iragazten dira eta osasun-zentro baten fitxa irekitzen da, helbidearekin, ordutegiarekin eta deitzeko botoiarekin" width="300">
 </p>
 
 > [!NOTE]
-> Kit Apagón etengabe garatzen ari da. Pantaila-argazkiak eta GIFa 2026ko abendukoak dira, gaztelaniaz eta Segoviako
-> datuak adibide hartuta, eta baliteke `main` adarreko uneko bertsioarekin guztiz bat ez etortzea.
+> Kit Apagón etengabe garatzen ari da. Pantaila-argazkiak eta GIFa 2026ko abendukoak dira, Hondarribiko eta Irungo datuak
+> adibide hartuta, eta baliteke `main` adarreko uneko bertsioarekin guztiz bat ez etortzea.
 
 > [!IMPORTANT]
 > Aplikazioak ez du 112 ordezten, ezta abisu ofizialak ere. Zure bizia edo beste norbaitena arriskuan badago, deitu
@@ -70,44 +70,58 @@ daude.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/imagenes/portada.png" alt="Hasierako pantaila, 112ari buruzko abisuarekin, deitzeko botoiarekin eta funtzio bakoitzerako sarbidearekin" width="240"><br>
+      <img src="docs/imagenes/eu/portada.png" alt="Hasierako pantaila, 112ari buruzko abisuarekin, deitzeko botoiarekin eta funtzio bakoitzerako sarbidearekin" width="240"><br>
       <sub><b>Hasiera.</b> 112ari buruzko abisua, beti bistan.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/imagenes/guia-tema.png" alt="Gidaren Itzalaldian zehar gaia, gomendioekin eta haren hiru iturriak ikusteko botoiarekin" width="240"><br>
+      <img src="docs/imagenes/eu/guia-tema.png" alt="Gidaren Itzalaldian zehar gaia, gomendioekin eta haren hiru iturriak ikusteko botoiarekin" width="240"><br>
       <sub><b>Gida.</b> Gomendio bakoitza, bere iturri ofizialarekin.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/imagenes/mapa-ficha.png" alt="Mapa, osasun-zentro baten fitxarekin: helbidea, ordutegia eta deitzeko botoia" width="240"><br>
+      <img src="docs/imagenes/eu/mapa-ficha.png" alt="Mapa, osasun-zentro baten fitxarekin: helbidea, ordutegia eta deitzeko botoia" width="240"><br>
       <sub><b>Mapa.</b> Leku bakoitzaren fitxa, konexiorik gabe.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/imagenes/lista.png" alt="Udalerriko lekuen zerrenda, motaren araberako iragazkiekin: osasun-zentroak eta desfibriladoreak" width="240"><br>
+      <img src="docs/imagenes/eu/lista.png" alt="Udalerriko lekuen zerrenda, motaren araberako iragazkiekin: osasun-zentroak eta desfibriladoreak" width="240"><br>
       <sub><b>Zerrenda.</b> Leku berak, motaren arabera iragazita.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/imagenes/elegir-municipio.png" alt="Segoviako paketea deskargatu aurreko berrespena, haren tamainarekin eta GitHubek IP helbidea ikusiko duela dioen abisuarekin" width="240"><br>
+      <img src="docs/imagenes/eu/elegir-municipio.png" alt="Irungo paketea deskargatu aurreko berrespena, haren tamainarekin eta GitHubek IP helbidea ikusiko duela dioen abisuarekin" width="240"><br>
       <sub><b>Deskarga.</b> Tamaina eta zerbitzariak ikusten duena, deskargatu aurretik.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/imagenes/actualizaciones.png" alt="Eguneraketen pantaila, udalerriko datuen eta oinarrizko Wikipediaren datarekin" width="240"><br>
+      <img src="docs/imagenes/eu/actualizaciones.png" alt="Eguneraketen pantaila, udalerriko datuen eta oinarrizko Wikipediaren datarekin" width="240"><br>
       <sub><b>Eguneraketak.</b> Zuk eskatzen duzunean bakarrik.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/imagenes/mensajes.png" alt="Inguruko mezuak pantaila piztu aurretik, jakin beharrekoarekin eta ezizenarekin" width="240"><br>
+      <img src="docs/imagenes/eu/mensajes.png" alt="Inguruko mezuak pantaila piztu aurretik, jakin beharrekoarekin eta ezizenarekin" width="240"><br>
       <sub><b>Inguruko mezuak.</b> Bluetooth bidezko txata, lehenespenez itzalita.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/imagenes/wikipedia.png" alt="Oinarrizko Wikipediaren hasiera, bilatzailearekin eta gaiekin" width="240"><br>
+      <img src="docs/imagenes/eu/wikipedia.png" alt="Oinarrizko Wikipediaren hasiera, bilatzailearekin eta gaiekin" width="240"><br>
       <sub><b>Oinarrizko Wikipedia.</b> Aplikazioaren barruan, beste aplikaziorik gabe.</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/imagenes/bateria.png" alt="Bateria aurrezteko aholkuak, iturri ofizial batetik ez datozela dioen abisuarekin" width="240"><br>
+      <img src="docs/imagenes/eu/bateria.png" alt="Bateria aurrezteko aholkuak, iturri ofizial batetik ez datozela dioen abisuarekin" width="240"><br>
       <sub><b>Bateria aurreztu.</b> Zentzuzko aholkuak, hala direla esanda.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/imagenes/eu/portada-claro.png" alt="Hasierako pantaila modu argian, paper koloreko hondoarekin eta 112ari buruzko abisua gorriz" width="240"><br>
+      <sub><b>Modu argia.</b> Aplikazioak mugikorraren moduari jarraitzen dio.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/imagenes/eu/guia-tema-claro.png" alt="Gidaren Itzalaldian zehar gaia, modu argian" width="240"><br>
+      <sub><b>Gida, modu argian.</b> Eguzkitan hobeto irakurtzen da.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/imagenes/eu/mapa-ficha-claro.png" alt="Mapa modu argian, osasun-zentro baten fitxarekin" width="240"><br>
+      <sub><b>Mapa, modu argian.</b> Markatzaile berberekin.</sub>
     </td>
   </tr>
 </table>

@@ -367,5 +367,23 @@ Versión de publicación con el arreglo anterior, en las mismas condiciones que 
 - **La búsqueda aguanta con el móvil dormido.** Android no la detuvo ni la frenó, y no despertó más al procesador.
 - **Buscar sin pausas añade unos 4,5 mAh por hora,** un 0,11 % de la batería del A51 cada hora y cerca de un 2,7 % al
   día. Es una sola medida de cada caso, a horas distintas, así que es aproximada.
-- **Sin comprobar todavía:** el gasto del móvil con la malla apagada, el gasto con otros móviles cerca o enlazados, y
-  que un móvil dormido encuentre a otro.
+- **Sin comprobar todavía:** el gasto con otros móviles cerca o enlazados, y que un móvil dormido encuentre a otro.
+
+## 2026-12-18: una noche con Mensajes cerca apagado (A51)
+
+Misma versión y mismas condiciones, con Mensajes cerca apagado y desenchufado de 22:59 a 08:49 (9 h 50 min).
+
+| | Mensajes cerca | Gasto de todo el móvil | Radio Bluetooth recibiendo |
+|---|---|---|---|
+| Noche del 16, antes del arreglo | encendido, casi sin buscar | 21,0 mAh por hora | 2,9 % |
+| Día 17, con el arreglo | encendido, buscando siempre | 25,5 mAh por hora | 7,9 % |
+| Noche del 17 | apagado | 31,0 mAh por hora (305 mAh, del 100 al 92 %) | 3,1 % |
+
+- **Con la malla apagada el móvil gastó más que con ella encendida.** La diferencia entre medidas viene de otras
+  causas: la hora, la temperatura, lo que hace Android por su cuenta y que la batería pierde más en las primeras
+  horas tras llegar al 100 %. Esas variaciones, de 5 a 10 mAh por hora, son mayores que el gasto de la malla.
+- **Conclusión:** en reposo y sin nadie cerca, la malla gasta menos de lo que este método distingue. La radio
+  recibiendo pasa del 3,1 al 7,9 % del tiempo, que con los consumos típicos de un chip de bajo consumo son unos pocos
+  mAh por hora. Para medirlo mejor haría falta un medidor de corriente o el acceso de root.
+- **Con esto se fija el apagado automático** que pide la decisión 0020.
+- **Sin medir:** el gasto con otros móviles cerca o enlazados, que despiertan al móvil con cada mensaje.

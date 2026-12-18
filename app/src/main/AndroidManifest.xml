@@ -43,10 +43,15 @@
         <!--
             The screens leave room for the keyboard themselves (safeDrawingPadding). Without adjustResize Android may
             also slide the whole window up, which hid the fixed top of the chat and left a gap above the keyboard.
+
+            There is only one main screen (singleTask). Otherwise Android opened another on top each time the app was
+            opened in a different way than the first one, such as from the installer and then from its icon, or from
+            the notification of the mesh: they piled up until the memory ran out and the app closed.
         -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

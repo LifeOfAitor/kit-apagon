@@ -3,6 +3,7 @@ package io.github.lifeofaitor.kitapagon.app
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lifeofaitor.kitapagon.core.language.AppLanguage
@@ -43,6 +44,36 @@ class AppLanguagesTest {
     @Test
     fun aPhoneWithoutTheLanguagesOfTheAppReadsItInSpanish() {
         assertEquals("Acerca de", titleOfAboutWith("fr-FR,de-DE"))
+    }
+
+    // The web view of the Wikipedia adds its languages to the app, so French would count from then on: the screen
+    // already has the language of the app as the only one.
+    @Test
+    @Config(qualifiers = "fr-rFR")
+    fun theScreenOnlyHasALanguageOfTheApp() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity {
+                assertEquals(
+                    "es",
+                    it.resources.configuration.locales
+                        .toLanguageTags(),
+                )
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "eu-rES")
+    fun theScreenKeepsTheBasqueOfThePhone() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity {
+                assertEquals(
+                    "eu-ES",
+                    it.resources.configuration.locales
+                        .toLanguageTags(),
+                )
+            }
+        }
     }
 
     private fun titleOfAboutWith(languagesOfThePhone: String): String {

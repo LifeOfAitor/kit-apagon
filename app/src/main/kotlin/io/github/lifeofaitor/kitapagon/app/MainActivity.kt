@@ -1,5 +1,6 @@
 package io.github.lifeofaitor.kitapagon.app
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -26,6 +27,7 @@ import io.github.lifeofaitor.kitapagon.app.navigation.MyMunicipalitiesNavigation
 import io.github.lifeofaitor.kitapagon.app.navigation.ReadingScreens
 import io.github.lifeofaitor.kitapagon.app.navigation.SupportScreens
 import io.github.lifeofaitor.kitapagon.core.ui.language.currentLanguage
+import io.github.lifeofaitor.kitapagon.core.ui.language.languageConfigurationOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.KitApagonTheme
 import io.github.lifeofaitor.kitapagon.feature.guide.BatteryTipsScreen
 import io.github.lifeofaitor.kitapagon.feature.guide.GuideScreen
@@ -45,6 +47,11 @@ import kotlinx.coroutines.Dispatchers
 
 class MainActivity : ComponentActivity() {
     private val meshSession get() = (application as KitApagonApplication).container.meshSession
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(languageConfigurationOf(newBase.resources.configuration.locales))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

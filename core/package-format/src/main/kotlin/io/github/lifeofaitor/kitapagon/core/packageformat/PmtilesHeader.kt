@@ -20,6 +20,7 @@ sealed interface PmtilesHeaderResult {
 enum class InvalidPmtilesHeaderReason {
     UNREADABLE_FILE,
     TOO_SHORT,
+    INCOMPLETE_FILE,
     NOT_PMTILES,
     UNSUPPORTED_VERSION,
     NOT_VECTOR_TILES,

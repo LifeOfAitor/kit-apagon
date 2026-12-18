@@ -30,6 +30,39 @@ class PmtilesHeaderReaderTest {
     }
 
     @Test
+    fun acceptsAFileThatEndsWhereItsHeaderSays() {
+        val mapFile = File(temporaryDirectory, "map.pmtiles")
+        mapFile.writeBytes(validHeader(tilesLength = 4_096) + ByteArray(4_096))
+
+        assertIs<PmtilesHeaderResult.Valid>(PmtilesHeaderReader.read(mapFile))
+    }
+
+    // The header of a map cut short is right, and the app drew a blank map without saying why (2026-12-18).
+    @Test
+    fun reportsAFileThatLostItsEndAsIncomplete() {
+        val mapFile = File(temporaryDirectory, "map.pmtiles")
+        mapFile.writeBytes(validHeader(tilesLength = 4_096) + ByteArray(4_095))
+
+        assertEquals(
+            PmtilesHeaderResult.Invalid(InvalidPmtilesHeaderReason.INCOMPLETE_FILE),
+            PmtilesHeaderReader.read(mapFile),
+        )
+    }
+
+    @Test
+    fun reportsAHeaderWithAnImpossibleLengthAsIncompleteInsteadOfThrowing() {
+        val mapFile = File(temporaryDirectory, "map.pmtiles")
+        listOf(Long.MAX_VALUE, -1L).forEach { impossibleLength ->
+            mapFile.writeBytes(validHeader(tilesLength = impossibleLength))
+
+            assertEquals(
+                PmtilesHeaderResult.Invalid(InvalidPmtilesHeaderReason.INCOMPLETE_FILE),
+                PmtilesHeaderReader.read(mapFile),
+            )
+        }
+    }
+
+    @Test
     fun reportsAMissingFileAsUnreadableInsteadOfThrowing() {
         val missingFile = File(temporaryDirectory, "missing.pmtiles")
 

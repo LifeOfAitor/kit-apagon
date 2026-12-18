@@ -14,6 +14,9 @@ object PmtilesHeaderParser {
     private const val SUPPORTED_VERSION = 3
     private const val VECTOR_TILE_TYPE = 1
     private const val VERSION_OFFSET = 7
+
+    // The position and the length of each section: root directory, metadata, leaf directories and tiles.
+    private val SECTION_OFFSETS = listOf(8, 24, 40, 56)
     private const val TILE_TYPE_OFFSET = 99
     private const val MINIMUM_ZOOM_OFFSET = 100
     private const val MAXIMUM_ZOOM_OFFSET = 101
@@ -32,6 +35,23 @@ object PmtilesHeaderParser {
         } else {
             validateContent(readHeader(headerBytes))
         }
+    }
+
+    /** The bytes a file with this complete header needs to have: up to the end of its last section. */
+    internal fun fileLengthOf(headerBytes: ByteArray): Long {
+        val buffer = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN)
+        return SECTION_OFFSETS.maxOf { offset ->
+            endOf(position = buffer.getLong(offset), length = buffer.getLong(offset + Long.SIZE_BYTES))
+        }
+    }
+
+    // A header with impossible numbers asks for more bytes than any file has.
+    private fun endOf(
+        position: Long,
+        length: Long,
+    ): Long {
+        val isPossible = position >= 0 && length >= 0 && position <= Long.MAX_VALUE - length
+        return if (isPossible) position + length else Long.MAX_VALUE
     }
 
     private fun findStructuralProblem(headerBytes: ByteArray): InvalidPmtilesHeaderReason? =

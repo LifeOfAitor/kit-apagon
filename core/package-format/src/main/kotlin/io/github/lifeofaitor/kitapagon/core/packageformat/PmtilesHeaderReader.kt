@@ -4,13 +4,19 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 
-/** Reads and validates the header of a PMTiles file without loading the rest of it. */
+/**
+ * Reads and validates the header of a PMTiles file without loading the rest of it. The header also says where the file
+ * ends, so a map that lost its end is known to be damaged instead of being drawn blank.
+ */
 object PmtilesHeaderReader {
     fun read(file: File): PmtilesHeaderResult {
         val headerBytes =
             readHeaderBytes(file)
                 ?: return PmtilesHeaderResult.Invalid(InvalidPmtilesHeaderReason.UNREADABLE_FILE)
-        return PmtilesHeaderParser.parse(headerBytes)
+        val result = PmtilesHeaderParser.parse(headerBytes)
+        val isCutShort =
+            result is PmtilesHeaderResult.Valid && file.length() < PmtilesHeaderParser.fileLengthOf(headerBytes)
+        return if (isCutShort) PmtilesHeaderResult.Invalid(InvalidPmtilesHeaderReason.INCOMPLETE_FILE) else result
     }
 
     private fun readHeaderBytes(file: File): ByteArray? =

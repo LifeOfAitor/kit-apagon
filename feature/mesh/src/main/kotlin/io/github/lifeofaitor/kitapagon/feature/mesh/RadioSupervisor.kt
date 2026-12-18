@@ -9,6 +9,7 @@ import android.location.LocationManager
 import android.os.BatteryManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import io.github.lifeofaitor.kitapagon.core.mesh.LowBatteryTurnOff
 import io.github.lifeofaitor.kitapagon.core.mesh.RadioConditions
 import io.github.lifeofaitor.kitapagon.feature.mesh.radio.MeshRadio
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +22,7 @@ import kotlinx.coroutines.launch
 /**
  * Runs the radio of the session while the service lives and Bluetooth is on: it starts it when Bluetooth comes
  * on, stops it when Bluetooth goes off and tells it when the battery, the charger, the open app or, up to
- * Android 11, the location change.
+ * Android 11, the location change. When the battery drops too low without a charger, it turns the mesh off once.
  */
 internal class RadioSupervisor(
     private val context: Context,
@@ -31,6 +32,7 @@ internal class RadioSupervisor(
     private var radio: MeshRadio? = null
     private var batteryPercent = FULL_BATTERY
     private var isCharging = false
+    private val lowBatteryTurnOff = LowBatteryTurnOff()
 
     private val receiver =
         object : BroadcastReceiver() {
@@ -59,6 +61,7 @@ internal class RadioSupervisor(
         // battery comes back at once, so the radio starts with the right profile instead of changing it later.
         val battery = ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         battery?.let(::readBattery)
+        if (turnsOffForLowBattery()) return
         scope.launch { session.isAppOpen.drop(1).collect { radio?.update(conditions()) } }
         scope.launch { session.messagesToSend.collect { radio?.sendPublicMessage(it) } }
         startRadio()
@@ -72,7 +75,18 @@ internal class RadioSupervisor(
 
     private fun onBattery(intent: Intent) {
         readBattery(intent)
-        radio?.update(conditions())
+        if (!turnsOffForLowBattery()) radio?.update(conditions())
+    }
+
+    // The service stops the radio when it is destroyed, as when the person turns the mesh off.
+    private fun turnsOffForLowBattery(): Boolean {
+        val dropped = lowBatteryTurnOff.shouldTurnOff(batteryPercent, isCharging)
+        if (!dropped || session.status.value !is MeshStatus.On) {
+            return false
+        }
+        session.turnOffForLowBattery()
+        MeshService.stop(context)
+        return true
     }
 
     private fun readBattery(intent: Intent) {

@@ -3,6 +3,8 @@ package io.github.lifeofaitor.kitapagon.feature.mesh
 import android.app.Application
 import android.app.Notification
 import android.content.Intent
+import android.os.BatteryManager
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -60,6 +62,57 @@ class MeshServiceTest {
 
         assertEquals(MeshStatus.Off(), application.meshSession.status.value)
         assertTrue(shadowOf(turnedOff.get()).isStoppedBySelf)
+    }
+
+    @Test
+    fun turnedOnWithLittleBatteryItStaysOnBecauseThePersonChoseIt() {
+        setBattery(percent = 5, status = BatteryManager.BATTERY_STATUS_DISCHARGING)
+        application.meshSession.turnOn("Ana")
+
+        Robolectric.buildService(MeshService::class.java).create().startCommand(0, 1)
+        setBattery(percent = 4, status = BatteryManager.BATTERY_STATUS_DISCHARGING)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(application.meshSession.status.value is MeshStatus.On)
+    }
+
+    @Test
+    fun whenTheBatteryDropsToFifteenPerCentItTurnsItselfOff() {
+        setBattery(percent = 16, status = BatteryManager.BATTERY_STATUS_DISCHARGING)
+        application.meshSession.turnOn("Ana")
+        Robolectric.buildService(MeshService::class.java).create().startCommand(0, 1)
+        val onAtSixteen = application.meshSession.status.value
+
+        setBattery(percent = 15, status = BatteryManager.BATTERY_STATUS_DISCHARGING)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(onAtSixteen is MeshStatus.On)
+        assertEquals(MeshStatus.Off(OffReason.LOW_BATTERY), application.meshSession.status.value)
+        assertEquals(MeshService::class.java.name, shadowOf(application).nextStoppedService.component?.className)
+    }
+
+    @Test
+    fun whileChargingItStaysOnWithLittleBattery() {
+        setBattery(percent = 5, status = BatteryManager.BATTERY_STATUS_CHARGING)
+        application.meshSession.turnOn("Ana")
+
+        Robolectric.buildService(MeshService::class.java).create().startCommand(0, 1)
+
+        assertTrue(application.meshSession.status.value is MeshStatus.On)
+    }
+
+    // Android keeps the last battery broadcast, and a receiver gets it as soon as it registers.
+    private fun setBattery(
+        percent: Int,
+        status: Int,
+    ) {
+        @Suppress("DEPRECATION")
+        application.sendStickyBroadcast(
+            Intent(Intent.ACTION_BATTERY_CHANGED)
+                .putExtra(BatteryManager.EXTRA_LEVEL, percent)
+                .putExtra(BatteryManager.EXTRA_SCALE, 100)
+                .putExtra(BatteryManager.EXTRA_STATUS, status),
+        )
     }
 
     @Test

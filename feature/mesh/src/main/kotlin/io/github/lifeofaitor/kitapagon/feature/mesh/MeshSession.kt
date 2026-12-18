@@ -32,7 +32,7 @@ enum class OffReason {
     /** An earlier process closed with the mesh on, because Android, a failure or the person closed the app. */
     CLOSED_WITH_THE_APP,
 
-    /** The battery reached the level of [io.github.lifeofaitor.kitapagon.core.mesh.LowBatteryTurnOff]. */
+    /** The battery dropped to the level of [io.github.lifeofaitor.kitapagon.core.mesh.LowBatteryTurnOff]. */
     LOW_BATTERY,
 }
 

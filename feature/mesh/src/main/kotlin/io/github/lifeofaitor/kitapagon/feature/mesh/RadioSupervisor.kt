@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 /**
  * Runs the radio of the session while the service lives and Bluetooth is on: it starts it when Bluetooth comes
  * on, stops it when Bluetooth goes off and tells it when the battery, the charger, the open app or, up to
- * Android 11, the location change. With too little battery and no charger it turns the mesh off.
+ * Android 11, the location change. When the battery drops too low without a charger, it turns the mesh off once.
  */
 internal class RadioSupervisor(
     private val context: Context,
@@ -32,6 +32,7 @@ internal class RadioSupervisor(
     private var radio: MeshRadio? = null
     private var batteryPercent = FULL_BATTERY
     private var isCharging = false
+    private val lowBatteryTurnOff = LowBatteryTurnOff()
 
     private val receiver =
         object : BroadcastReceiver() {
@@ -79,7 +80,8 @@ internal class RadioSupervisor(
 
     // The service stops the radio when it is destroyed, as when the person turns the mesh off.
     private fun turnsOffForLowBattery(): Boolean {
-        if (!LowBatteryTurnOff.applies(batteryPercent, isCharging) || session.status.value !is MeshStatus.On) {
+        val dropped = lowBatteryTurnOff.shouldTurnOff(batteryPercent, isCharging)
+        if (!dropped || session.status.value !is MeshStatus.On) {
             return false
         }
         session.turnOffForLowBattery()

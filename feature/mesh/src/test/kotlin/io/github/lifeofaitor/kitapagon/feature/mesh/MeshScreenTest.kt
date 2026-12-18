@@ -265,11 +265,11 @@ class MeshScreenTest {
     }
 
     @Test
-    fun afterTurningOffForLowBatteryItSaysWhyAndHowToUseItAgain() {
+    fun afterTurningOffForLowBatteryItSaysWhyAndThatItCanBeTurnedOnAgain() {
         show(off().copy(status = MeshStatus.Off(OffReason.LOW_BATTERY)))
 
-        composeRule.onNodeWithText("le queda un 15 % o menos", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("sin cargar el móvil, se volverá a apagar", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("la batería bajó al 15 %", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Puedes volver a encenderlo", substring = true).assertIsDisplayed()
     }
 
     @Test

@@ -65,14 +65,15 @@ class MeshServiceTest {
     }
 
     @Test
-    fun turnedOnWithFifteenPerCentAndNoChargerItTurnsItselfOffAndStops() {
-        setBattery(percent = 15, status = BatteryManager.BATTERY_STATUS_DISCHARGING)
+    fun turnedOnWithLittleBatteryItStaysOnBecauseThePersonChoseIt() {
+        setBattery(percent = 5, status = BatteryManager.BATTERY_STATUS_DISCHARGING)
         application.meshSession.turnOn("Ana")
 
         Robolectric.buildService(MeshService::class.java).create().startCommand(0, 1)
+        setBattery(percent = 4, status = BatteryManager.BATTERY_STATUS_DISCHARGING)
+        shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals(MeshStatus.Off(OffReason.LOW_BATTERY), application.meshSession.status.value)
-        assertEquals(MeshService::class.java.name, shadowOf(application).nextStoppedService.component?.className)
+        assertTrue(application.meshSession.status.value is MeshStatus.On)
     }
 
     @Test
@@ -87,6 +88,7 @@ class MeshServiceTest {
 
         assertTrue(onAtSixteen is MeshStatus.On)
         assertEquals(MeshStatus.Off(OffReason.LOW_BATTERY), application.meshSession.status.value)
+        assertEquals(MeshService::class.java.name, shadowOf(application).nextStoppedService.component?.className)
     }
 
     @Test

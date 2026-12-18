@@ -2,6 +2,7 @@ package io.github.lifeofaitor.kitapagon.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
@@ -47,7 +48,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Where Android draws the navigation bar with a colour, it is the one of the screens (decision 0030).
+        val background = getColor(R.color.window_background)
+        enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(background, background))
         val appContainer = (application as KitApagonApplication).container
         val phoneDialer = PhoneDialer(activityContext = this)
         setContent { KitApagonTheme { KitApagonNavigation(appScreens(appContainer, phoneDialer)) } }

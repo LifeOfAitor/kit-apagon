@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols, outlined style, "battery_full" (Google, Apache-2.0). Compose tints it where it is drawn. -->
+<!-- Material Symbols, outlined style, "battery_full" (Google, Apache-2.0), changed here: it is hollow, so it is a line
+     icon like the others (decision 0030). Compose tints it where it is drawn. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -9,6 +10,6 @@
   <group android:translateY="960">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M320-80q-17 0-28.5-11.5T280-120v-640q0-17 11.5-28.5T320-800h80v-80h160v80h80q17 0 28.5 11.5T680-760v640q0 17-11.5 28.5T640-80H320Z"/>
+        android:pathData="M320-80q-17 0-28.5-11.5T280-120v-640q0-17 11.5-28.5T320-800h80v-80h160v80h80q17 0 28.5 11.5T680-760v640q0 17-11.5 28.5T640-80H320Zm40-80h240v-560H360v560Z"/>
   </group>
 </vector>

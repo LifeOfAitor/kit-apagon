@@ -37,7 +37,7 @@ import io.github.lifeofaitor.kitapagon.core.documents.Guide
 import io.github.lifeofaitor.kitapagon.core.documents.GuideSource
 import io.github.lifeofaitor.kitapagon.core.documents.GuideTopic
 import io.github.lifeofaitor.kitapagon.core.documents.SourceDateMeaning
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -138,7 +138,7 @@ private val MARK_OFFSET = 8.dp
 @Composable
 internal fun ReviewDate(isoDate: String) {
     Text(
-        stringResource(R.string.guide_reviewed, spanishLongDateOf(isoDate) ?: isoDate),
+        stringResource(R.string.guide_reviewed, longDateOf(isoDate) ?: isoDate),
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(top = Spacing.medium),
     )
@@ -159,7 +159,7 @@ private fun SourceText(source: GuideSource) {
         Text(source.organization, style = MaterialTheme.typography.titleSmall)
         Text(source.title, style = MaterialTheme.typography.bodyMedium)
         Text(
-            stringResource(source.dateMeaning.label(), spanishLongDateOf(source.date) ?: source.date),
+            stringResource(source.dateMeaning.label(), longDateOf(source.date) ?: source.date),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(source.address, style = MaterialTheme.typography.bodySmall)

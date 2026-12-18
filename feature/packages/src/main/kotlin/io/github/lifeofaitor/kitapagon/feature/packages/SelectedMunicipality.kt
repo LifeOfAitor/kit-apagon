@@ -28,8 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lifeofaitor.kitapagon.core.language.readableSizeOf
 import io.github.lifeofaitor.kitapagon.core.packageformat.MunicipalityMatch
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import java.util.Locale
@@ -70,7 +70,7 @@ private fun ReadyToDownload(
     selection: Selection.ReadyToDownload,
     actions: ChooseMunicipalityActions,
 ) {
-    Text(stringResource(R.string.choose_download_size, spanishSizeOf(selection.target.totalBytes)))
+    Text(stringResource(R.string.choose_download_size, readableSizeOf(selection.target.totalBytes)))
     Text(stringResource(R.string.choose_privacy), style = MaterialTheme.typography.bodyMedium)
     ActionButtons(
         primary = stringResource(R.string.choose_download) to actions.onDownload,
@@ -104,8 +104,8 @@ private fun Running(
         } else {
             stringResource(
                 R.string.choose_downloading,
-                spanishSizeOf(progress.downloadedBytes),
-                spanishSizeOf(progress.totalBytes),
+                readableSizeOf(progress.downloadedBytes),
+                readableSizeOf(progress.totalBytes),
             )
         }
     InProgress(text, progress?.let { it.downloadedBytes.toFloat() / it.totalBytes }, actions)

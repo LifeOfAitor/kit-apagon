@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.lifeofaitor.kitapagon.core.ui.component.NavigationRow
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 import io.github.lifeofaitor.kitapagon.core.ui.R as CoreUiR
@@ -103,7 +103,7 @@ private fun StartingPoint(
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
         Heading(stringResource(R.string.wikipedia_title))
         Text(stringResource(R.string.wikipedia_explanation))
-        archive.generatedOn?.let(::spanishLongDateOf)?.let { date ->
+        archive.generatedOn?.let { longDateOf(it) }?.let { date ->
             Text(stringResource(R.string.wikipedia_generated_on, date))
         }
         archive.mainPage?.let { main ->

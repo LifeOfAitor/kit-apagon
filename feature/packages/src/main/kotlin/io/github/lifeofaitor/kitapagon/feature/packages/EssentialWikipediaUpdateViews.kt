@@ -3,8 +3,8 @@ package io.github.lifeofaitor.kitapagon.feature.packages
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
+import io.github.lifeofaitor.kitapagon.core.language.readableSizeOf
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 
 /** Whether the essential Wikipedia of the phone is the newest, or the offer of a newer one and its download. */
 @Composable
@@ -22,7 +22,7 @@ internal fun EssentialWikipediaRow(
 @Composable
 private fun upToDateText(upToDate: EssentialWikipediaStatus.UpToDate): String =
     upToDate.generatedOn?.let { generatedOn ->
-        stringResource(R.string.essential_wikipedia_up_to_date, spanishLongDateOf(generatedOn) ?: generatedOn)
+        stringResource(R.string.essential_wikipedia_up_to_date, longDateOf(generatedOn) ?: generatedOn)
     } ?: stringResource(R.string.essential_wikipedia_up_to_date_undated)
 
 @Composable
@@ -30,10 +30,10 @@ private fun NewerEssentialWikipedia(
     newer: EssentialWikipediaStatus.Newer,
     onUpdate: () -> Unit,
 ) {
-    val date = spanishLongDateOf(newer.essential.generatedOn) ?: newer.essential.generatedOn
+    val date = longDateOf(newer.essential.generatedOn) ?: newer.essential.generatedOn
     when (val download = newer.download) {
         null -> {
-            val size = spanishSizeOf(newer.essential.file.sizeBytes)
+            val size = readableSizeOf(newer.essential.file.sizeBytes)
             UpdateOffer(stringResource(R.string.essential_wikipedia_newer_available, date, size), onUpdate)
         }
 

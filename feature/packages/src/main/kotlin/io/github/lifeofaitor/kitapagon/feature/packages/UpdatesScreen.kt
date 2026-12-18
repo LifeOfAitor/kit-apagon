@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.ui.component.ItemCard
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 
 @Composable
@@ -88,7 +88,7 @@ private fun LazyListScope.municipalities(
     items(municipalities.orEmpty(), key = { it.id.value }) { municipality ->
         ItemCard {
             Text(municipality.name, style = MaterialTheme.typography.titleMedium)
-            municipality.dataVersion?.let(::spanishLongDateOf)?.let { date ->
+            municipality.dataVersion?.let { longDateOf(it) }?.let { date ->
                 Text(
                     stringResource(R.string.my_municipalities_data_date, date),
                     style = MaterialTheme.typography.bodyMedium,

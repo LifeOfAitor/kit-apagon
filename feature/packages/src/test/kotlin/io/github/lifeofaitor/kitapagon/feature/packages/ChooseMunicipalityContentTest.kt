@@ -20,9 +20,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.lifeofaitor.kitapagon.core.language.readableSizeOf
 import io.github.lifeofaitor.kitapagon.core.packagedownload.DownloadProgress
 import io.github.lifeofaitor.kitapagon.core.packageformat.municipalityList
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -173,8 +173,8 @@ class ChooseMunicipalityContentTest {
 
     @Test
     fun writesSizesAsTheyAreReadInSpain() {
-        assertEquals("3,6 MB", spanishSizeOf(3_555_811))
-        assertEquals("0,1 MB", spanishSizeOf(54_792))
+        assertEquals("3,6 MB", readableSizeOf(3_555_811))
+        assertEquals("0,1 MB", readableSizeOf(54_792))
     }
 
     private fun show(

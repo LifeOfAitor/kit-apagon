@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":core:language"))
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)

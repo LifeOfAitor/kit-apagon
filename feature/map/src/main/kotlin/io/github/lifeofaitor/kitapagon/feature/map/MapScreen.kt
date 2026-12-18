@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceCategory
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -190,7 +190,7 @@ private fun MunicipalityHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(state.name, style = MaterialTheme.typography.titleMedium)
-            state.dataVersion?.let(::spanishLongDateOf)?.let { date ->
+            state.dataVersion?.let { longDateOf(it) }?.let { date ->
                 Text(
                     stringResource(R.string.map_data_date, date),
                     style = MaterialTheme.typography.bodySmall,

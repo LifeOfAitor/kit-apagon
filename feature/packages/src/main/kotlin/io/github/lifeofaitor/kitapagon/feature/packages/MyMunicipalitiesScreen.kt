@@ -23,9 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lifeofaitor.kitapagon.core.language.readableSizeOf
 import io.github.lifeofaitor.kitapagon.core.ui.component.ItemCard
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishLongDateOf
-import io.github.lifeofaitor.kitapagon.core.ui.text.spanishSizeOf
+import io.github.lifeofaitor.kitapagon.core.ui.language.longDateOf
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -128,11 +128,11 @@ private fun MunicipalityRow(
     ItemCard {
         Text(municipality.name, style = MaterialTheme.typography.titleMedium)
         Text(
-            listOfNotNull(municipality.provinceName, spanishSizeOf(municipality.sizeBytes)).joinToString(" · "),
+            listOfNotNull(municipality.provinceName, readableSizeOf(municipality.sizeBytes)).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        municipality.dataVersion?.let(::spanishLongDateOf)?.let { date ->
+        municipality.dataVersion?.let { longDateOf(it) }?.let { date ->
             Text(
                 stringResource(R.string.my_municipalities_data_date, date),
                 style = MaterialTheme.typography.bodyMedium,
@@ -185,7 +185,7 @@ private fun DeletionDialog(
     AlertDialog(
         onDismissRequest = actions.onCancelDeletion,
         title = { Text(stringResource(R.string.my_municipalities_delete_title, municipality.name)) },
-        text = { Text(stringResource(warning, spanishSizeOf(municipality.sizeBytes))) },
+        text = { Text(stringResource(warning, readableSizeOf(municipality.sizeBytes))) },
         confirmButton = {
             TextButton(onClick = actions.onConfirmDeletion) {
                 Text(stringResource(R.string.my_municipalities_delete), color = MaterialTheme.colorScheme.error)

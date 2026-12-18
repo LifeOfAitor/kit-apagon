@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.lifeofaitor.kitapagon.core.packageformat.Place
 import io.github.lifeofaitor.kitapagon.core.packageformat.PlaceCategory
 import io.github.lifeofaitor.kitapagon.core.ui.component.PanelList
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Borders
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -76,21 +77,28 @@ private fun CategoryFilters(
                 .padding(horizontal = Spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        FilterChip(
-            selected = selectedCategory == null,
-            onClick = { onCategorySelected(null) },
-            label = { Text(stringResource(R.string.places_all)) },
-            modifier = Modifier.heightIn(min = TouchTargets.minimum),
-        )
+        CategoryFilter(stringResource(R.string.places_all), selectedCategory == null) { onCategorySelected(null) }
         placesByCategory.forEach { (category, categoryPlaces) ->
-            FilterChip(
-                selected = selectedCategory == category,
-                onClick = { onCategorySelected(category) },
-                label = { Text(groupTitle(category, categoryPlaces.size)) },
-                modifier = Modifier.heightIn(min = TouchTargets.minimum),
-            )
+            CategoryFilter(groupTitle(category, categoryPlaces.size), selectedCategory == category) {
+                onCategorySelected(category)
+            }
         }
     }
+}
+
+@Composable
+private fun CategoryFilter(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    FilterChip(
+        selected = isSelected,
+        onClick = onClick,
+        label = { Text(label) },
+        border = if (isSelected) null else Borders.control(),
+        modifier = Modifier.heightIn(min = TouchTargets.minimum),
+    )
 }
 
 @Composable

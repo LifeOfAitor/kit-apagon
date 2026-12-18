@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import io.github.lifeofaitor.kitapagon.core.ui.theme.Borders
 import io.github.lifeofaitor.kitapagon.core.ui.theme.Spacing
 import io.github.lifeofaitor.kitapagon.core.ui.theme.TouchTargets
 
@@ -46,6 +47,8 @@ fun SecondaryButton(
     OutlinedButton(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
+        border = Borders.control(),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         modifier = modifier.heightIn(min = TouchTargets.minimum),
     ) { Text(text) }
 }

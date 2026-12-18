@@ -14,5 +14,9 @@ object Borders {
     @Composable
     fun card(): BorderStroke = of(MaterialTheme.colorScheme.outlineVariant)
 
+    /** Around what is touched, in a colour that is seen without looking for it. */
+    @Composable
+    fun control(): BorderStroke = of(MaterialTheme.colorScheme.outline)
+
     fun of(color: Color): BorderStroke = BorderStroke(width, color)
 }

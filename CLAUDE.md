@@ -92,6 +92,8 @@ Es una herramienta de emergencia: la fiabilidad está por encima de la velocidad
 - Castellano (idioma de reserva, `res/values`) y euskera (`res/values-eu`), con los idiomas de Android y sin selector
   propio (decisión 0029). Todo texto nuevo va en los dos idiomas, también los de `docs/guia/eu/`, `docs/consejos/eu/` y
   `docs/privacidad.eu.md`: los tests fallan si falta uno. Fechas, horarios y tamaños salen de `core:language`.
+- Diseño: Rice en modo oscuro (Catppuccin Mocha sobre negro puro) y Diorama en modo claro (decisión 0030). Colores,
+  radios, espacios y botones salen solo de `core:ui`; un test falla si una pantalla escribe un color suelto.
 - El resto de decisiones, y las pendientes, están en `docs/decisiones/README.md`.
 
 ## Compilar y comprobar

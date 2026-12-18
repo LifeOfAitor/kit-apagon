@@ -94,6 +94,7 @@ No se distribuyen con la app, así que su licencia no condiciona la del proyecto
 | Lugares (`places.json`) extraídos de OpenStreetMap con los extractos de Geofabrik | ODbL 1.0 (base de datos derivada) | Misma atribución visible, y cada ficha indica que el dato viene de OpenStreetMap. El generador es público, así que cualquiera puede rehacer el archivo, como exige la licencia. |
 | Artículos de la Wikipedia en español de la Wikipedia esencial (`wikipedia-esencial-AAAA-MM-DD.zim`, publicada cada mes en el repositorio de datos, decisión 0022) | CC BY-SA 4.0 | Cada artículo lleva el pie de mwoffliner con la Wikipedia, sus autores y la licencia, y las notas de cada publicación lo dicen. Se publica sin cambios. Los avisos dentro de la app llegarán con la pantalla de lectura |
 | Capturas y GIF del README (`docs/imagenes/`), hechos en el emulador con el paquete de Segovia. No van dentro del APK | ODbL 1.0 (obra producida, por el mapa y los lugares) | La atribución "© OpenStreetMap (ODbL) · Protomaps" se ve en las capturas del mapa y en el GIF, y el README la repite, con el enlace a OpenStreetMap, debajo de todas las capturas. El resto de cada captura es la interfaz de la app: no se ve ningún artículo de la Wikipedia. |
+| Colores de la paleta Catppuccin Mocha ([`catppuccin/palette`](https://github.com/catppuccin/palette) 1.8.0), en el modo oscuro de la app y del mapa (decisión 0030) | MIT | Solo se usan los valores de los colores, no su código ni sus archivos. Se cita su origen aquí y en el código del tema. |
 
 ## Protocolos implementados
 
